@@ -32,6 +32,10 @@ Milestone 3:
   pen, paper, cursor flags, background mode and graphic-character mode
 - user-defined characters: a matrix table in RAM (TXT SET M TABLE, filled
   with the current matrices), TXT SET MATRIX / GET MATRIX / GET M TABLE
+- TXT RD CHAR: the character at the cursor read back from the screen
+  (pixels that differ from the paper, compared with the user table, then the
+  font, then both again with the cell inverted; carry clear and A = 0 if
+  none matches)
 - characters at the graphics cursor: GRA WR CHAR, and TXT SET GRAPHIC
   (every character, control codes included, goes there), with GRA SET BACK
 - SCR SET MODE clears the screen, resets every stream's window to the whole
@@ -108,6 +112,7 @@ Milestone 3:
 | TXT RESET | `&BB51` |
 | TXT OUTPUT | `&BB5A` |
 | TXT WR CHAR | `&BB5D` |
+| TXT RD CHAR | `&BB60` |
 | TXT SET GRAPHIC | `&BB63` |
 | TXT WIN ENABLE | `&BB66` |
 | TXT GET WINDOW | `&BB69` |

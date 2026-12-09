@@ -423,3 +423,33 @@ test('long lines and lines from negative coordinates are clipped, not wrapped', 
     assert.ok([...Array(200).keys()].filter(y => [...Array(320).keys()].some(x => s.pixel(1, x, y) === 1)).length > 150,
         'the steep line through the screen is drawn');
 });
+
+for (const mode of [0, 1, 2]) {
+    test(`TXT RD CHAR reads characters back from the screen (mode ${mode})`, async () => {
+        const shape = [0x18, 0x3C, 0x7E, 0xFF, 0xFF, 0x7E, 0x3C, 0x18];
+        const ram = Object.fromEntries(shape.map((b, i) => [0x4F00 + i, b]));
+        const at = (c, r = 1) => ['TXT_SET_CURSOR', {h: c, l: r}];
+        const {results: r, s} = await calls([
+            ['SCR_SET_MODE', {a: mode}],
+            ['TXT_SET_M_TABLE', {de: 240, hl: 0x5000}],
+            ['TXT_SET_MATRIX', {a: 241, hl: 0x4F00}],
+            ['TXT_SET_PEN', {a: 1}],
+            ['TXT_SET_PAPER', {a: 0}],
+            ...['A', 'z', ' ', '#'].map(c => ['TXT_OUTPUT', {a: c.charCodeAt(0)}]),
+            ['TXT_OUTPUT', {a: 241}],
+            ['TXT_INVERSE'], ['TXT_OUTPUT', {a: 'Q'.charCodeAt(0)}], ['TXT_INVERSE'],
+            ['TXT_CUR_ON'],
+            at(1), ['TXT_RD_CHAR'], at(2), ['TXT_RD_CHAR'], at(3), ['TXT_RD_CHAR'], at(4), ['TXT_RD_CHAR'],
+            at(5), ['TXT_RD_CHAR'], at(6), ['TXT_RD_CHAR'],
+            ['TXT_GET_CURSOR'],
+            ['GRA_PLOT_ABSOLUTE', {de: 0, hl: 399}],
+            at(1, 1), ['TXT_RD_CHAR'],
+        ], {ram});
+        const reads = [15, 17, 19, 21, 23, 25].map(i => [r[i].carry, r[i].a]);
+        assert.deepEqual(reads, [[1, 65], [1, 122], [1, 32], [1, 35], [1, 241], [1, 81]],
+            'A, z, space, #, a user-defined character, and Q printed inverted');
+        assert.deepEqual([r[26].h, r[26].l], [6, 1], 'the cursor did not move');
+        assert.deepEqual([r[29].carry, r[29].a], [0, 0], 'a stray pixel: not recognised');
+        assert.deepEqual(s.cellBits(mode, 5, 0), Array.from(glyph('Q'), b => b ^ 0xFF), 'the blob was put back cleanly');
+    });
+}

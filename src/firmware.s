@@ -109,6 +109,7 @@ plot_wm         = 0xBADD        ; write mode of the pixel being plotted
 fill_bgb        = 0xBADE        ; GRA FILL: the start pixel's pen as a byte
 fill_ppb        = 0xBADF        ;   pixels per byte
 kbuf            = 0xBAE0        ; key buffer, 16 characters
+rd_buf          = 0xBAF0        ; TXT RD CHAR: the cell as 8 matrix rows
 tenv_tab        = 0xBE00        ; 15 tone envelopes x 16 bytes
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
@@ -240,6 +241,7 @@ CAS_STOP_MOTOR  = 0xBC71
 MC_JUMP_RESTORE = 0xBD37
 MC_SET_MODE     = 0xBD1C
 MC_SET_INKS     = 0xBD25
+TXT_RD_CHAR     = 0xBB60
 
         .org    0x0000
         di
@@ -518,6 +520,7 @@ jb_table:
         .dw     MC_JUMP_RESTORE, mc_jump_restore
         .dw     MC_SET_MODE, mc_set_mode
         .dw     MC_SET_INKS, mc_set_inks
+        .dw     TXT_RD_CHAR, txt_rd_char
         .dw     0
 unimplemented:
         ret
@@ -4450,6 +4453,118 @@ mi_one:
         ld      b, #0x7F
         out     (c), c
         out     (c), a
+        ret
+
+; TXT RD CHAR: the character at the cursor of the current stream (validated
+; first) read back from the screen: a pixel is set where it differs from the
+; paper, and the cell is compared with every matrix, the user table first,
+; then the font; failing that, the same with the cell inverted (set where it
+; is the paper). Carry set and A = the character, or carry clear and A = 0.
+; The cursor does not move.
+txt_rd_char:
+        push    bc
+        push    de
+        push    hl
+        call    cur_hide
+        call    validate
+        call    mode_masks
+        ld      a, (cur_x)
+        ld      d, a
+        ld      a, (cur_y)
+        ld      e, a
+        call    cell_addr_de
+        call    rom_off
+        ld      e, #0           ; matrix row
+rd_line:
+        push    hl
+        ld      a, (lmask)
+        ld      c, a
+        ld      b, #8
+        ld      d, #0
+rd_px:
+        ld      a, (txt_fill)   ; carry = this pixel differs from the paper
+        xor     (hl)
+        and     c
+        jr      z, 1$
+        scf
+1$:     rl      d
+        call    px_next
+        djnz    rd_px
+        ld      hl, #rd_buf
+        ld      a, l
+        add     a, e
+        ld      l, a
+        jr      nc, 2$
+        inc     h
+2$:     ld      (hl), d
+        pop     hl
+        ld      a, h
+        add     a, #0x08
+        ld      h, a
+        inc     e
+        ld      a, e
+        cp      #8
+        jr      nz, rd_line
+        call    rom_restore
+        ld      c, #0           ; 0: as read, &FF: inverted
+rd_try:
+        ld      a, (mtab_on)
+        or      a
+        jr      z, rd_font
+        ld      hl, (mtab_ptr)
+        ld      a, (mtab_first)
+3$:     call    rd_cmp
+        jr      nc, rd_found
+        inc     a
+        jr      nz, 3$
+rd_font:
+        ld      hl, #font
+        xor     a
+4$:     call    rd_cmp
+        jr      nc, rd_found
+        inc     a
+        jr      nz, 4$
+        ld      a, c
+        cpl
+        ld      c, a
+        or      a
+        jr      nz, rd_try
+        call    cur_show        ; not recognised: A = 0, carry clear
+        jr      rd_out
+rd_found:
+        call    cur_show
+        scf
+rd_out:
+        pop     hl
+        pop     de
+        pop     bc
+        ret
+; HL = a matrix: compare with rd_buf XOR C; carry clear if equal. HL moves
+; to the next matrix; keeps A, C.
+rd_cmp:
+        push    af
+        push    de
+        ld      de, #rd_buf
+        ld      b, #8
+1$:     ld      a, (de)
+        xor     c
+        cp      (hl)
+        jr      nz, 2$
+        inc     hl
+        inc     de
+        djnz    1$
+        pop     de
+        pop     af
+        or      a
+        ret
+2$:     ld      a, l
+        add     a, b
+        ld      l, a
+        jr      nc, 3$
+        inc     h
+3$:     pop     de
+        pop     af
+        scf
         ret
 
 ; Firmware colour numbers 0..26 to gate-array hardware colour numbers, as
