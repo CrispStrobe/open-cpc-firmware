@@ -3,9 +3,10 @@
 ; published hardware and firmware-interface documentation only (see
 ; PROVENANCE.md). No Amstrad or Locomotive code, table or font is used.
 ;
-; Milestone 0: boot, mode 1 screen, own font, keyboard scan, text output,
-; and the documented jumpblock addresses for the entries implemented so far.
-; Unimplemented jumpblock entries return immediately.
+; Milestone 1: boot, mode 1 screen, own font, keyboard scan, text output,
+; 300 Hz interrupt time base, graphics lines and points, and start-up of a
+; foreground ROM in upper ROM slot 0. The jumpblock carries the documented
+; addresses of the entries implemented so far; the rest return immediately.
 
         .module cpcfw
         .area   _ROM (ABS)
@@ -15,6 +16,22 @@ cur_x           = 0xB800        ; text cursor column 0..39
 cur_y           = 0xB801        ; text cursor row 0..24
 key_prev        = 0xB810        ; 10 matrix columns, previous scan (active low)
 key_now         = 0xB820        ; 10 matrix columns, current scan
+ga_config       = 0xB802        ; last mode/ROM byte written to the gate array
+ga_saved        = 0xB803        ; ROM state saved around screen reads
+time            = 0xB804        ; 32-bit count of 300 Hz interrupts
+gra_x           = 0xB830        ; graphics position, user coordinates
+gra_y           = 0xB832
+gra_pen         = 0xB834
+lx0             = 0xB840        ; line drawing state, pixel coordinates
+ly0             = 0xB842
+lx1             = 0xB844
+ly1             = 0xB846
+ldx             = 0xB848
+ldy             = 0xB84A
+lsx             = 0xB84C
+lsy             = 0xB84E
+lerr            = 0xB850
+le2             = 0xB852
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
 ; ---- documented jumpblock entries implemented here -------------------------
@@ -27,12 +44,31 @@ TXT_SET_CURSOR  = 0xBB75
 SCR_SET_MODE    = 0xBC0E
 SCR_SET_INK     = 0xBC32
 SCR_SET_BORDER  = 0xBC38
+GRA_MOVE_ABS    = 0xBBC0
+GRA_SET_PEN     = 0xBBDE
+GRA_PLOT_ABS    = 0xBBEA
+GRA_LINE_ABS    = 0xBBF6
+KL_TIME_PLEASE  = 0xBD0D
 
         .org    0x0000
         di
         jp      boot
 
-        .org    0x0038          ; IM 1 interrupt: nothing to do yet
+        .org    0x0038          ; IM 1 interrupt, 300 times a second
+        push    af
+        push    hl
+        ld      hl, (time)
+        inc     hl
+        ld      (time), hl
+        ld      a, h
+        or      l
+        jr      nz, irq_done
+        ld      hl, (time + 2)
+        inc     hl
+        ld      (time + 2), hl
+irq_done:
+        pop     hl
+        pop     af
         ei
         ret
 
@@ -43,8 +79,15 @@ boot:
         ld      sp, #0xC000
         ld      bc, #0x7FC0     ; gate array: default RAM configuration
         out     (c), c
-        ld      bc, #0x7F89     ; mode 1, lower ROM on, upper ROM off
-        out     (c), c
+        ld      a, #0x89        ; mode 1, lower ROM on, upper ROM off
+        call    set_config
+        ld      hl, #0
+        ld      (time), hl
+        ld      (time + 2), hl
+        ld      (gra_x), hl
+        ld      (gra_y), hl
+        ld      a, #1
+        ld      (gra_pen), a
         ld      b, #1           ; border: firmware colour 1 (blue)
         call    scr_set_border
         xor     a               ; ink 0: blue
@@ -75,6 +118,22 @@ init_keys:
         inc     hl
         djnz    init_keys
         call    install_jumpblock
+        ei
+        ; A foreground ROM in upper slot 0 (type byte 0 at &C000, entry JP at
+        ; &C006) takes over, with both ROMs enabled.
+        ld      bc, #0xDF00
+        out     (c), c
+        ld      a, #0x81        ; mode 1, lower and upper ROM on
+        call    set_config
+        ld      a, (0xC000)
+        and     #0x7F
+        jr      nz, no_upper
+        ld      a, (0xC006)
+        cp      #0xC3
+        jp      z, 0xC006
+no_upper:
+        ld      a, #0x89
+        call    set_config
         ld      hl, #banner
         call    print_str
 main_loop:                      ; echo typed keys through the jumpblock
@@ -131,6 +190,11 @@ jb_table:
         .dw     SCR_SET_MODE, scr_set_mode
         .dw     SCR_SET_INK, scr_set_ink
         .dw     SCR_SET_BORDER, scr_set_border
+        .dw     GRA_MOVE_ABS, gra_move_abs
+        .dw     GRA_SET_PEN, gra_set_pen
+        .dw     GRA_PLOT_ABS, gra_plot_abs
+        .dw     GRA_LINE_ABS, gra_line_abs
+        .dw     KL_TIME_PLEASE, kl_time_please
         .dw     0
 unimplemented:
         ret
@@ -387,6 +451,7 @@ clear_screen:
 ; Scroll the 25 text rows up by one: each of the 8 pixel-line banks moves
 ; 24 rows of 80 bytes up, then its last row is cleared.
 scroll_up:
+        call    rom_off         ; screen reads must not see the upper ROM
         ld      a, #0xC0
 su_bank:
         push    af
@@ -405,7 +470,7 @@ su_bank:
         pop     af
         add     a, #0x08
         jr      nz, su_bank     ; 0xF8 + 8 wraps to 0: done
-        ret
+        jp      rom_restore
 
 print_str:
         ld      a, (hl)
@@ -421,9 +486,11 @@ scr_set_mode:
         push    af
         push    bc
         and     #3
-        or      #0x88           ; lower ROM on, upper ROM off
-        ld      bc, #0x7F00
-        out     (c), a
+        ld      b, a
+        ld      a, (ga_config)  ; keep the ROM enables
+        and     #0xFC
+        or      b
+        call    set_config
         push    de
         push    hl
         call    clear_screen
@@ -466,6 +533,266 @@ sc_nc:
         pop     hl
         pop     bc
         pop     af
+        ret
+
+; ---- gate array state -------------------------------------------------------
+set_config:                     ; A = mode/ROM byte (0x80 | flags | mode)
+        push    bc
+        ld      (ga_config), a
+        ld      b, #0x7F
+        out     (c), a
+        pop     bc
+        ret
+rom_off:                        ; disable the upper ROM, remember the state
+        push    af
+        ld      a, (ga_config)
+        ld      (ga_saved), a
+        or      #0x08
+        call    set_config
+        pop     af
+        ret
+rom_restore:
+        push    af
+        ld      a, (ga_saved)
+        call    set_config
+        pop     af
+        ret
+
+; ---- time -------------------------------------------------------------------
+; KL TIME PLEASE: DEHL = number of 1/300 s ticks since start.
+kl_time_please:
+        di
+        ld      hl, (time)
+        ld      de, (time + 2)
+        ei
+        ret
+
+; ---- graphics (mode 1, user coordinates 0..639 x 0..399, origin bottom left)
+gra_move_abs:                   ; DE = x, HL = y
+        ld      (gra_x), de
+        ld      (gra_y), hl
+        ret
+gra_set_pen:                    ; A = pen
+        ld      (gra_pen), a
+        ret
+gra_plot_abs:                   ; DE = x, HL = y
+        push    af
+        push    bc
+        push    de
+        push    hl
+        ld      (gra_x), de
+        ld      (gra_y), hl
+        srl     d
+        rr      e
+        srl     h
+        rr      l
+        ld      (lx0), de
+        ld      (ly0), hl
+        call    rom_off
+        call    plot_px
+        call    rom_restore
+        jp      gra_done
+gra_line_abs:                   ; DE = x, HL = y: line from the current point
+        push    af
+        push    bc
+        push    de
+        push    hl
+        push    hl
+        push    de
+        ld      hl, (gra_x)     ; start point in pixels
+        srl     h
+        rr      l
+        ld      (lx0), hl
+        ld      hl, (gra_y)
+        srl     h
+        rr      l
+        ld      (ly0), hl
+        pop     de              ; end point
+        pop     hl
+        ld      (gra_x), de
+        ld      (gra_y), hl
+        srl     d
+        rr      e
+        srl     h
+        rr      l
+        ld      (lx1), de
+        ld      (ly1), hl
+        ; dx = |x1 - x0|, sx = sign
+        ex      de, hl          ; HL = x1
+        ld      de, (lx0)
+        or      a
+        sbc     hl, de
+        ld      bc, #1
+        jr      nc, gl_dxpos
+        ex      de, hl
+        ld      hl, #0
+        or      a
+        sbc     hl, de
+        ld      bc, #0xFFFF
+gl_dxpos:
+        ld      (ldx), hl
+        ld      (lsx), bc
+        ; dy = -|y1 - y0|, sy = sign
+        ld      hl, (ly1)
+        ld      de, (ly0)
+        or      a
+        sbc     hl, de
+        ld      bc, #1
+        jr      nc, gl_dypos
+        ex      de, hl
+        ld      hl, #0
+        or      a
+        sbc     hl, de
+        ld      bc, #0xFFFF
+gl_dypos:
+        ex      de, hl          ; DE = |dy|
+        ld      hl, #0
+        or      a
+        sbc     hl, de
+        ld      (ldy), hl
+        ld      (lsy), bc
+        ld      de, (ldx)       ; err = dx + dy
+        add     hl, de
+        ld      (lerr), hl
+        call    rom_off
+gl_loop:
+        call    plot_px
+        ld      hl, (lx0)
+        ld      de, (lx1)
+        or      a
+        sbc     hl, de
+        jr      nz, gl_step
+        ld      hl, (ly0)
+        ld      de, (ly1)
+        or      a
+        sbc     hl, de
+        jr      z, gl_end
+gl_step:
+        ld      hl, (lerr)      ; e2 = 2 * err
+        add     hl, hl
+        ld      (le2), hl
+        ld      de, (ldy)       ; e2 >= dy: step x
+        or      a
+        sbc     hl, de
+        bit     7, h
+        jr      nz, gl_noxstep
+        ld      hl, (lerr)
+        add     hl, de
+        ld      (lerr), hl
+        ld      hl, (lx0)
+        ld      de, (lsx)
+        add     hl, de
+        ld      (lx0), hl
+gl_noxstep:
+        ld      hl, (ldx)       ; e2 <= dx: step y
+        ld      de, (le2)
+        or      a
+        sbc     hl, de
+        bit     7, h
+        jr      nz, gl_loop
+        ld      hl, (lerr)
+        ld      de, (ldx)
+        add     hl, de
+        ld      (lerr), hl
+        ld      hl, (ly0)
+        ld      de, (lsy)
+        add     hl, de
+        ld      (ly0), hl
+        jr      gl_loop
+gl_end:
+        call    rom_restore
+gra_done:
+        pop     hl
+        pop     de
+        pop     bc
+        pop     af
+        ret
+
+; Set pixel (lx0, ly0), 0..319 x 0..199 from the bottom, to gra_pen.
+; Off-screen points are ignored. Upper ROM must be off.
+plot_px:
+        ld      hl, (lx0)
+        bit     7, h
+        ret     nz
+        ld      de, #320
+        or      a
+        sbc     hl, de
+        ret     nc
+        ld      hl, (ly0)
+        bit     7, h
+        ret     nz
+        ld      de, #200
+        or      a
+        sbc     hl, de
+        ret     nc
+        ld      a, (ly0)        ; screen row from the top
+        ld      c, a
+        ld      a, #199
+        sub     c
+        ld      c, a
+        and     #7              ; pixel line within the character row
+        add     a, a
+        add     a, a
+        add     a, a
+        add     a, #0xC0
+        ld      b, a            ; high byte of the bank base
+        ld      a, c
+        srl     a
+        srl     a
+        srl     a
+        ld      l, a            ; character row * 80
+        ld      h, #0
+        add     hl, hl
+        add     hl, hl
+        add     hl, hl
+        add     hl, hl
+        push    hl
+        add     hl, hl
+        add     hl, hl
+        pop     de
+        add     hl, de
+        ld      a, h
+        add     a, b
+        ld      h, a
+        ld      de, (lx0)       ; + x / 4
+        srl     d
+        rr      e
+        srl     d
+        rr      e
+        add     hl, de
+        ld      a, (lx0)        ; mask for pixel x & 3: bits 7|3 shifted right
+        and     #3
+        ld      b, a
+        ld      a, #0x88
+        inc     b
+pp_mask:
+        dec     b
+        jr      z, pp_have
+        rrca
+        jr      pp_mask
+pp_have:
+        ld      c, a
+        ld      a, (gra_pen)    ; pen bit 0 -> high nibble, bit 1 -> low nibble
+        ld      d, #0
+        bit     0, a
+        jr      z, pp_b1
+        ld      d, #0xF0
+pp_b1:
+        bit     1, a
+        jr      z, pp_bits
+        ld      e, a
+        ld      a, d
+        or      #0x0F
+        ld      d, a
+pp_bits:
+        ld      a, d
+        and     c
+        ld      e, a
+        ld      a, c
+        cpl
+        and     (hl)
+        or      e
+        ld      (hl), a
         ret
 
 ; Firmware colour numbers 0..26 to gate-array hardware colour numbers, as

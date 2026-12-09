@@ -10,11 +10,17 @@ Licensed BSD-3-Clause. The font is Brickwright's own (see `font/README.md`).
 
 ## Status
 
-Milestone 0:
+Milestone 1:
 
 - boot: gate array, CRTC (40x25 text, screen at `&C000`), palette
 - mode 1 text output in its own 8x8 font, with scrolling
 - keyboard matrix scan through the PPI and sound chip, with Shift
+- 300 Hz interrupt time base
+- mode 1 graphics: points and Bresenham lines in user coordinates
+  (0..639 x 0..399, origin bottom left)
+- a foreground ROM in upper slot 0 (type byte 0 at `&C000`, JP at `&C006`)
+  starts at boot; firmware routines switch the upper ROM out while they read
+  screen memory
 - jumpblock at the documented addresses for the implemented entries; every
   other entry returns immediately
 
@@ -26,12 +32,17 @@ Milestone 0:
 | TXT WR CHAR | `&BB5D` |
 | TXT CLEAR WINDOW | `&BB6C` |
 | TXT SET CURSOR | `&BB75` |
+| GRA MOVE ABSOLUTE | `&BBC0` |
+| GRA SET PEN | `&BBDE` |
+| GRA PLOT ABSOLUTE | `&BBEA` |
+| GRA LINE ABSOLUTE | `&BBF6` |
 | SCR SET MODE | `&BC0E` |
 | SCR SET INK | `&BC32` |
 | SCR SET BORDER | `&BC38` |
+| KL TIME PLEASE | `&BD0D` |
 
-Next: interrupts and a frame counter, graphics (GRA), sound, upper-ROM calls
-for a BASIC in slot 0, then CrispBASIC CPC (a BBCZ80 port) booting on top.
+Next: sound, an interrupt-driven key buffer, then CrispBASIC CPC (a BBCZ80
+port) booting in slot 0.
 
 ## Build and test
 
@@ -39,6 +50,7 @@ Needs SDCC (`sdasz80`, `sdldz80`, `makebin`) and Python 3.
 
 ```sh
 ./build.sh                       # build/cpc-firmware.rom (16 KiB)
+./test/build-fixtures.sh         # test upper ROMs in build/
 BW_CHIPS=/path/to/chips/dist/web node --test test/
 ```
 

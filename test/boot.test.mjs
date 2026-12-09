@@ -14,7 +14,7 @@ import path from 'node:path';
 const chipsDir = process.env.BW_CHIPS;
 const root = new URL('../', import.meta.url);
 
-async function boot () {
+async function boot ({upper0} = {}) {
     if (!chipsDir) throw new Error('Set BW_CHIPS to the chips dist/web directory.');
     const {default: create} = await import(pathToFileURL(path.join(chipsDir, 'bw-chips.mjs')).href);
     const M = await create();
@@ -23,17 +23,27 @@ async function boot () {
     const empty = new Uint8Array(0x4000);
     const h = M._bw_create(1, put(rom), rom.length, put(empty), empty.length, 0, 0, 44100);
     assert.ok(h, M.UTF8ToString(M._bw_last_error()));
+    if (upper0) assert.equal(M._bw_cpc_set_upper_rom(h, 0, put(upper0), upper0.length), 1);
     const run = frames => { for (let i = 0; i < frames; i++) M._bw_exec(h, 20000); };
     run(10);
     return {M, h, run};
 }
 
+// Screen RAM is bank 3 (&C000-&FFFF); read it raw, since the CPU sees the
+// upper ROM there while a ROM runs.
+const screenByte = (M, h, address) => M.HEAPU8[M._bw_ram_ptr(h) + 3 * 0x4000 + (address - 0xC000)];
 // Screen RAM bytes of the character cell at (col, row), one pair per pixel line.
 const cell = (M, h, col, row) => Array.from({length: 8}, (_, line) => {
     const base = 0xC000 + line * 0x800 + row * 80 + col * 2;
-    // RAM under the upper ROM area: read the raw bank (screen is RAM bank 3).
-    return [M._bw_mem_read(h, base), M._bw_mem_read(h, base + 1)];
+    return [screenByte(M, h, base), screenByte(M, h, base + 1)];
 });
+// Mode 1 pixel (x 0..319, y 0..199 from the bottom) -> pen.
+const pixel = (M, h, x, y) => {
+    const row = 199 - y;
+    const byte = screenByte(M, h, 0xC000 + (row & 7) * 0x800 + (row >> 3) * 80 + (x >> 2));
+    const i = x & 3;
+    return ((byte >> (7 - i)) & 1) | (((byte >> (3 - i)) & 1) << 1);
+};
 const font = await readFile(new URL('font/charset.bin', root));
 const expected = ch => Array.from({length: 8}, (_, line) => {
     const row = font[ch.charCodeAt(0) * 8 + line];
@@ -72,3 +82,17 @@ test('the documented jumpblock entries are installed, the rest return', async ()
     assert.notEqual(target(0xBB5A), target(0xBB00), 'TXT OUTPUT is implemented');
     assert.equal(target(0xBB03), target(0xBB00), 'unimplemented entries share the stub');
 });
+
+test('a foreground ROM in slot 0 starts and drives text, graphics and time', async () => {
+    const upper0 = new Uint8Array(await readFile(new URL('build/hello-rom.rom', root)));
+    const {M, h, run} = await boot({upper0});
+    run(20);
+    for (const [i, ch] of [...'Hello from ROM 0'].entries()) assert.deepEqual(cell(M, h, i, 0), expected(ch), ch);
+    // The diagonal from (0,0) to (639,399) in user coordinates covers the
+    // pixel diagonal of the 320 x 200 mode 1 screen.
+    for (const [x, y] of [[0, 0], [160, 100], [319, 199]]) assert.equal(pixel(M, h, x, y), 1, `pixel ${x},${y}`);
+    assert.equal(pixel(M, h, 0, 199), 0, 'off the line');
+    const ticks = [0, 1, 2, 3].reduce((t, i) => t + M._bw_mem_read(h, 0x4000 + i) * 256 ** i, 0);
+    assert.ok(ticks > 0, 'the 300 Hz interrupt counted');
+});
+
