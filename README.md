@@ -13,7 +13,8 @@ Licensed BSD-3-Clause. The font is Brickwright's own (see `font/README.md`).
 Milestone 1:
 
 - boot: gate array, CRTC (40x25 text, screen at `&C000`), palette
-- mode 1 text output in its own 8x8 font, with scrolling
+- mode 1 text output in its own 8x8 font, with scrolling, in a text pen
+  on a text paper (clearing and scrolling fill with the paper ink)
 - keyboard matrix scan through the PPI and sound chip, with Shift
 - 300 Hz interrupt time base
 - mode 1 graphics: points and Bresenham lines in user coordinates
@@ -34,6 +35,8 @@ Milestone 1:
 | TXT CLEAR WINDOW | `&BB6C` |
 | TXT SET CURSOR | `&BB75` |
 | TXT GET CURSOR | `&BB78` |
+| TXT SET PEN | `&BB90` (mode 1 pens 0..3) |
+| TXT SET PAPER | `&BB96` (mode 1 pens 0..3) |
 | GRA MOVE ABSOLUTE | `&BBC0` |
 | GRA SET PEN | `&BBDE` |
 | GRA PLOT ABSOLUTE | `&BBEA` |

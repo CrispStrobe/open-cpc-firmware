@@ -36,6 +36,10 @@ lerr            = 0xB850
 le2             = 0xB852
 snd_div         = 0xB854        ; 300 Hz -> 100 Hz divider
 snd_dur         = 0xB856        ; 3 x 16-bit remaining durations (1/100 s)
+txt_pen         = 0xB860        ; text pen and paper (mode 1: 0..3)
+txt_paper       = 0xB861
+txt_mask        = 0xB862        ; pen byte XOR paper byte
+txt_fill        = 0xB863        ; paper byte: every pixel in the paper ink
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
 ; ---- documented jumpblock entries implemented here -------------------------
@@ -46,6 +50,8 @@ TXT_WR_CHAR     = 0xBB5D
 TXT_CLEAR_WIN   = 0xBB6C
 TXT_SET_CURSOR  = 0xBB75
 TXT_GET_CURSOR  = 0xBB78
+TXT_SET_PEN     = 0xBB90
+TXT_SET_PAPER   = 0xBB96
 KM_TEST_KEY     = 0xBB1E
 SCR_SET_MODE    = 0xBC0E
 SCR_SET_INK     = 0xBC32
@@ -105,6 +111,10 @@ boot:
         ld      (gra_y), hl
         ld      a, #1
         ld      (gra_pen), a
+        ld      (txt_pen), a    ; text: pen 1 on paper 0
+        xor     a
+        ld      (txt_paper), a
+        call    txt_colours
         ld      bc, #0xF782     ; PPI: port A out (sound chip data), B in, C out
         out     (c), c
         call    sound_init
@@ -214,6 +224,8 @@ jb_table:
         .dw     TXT_CLEAR_WIN, txt_clear_window
         .dw     TXT_SET_CURSOR, txt_set_cursor
         .dw     TXT_GET_CURSOR, txt_get_cursor
+        .dw     TXT_SET_PEN, txt_set_pen
+        .dw     TXT_SET_PAPER, txt_set_paper
         .dw     KM_TEST_KEY, km_test_key
         .dw     SCR_SET_MODE, scr_set_mode
         .dw     SCR_SET_INK, scr_set_ink
@@ -535,7 +547,7 @@ txt_get_cursor:
         pop     af
         ret
 
-; Draw character A at the cursor in pen 1 on paper 0 (mode 1).
+; Draw character A at the cursor in the text pen on the text paper (mode 1).
 draw_char:
         ld      l, a
         ld      h, #0
@@ -566,16 +578,26 @@ draw_char:
         add     hl, bc
         ld      b, #8
 dc_row:
-        ld      a, (de)         ; left four pixels: pen 1 bits are 7..4
+        ld      a, (de)         ; left four pixels: glyph bits 7..4
         and     #0xF0
+        ld      c, a
+        rrca
+        rrca
+        rrca
+        rrca
+        or      c               ; the four bits in both nibbles
+        call    dc_colour
         ld      (hl), a
         inc     hl
-        ld      a, (de)         ; right four pixels
+        ld      a, (de)         ; right four pixels: glyph bits 3..0
+        and     #0x0F
+        ld      c, a
         rlca
         rlca
         rlca
         rlca
-        and     #0xF0
+        or      c
+        call    dc_colour
         ld      (hl), a
         dec     hl
         inc     de
@@ -585,12 +607,67 @@ dc_row:
         djnz    dc_row
         ret
 
+; A = glyph pixels (set bits) -> mode 1 byte: set pixels in the pen,
+; clear ones in the paper. paper ^ ((pen ^ paper) & pixels). Uses C.
+dc_colour:
+        ld      c, a
+        ld      a, (txt_mask)
+        and     c
+        ld      c, a
+        ld      a, (txt_fill)
+        xor     c
+        ret
+
+; TXT SET PEN: A = pen. TXT SET PAPER: A = paper. Mode 1 has pens 0..3; the
+; number is masked to that range.
+txt_set_pen:
+        push    af
+        push    bc
+        and     #3
+        ld      (txt_pen), a
+        jr      txt_set_done
+txt_set_paper:
+        push    af
+        push    bc
+        and     #3
+        ld      (txt_paper), a
+txt_set_done:
+        call    txt_colours
+        pop     bc
+        pop     af
+        ret
+; Recompute the drawing bytes from txt_pen and txt_paper.
+txt_colours:
+        ld      a, (txt_pen)
+        call    pen_byte
+        ld      b, a
+        ld      a, (txt_paper)
+        call    pen_byte
+        ld      (txt_fill), a
+        xor     b
+        ld      (txt_mask), a
+        ret
+; A = pen 0..3 -> mode 1 byte with all four pixels in that pen: bit 0 of
+; the pen is bits 7..4, bit 1 is bits 3..0. Uses C.
+pen_byte:
+        ld      c, #0
+        rrca
+        jr      nc, pb_hi
+        ld      c, #0xF0
+pb_hi:
+        rrca
+        ld      a, c
+        ret     nc
+        or      #0x0F
+        ret
+
 clear_screen:                   ; LDIR reads back what it writes, so the
         call    rom_off         ; upper ROM must be out of the way
         ld      hl, #0xC000
         ld      de, #0xC001
         ld      bc, #0x3FFF
-        ld      (hl), #0
+        ld      a, (txt_fill)   ; the paper ink
+        ld      (hl), a
         ldir
         call    rom_restore
         xor     a
@@ -614,7 +691,8 @@ su_bank:
         ld      h, d
         ld      l, e
         inc     de
-        ld      (hl), #0
+        ld      a, (txt_fill)   ; new bottom row in the paper ink
+        ld      (hl), a
         ld      bc, #79
         ldir
         pop     af
