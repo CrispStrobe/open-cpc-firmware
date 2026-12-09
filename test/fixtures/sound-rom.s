@@ -1,6 +1,6 @@
 ; Test fixture: queue a 0.2 s tone (period 142, about 440 Hz) on channel A at
-; full volume, store SOUND QUEUE's carry in &4000, then try again at once
-; (channel busy: carry clear expected) and store that in &4001.
+; full volume, store SOUND QUEUE's carry in &4000, then queue it again at once
+; (it waits behind the first: carry set) and store that in &4001.
         .module soundrom
         .area   _ROM (ABS)
         .org    0xC000

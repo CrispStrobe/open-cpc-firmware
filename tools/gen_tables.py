@@ -43,7 +43,7 @@ SHIFT_LINES = [
     "   >< VXZ ",
 ]
 SPECIAL = {(5, 7): 0x20, (1, 0): 0x08, (0, 1): 0x09, (0, 2): 0x0a, (0, 0): 0x0b,
-           (9, 7): 0x7f, (2, 0): 0x0c, (2, 2): 0x0d, (8, 2): 0x1b}   # space, cursors, DEL, CLR, RETURN, ESC
+           (9, 7): 0x7f, (2, 0): 0x0c, (2, 2): 0x0d, (8, 2): 0xfc}   # space, cursors, DEL, CLR, RETURN, ESC (&FC, as documented)
 SHIFT = (2, 5)   # column 2, line 5
 CTRL = (2, 7)    # column 2, line 7
 
