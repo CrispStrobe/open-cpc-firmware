@@ -41,10 +41,15 @@ Milestone 1:
 | SCR SET MODE | `&BC0E` |
 | SCR SET INK | `&BC32` |
 | SCR SET BORDER | `&BC38` |
+| SOUND QUEUE | `&BCAA` (tones on A/B/C with volume and duration; envelopes and noise not yet) |
 | KL TIME PLEASE | `&BD0D` |
 
-Next: sound, an interrupt-driven key buffer, then CrispBASIC CPC (a BBCZ80
-port) booting in slot 0.
+Brickwright extension: `&3FF0` is a host-call stub (a single `RET`). An
+emulator host may trap it to serve a request block (files and the like);
+without a host it just returns, and the caller sees the status it preset.
+
+Next: envelopes and noise, an interrupt-driven key buffer, more of the
+jumpblock.
 
 ## Build and test
 

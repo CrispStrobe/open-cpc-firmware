@@ -34,6 +34,8 @@ lsx             = 0xB84C
 lsy             = 0xB84E
 lerr            = 0xB850
 le2             = 0xB852
+snd_div         = 0xB854        ; 300 Hz -> 100 Hz divider
+snd_dur         = 0xB856        ; 3 x 16-bit remaining durations (1/100 s)
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
 ; ---- documented jumpblock entries implemented here -------------------------
@@ -53,6 +55,7 @@ GRA_SET_PEN     = 0xBBDE
 GRA_PLOT_ABS    = 0xBBEA
 GRA_LINE_ABS    = 0xBBF6
 KL_TIME_PLEASE  = 0xBD0D
+SOUND_QUEUE     = 0xBCAA
 
         .org    0x0000
         di
@@ -71,6 +74,16 @@ KL_TIME_PLEASE  = 0xBD0D
         inc     hl
         ld      (time + 2), hl
 irq_done:
+        ld      hl, #snd_div    ; every third tick: count sound durations down
+        dec     (hl)
+        jr      nz, irq_out
+        ld      (hl), #3
+        push    bc
+        push    de
+        call    sound_tick
+        pop     de
+        pop     bc
+irq_out:
         pop     hl
         pop     af
         ei
@@ -92,6 +105,9 @@ boot:
         ld      (gra_y), hl
         ld      a, #1
         ld      (gra_pen), a
+        ld      bc, #0xF782     ; PPI: port A out (sound chip data), B in, C out
+        out     (c), c
+        call    sound_init
         ld      b, #1           ; border: firmware colour 1 (blue)
         call    scr_set_border
         xor     a               ; ink 0: blue
@@ -207,6 +223,7 @@ jb_table:
         .dw     GRA_PLOT_ABS, gra_plot_abs
         .dw     GRA_LINE_ABS, gra_line_abs
         .dw     KL_TIME_PLEASE, kl_time_please
+        .dw     SOUND_QUEUE, sound_queue
         .dw     0
 unimplemented:
         ret
@@ -214,6 +231,7 @@ unimplemented:
 ; ---- keyboard ----------------------------------------------------------------
 ; Read all 10 matrix columns into key_now (bit = 0 means pressed).
 scan_matrix:
+        di                      ; the interrupt also drives the sound chip
         ld      bc, #0xF782     ; PPI: port A out, port C out
         out     (c), c
         ld      bc, #0xF40E     ; port A = sound chip register 14 (I/O port A)
@@ -241,6 +259,7 @@ sm_col:
         out     (c), c
         ld      bc, #0xF600
         out     (c), c
+        ei
         ret
 
 ; KM READ CHAR: carry set and A = character if a key went down since the
@@ -666,6 +685,164 @@ sc_nc:
         pop     af
         ret
 
+; ---- sound ------------------------------------------------------------------
+; Write A to sound chip register C (through PPI port A, control on port C).
+psg_write:
+        push    bc
+        ld      b, #0xF4        ; register number
+        out     (c), c
+        ld      bc, #0xF6C0     ; latch address
+        out     (c), c
+        ld      bc, #0xF600
+        out     (c), c
+        ld      b, #0xF4        ; data
+        out     (c), a
+        ld      bc, #0xF680     ; write
+        out     (c), c
+        ld      bc, #0xF600
+        out     (c), c
+        pop     bc
+        ret
+
+sound_init:
+        ld      hl, #0
+        ld      (snd_dur), hl
+        ld      (snd_dur + 2), hl
+        ld      (snd_dur + 4), hl
+        ld      a, #3
+        ld      (snd_div), a
+        ld      c, #7           ; mixer: tones on, noise off, I/O port A input
+        ld      a, #0x38
+        call    psg_write
+        xor     a
+        ld      c, #8
+        call    psg_write
+        inc     c
+        call    psg_write
+        inc     c
+        jp      psg_write
+
+; Interrupt part: count each playing channel down; silence it at zero.
+sound_tick:
+        ld      hl, #snd_dur
+        ld      c, #8           ; volume register of channel A
+st_loop:
+        ld      e, (hl)
+        inc     hl
+        ld      d, (hl)
+        ld      a, d
+        or      e
+        jr      z, st_next
+        dec     de
+        ld      (hl), d
+        dec     hl
+        ld      (hl), e
+        inc     hl
+        ld      a, d
+        or      e
+        jr      nz, st_next
+        xor     a
+        call    psg_write
+st_next:
+        inc     hl
+        inc     c
+        ld      a, c
+        cp      #11
+        jr      nz, st_loop
+        ret
+
+; SOUND QUEUE: HL = 9-byte sound block (channel bits, amplitude envelope,
+; tone envelope, tone period (2), noise period, start volume, duration (2,
+; 1/100 s)). Plays at once on every channel named in bits 0-2 that is free;
+; carry clear (nothing played) if a named channel is still busy. Envelopes
+; and noise are not implemented yet.
+sound_queue:
+        push    bc
+        push    de
+        push    hl
+        push    ix
+        push    hl
+        pop     ix
+        di
+        ld      a, 0(ix)        ; busy check first
+        ld      hl, #snd_dur
+        ld      b, #3
+sq_check:
+        rrca
+        jr      nc, sq_free
+        ld      e, (hl)
+        inc     hl
+        ld      d, (hl)
+        dec     hl
+        ld      c, a
+        ld      a, d
+        or      e
+        ld      a, c
+        jr      nz, sq_busy
+sq_free:
+        inc     hl
+        inc     hl
+        djnz    sq_check
+        ld      a, 0(ix)
+        ld      hl, #snd_dur
+        ld      c, #0           ; channel index
+sq_play:
+        rrca
+        jr      nc, sq_skip
+        push    af
+        ld      e, 7(ix)        ; duration
+        ld      d, 8(ix)
+        ld      a, d
+        or      e
+        jr      nz, sq_dur
+        ld      e, #1
+sq_dur:
+        ld      (hl), e
+        inc     hl
+        ld      (hl), d
+        dec     hl
+        push    bc              ; tone period -> registers 2c, 2c+1
+        ld      a, c
+        add     a, a
+        ld      c, a
+        ld      a, 3(ix)
+        call    psg_write
+        inc     c
+        ld      a, 4(ix)
+        and     #0x0F
+        call    psg_write
+        pop     bc
+        push    bc              ; volume -> register 8 + c
+        ld      a, c
+        add     a, #8
+        ld      c, a
+        ld      a, 6(ix)
+        and     #0x0F
+        call    psg_write
+        pop     bc
+        pop     af
+sq_skip:
+        inc     hl
+        inc     hl
+        inc     c
+        ld      b, a
+        ld      a, c
+        cp      #3
+        ld      a, b
+        jr      nz, sq_play
+        ei
+        scf
+        jr      sq_out
+sq_busy:
+        ei
+        or      a
+sq_out:
+        pop     ix
+        pop     hl
+        pop     de
+        pop     bc
+        ret
+
 ; ---- gate array state -------------------------------------------------------
 set_config:                     ; A = mode/ROM byte (0x80 | flags | mode)
         push    bc
@@ -934,5 +1111,14 @@ hw_colours:
         .db     0x12, 0x02, 0x13, 0x1A, 0x19, 0x1B, 0x0A, 0x03, 0x0B
 
         .include "build/keymap.inc"
+
+; Brickwright extension: an emulator host may trap this address to serve a
+; request block (files and the like). Without a host it simply returns, and
+; the caller sees the status byte it preset.
+        .org    0x3FF0
+bw_host_call:
+        ret
+
+        .org    0x3800
 font:
         .include "build/font.inc"

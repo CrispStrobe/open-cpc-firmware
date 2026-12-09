@@ -113,3 +113,27 @@ test('KM TEST KEY reports a held key and TXT GET CURSOR the cursor', async () =>
     assert.deepEqual([M._bw_mem_read(h, 0x4001), M._bw_mem_read(h, 0x4002)], [4, 3], 'cursor column 4, row 3');
 });
 
+test('SOUND QUEUE plays a tone for its duration and refuses a busy channel', async () => {
+    const fixture = new Uint8Array(await readFile(new URL('build/sound-rom.rom', root)));
+    const {M, h, run} = await boot({upper0: fixture});
+    M._bw_audio_clear(h);
+    run(5);
+    assert.deepEqual([M._bw_mem_read(h, 0x4000), M._bw_mem_read(h, 0x4001)], [1, 0], 'queued, then busy');
+    const level = () => {
+        const n = M._bw_audio_count(h);
+        const ptr = M._bw_audio_ptr(h) >> 2;
+        const samples = M.HEAPF32.subarray(ptr, ptr + n);
+        const mean = samples.reduce((a, b) => a + b, 0) / Math.max(n, 1);
+        const spread = Math.sqrt(samples.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(n, 1));
+        M._bw_audio_clear(h);
+        return spread;
+    };
+    level();
+    run(3);
+    assert.ok(level() > 0.01, 'a tone while the note lasts');
+    run(25);
+    level();
+    run(5);
+    assert.ok(level() < 0.001, 'silent after 0.2 s');
+});
+
