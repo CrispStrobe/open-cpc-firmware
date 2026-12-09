@@ -110,6 +110,8 @@ fill_bgb        = 0xBADE        ; GRA FILL: the start pixel's pen as a byte
 fill_ppb        = 0xBADF        ;   pixels per byte
 kbuf            = 0xBAE0        ; key buffer, 16 characters
 rd_buf          = 0xBAF0        ; TXT RD CHAR: the cell as 8 matrix rows
+kpend           = 0xBAF8        ; key seen going down at the last scan + 1 (0: none)
+kpend_sh        = 0xBAF9        ;   1 if Shift was down at that scan
 tenv_tab        = 0xBE00        ; 15 tone envelopes x 16 bytes
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
@@ -559,10 +561,27 @@ sm_col:
         ret
 
 ; Interrupt, after each scan (50 Hz): every key that went down since the
-; previous scan is put in the key buffer as its character, with Shift as
-; this scan has it (ESC as &FC, as documented); modifiers and unmapped
-; positions are passed over, and keys are dropped while the buffer is full.
+; previous scan is put in the key buffer as its character (ESC as &FC, as
+; documented); modifiers and unmapped positions are passed over, and keys
+; are dropped while the buffer is full. A key is queued one scan after it
+; is seen going down, with Shift if either scan saw Shift down, so a Shift
+; that the matrix shows a scan later than the key still applies (as KM READ
+; CHAR's debounce did when it scanned the keyboard itself).
 key_scan:
+        ld      a, (kpend)      ; the key seen at the last scan: queue it now
+        or      a
+        jr      z, ks_start
+        dec     a
+        ld      c, a
+        xor     a
+        ld      (kpend), a
+        call    shift_now
+        ld      hl, #kpend_sh
+        or      (hl)
+        ld      b, a
+        ld      a, c
+        call    key_queue
+ks_start:
         ld      hl, #key_prev
         ld      de, #key_now
         ld      c, #0           ; column
@@ -587,7 +606,7 @@ ks_bit:
         add     a, a
         add     a, a
         add     a, d
-        call    key_queue
+        call    key_defer
         pop     de
         pop     bc
 ks_nb:
@@ -605,13 +624,44 @@ ks_next:
         cp      #10
         jr      nz, ks_col
         ret
-key_queue:                      ; A = key index
+; A = key index that went down at this scan: it waits a scan in kpend; a
+; second key in the same scan pushes the waiting one out first.
+key_defer:
+        ld      c, a
+        ld      a, (kpend)
+        or      a
+        jr      z, 1$
+        dec     a
+        push    bc
+        ld      b, a
+        call    shift_now
+        ld      hl, #kpend_sh
+        or      (hl)
+        ld      e, a
+        ld      a, b
+        ld      b, e
+        call    key_queue
+        pop     bc
+1$:     ld      a, c
+        inc     a
+        ld      (kpend), a
+        call    shift_now
+        ld      (kpend_sh), a
+        ret
+shift_now:                      ; A = 1 if Shift is down in key_now, else 0
+        ld      a, (key_now + SHIFT_COL)
+        cpl
+        and     #(1 << SHIFT_BIT)
+        ret     z
+        ld      a, #1
+        ret
+key_queue:                      ; A = key index, B = 1 with Shift
         ld      e, a
         ld      d, #0
         ld      hl, #keymap_plain
-        ld      a, (key_now + SHIFT_COL)
-        bit     SHIFT_BIT, a
-        jr      nz, 1$
+        ld      a, b
+        or      a
+        jr      z, 1$
         ld      hl, #keymap_shift
 1$:     add     hl, de
         ld      a, (hl)
@@ -4226,6 +4276,8 @@ km_flush:
         push    af
         ld      a, (kb_tail)
         ld      (kb_head), a
+        xor     a
+        ld      (kpend), a
         pop     af
         ret
 ; SOUND HOLD: stop all sound where it is; carry set if any was playing.

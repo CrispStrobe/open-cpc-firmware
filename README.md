@@ -43,9 +43,10 @@ Milestone 3:
   graphics cursor to the origin
 - keyboard matrix scan through the PPI and sound chip, with Shift; the
   interrupt scans every 1/50 s, so KM TEST KEY is cheap to poll (ESC is key
-  66), and puts every key that went down, as its character with Shift as
-  that scan has it, in a 16-character key buffer that KM READ CHAR / WAIT
-  CHAR / READ KEY / WAIT KEY take from, so keys typed while a program is
+  66), and puts every key that went down in a 16-character key buffer, one
+  scan later, as its character with Shift if either scan saw Shift down (a
+  Shift the matrix shows a scan after the key still applies), which KM READ
+  CHAR / WAIT CHAR / READ KEY / WAIT KEY take from, so keys typed while a program is
   busy are not lost (no auto-repeat yet); ESC reads as `&FC`, as the
   documented key table has it; KM FLUSH, KM RESET and KM INITIALISE empty
   the buffer; KM GET JOYSTICK (matrix columns 9 and 6)

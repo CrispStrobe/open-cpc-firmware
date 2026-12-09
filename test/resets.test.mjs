@@ -143,3 +143,18 @@ test('the key buffer keeps keys pressed for one frame while the caller is busy',
     assert.equal(r(keys.length + 1).carry, 0, 'then the buffer is empty');
     assert.equal(r(keys.length + 4).carry, 0, 'KM FLUSH empties it');
 });
+
+test('a shifted key right after unshifted ones keeps its Shift (keys held 3 frames, Shift and key together)', async () => {
+    const keys = 'PRINT "S a"B c"';
+    const list = [['WAIT', 255], ...[...keys].map(() => ['KM_READ_CHAR'])];
+    const s = await boot({upper0: await fixture('call-rom'), ram: script(list), frames: 20});
+    const {M, h} = s;
+    for (const k of keys) {                 // as the rom/cpc harness types
+        M._bw_key_down(h, k.charCodeAt(0)); s.run(3);
+        M._bw_key_up(h, k.charCodeAt(0)); s.run(3);
+    }
+    for (let i = 0; i < 300 && s.peek(0x40FF) !== 0xAA; i++) s.run(1);
+    assert.equal(s.peek(0x40FF), 0xAA);
+    const got = [...keys].map((_, i) => s.peek(0x4800 + 8 * (i + 1)));
+    assert.equal(String.fromCharCode(...got), keys);
+});
