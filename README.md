@@ -71,15 +71,37 @@ Milestone 3:
 - a foreground ROM in upper slot 0 (type byte 0 at `&C000`, JP at `&C006`)
   starts at boot; firmware routines switch the upper ROM out while they read
   screen memory
+- the resets BASIC programs call: SCR RESET (start-up inks, flashing,
+  write mode), SCR INITIALISE (that, then mode 1), TXT RESET / TXT
+  INITIALISE (every stream back to its start-up state), GRA RESET / GRA
+  INITIALISE (origin, window, pen, paper), KM RESET / KM INITIALISE (no keys
+  waiting), MC JUMP RESTORE (the jumpblock put back); TXT INVERSE; KM WAIT
+  KEY / KM READ KEY (the same as WAIT / READ CHAR: there are no expansions);
+  KM ARM BREAK / DISARM BREAK (remembered; no break events yet); MC SET MODE
+  (gate array only) and MC SET INKS (17 hardware colours, border first);
+  the cassette entries CAS INITIALISE, CAS NOISY, CAS START / STOP MOTOR
+  return harmlessly (motor: carry set, A = 0, it was off)
+- lines are clipped: a line with both ends beyond one window edge draws
+  nothing, and long lines are drawn in halves, so far-off coordinates never
+  wrap; every entry returns whatever registers a BASIC CALL leaves (except
+  the ones that wait for a key)
 - jumpblock at the documented addresses for the implemented entries; every
   other entry returns immediately
 
 | Entry | Address |
 |---|---|
+| KM INITIALISE | `&BB00` |
+| KM RESET | `&BB03` |
 | KM WAIT CHAR | `&BB06` |
 | KM READ CHAR | `&BB09` |
+| KM WAIT KEY | `&BB18` |
+| KM READ KEY | `&BB1B` |
 | KM TEST KEY | `&BB1E` |
 | KM GET JOYSTICK | `&BB24` |
+| KM ARM BREAK | `&BB45` |
+| KM DISARM BREAK | `&BB48` |
+| TXT INITIALISE | `&BB4E` |
+| TXT RESET | `&BB51` |
 | TXT OUTPUT | `&BB5A` |
 | TXT WR CHAR | `&BB5D` |
 | TXT SET GRAPHIC | `&BB63` |
@@ -100,12 +122,15 @@ Milestone 3:
 | TXT GET PEN | `&BB93` |
 | TXT SET PAPER | `&BB96` |
 | TXT GET PAPER | `&BB99` |
+| TXT INVERSE | `&BB9C` |
 | TXT SET BACK | `&BB9F` |
 | TXT GET MATRIX | `&BBA5` |
 | TXT SET MATRIX | `&BBA8` |
 | TXT SET M TABLE | `&BBAB` |
 | TXT GET M TABLE | `&BBAE` |
 | TXT STR SELECT | `&BBB4` |
+| GRA INITIALISE | `&BBBA` |
+| GRA RESET | `&BBBD` |
 | GRA MOVE ABSOLUTE | `&BBC0` |
 | GRA MOVE RELATIVE | `&BBC3` |
 | GRA ASK CURSOR | `&BBC6` |
@@ -127,6 +152,8 @@ Milestone 3:
 | GRA LINE ABSOLUTE | `&BBF6` |
 | GRA LINE RELATIVE | `&BBF9` |
 | GRA WR CHAR | `&BBFC` |
+| SCR INITIALISE | `&BBFF` |
+| SCR RESET | `&BC02` |
 | SCR SET MODE | `&BC0E` |
 | SCR GET MODE | `&BC11` |
 | SCR SET INK | `&BC32` |
@@ -136,6 +163,10 @@ Milestone 3:
 | SCR SET FLASHING | `&BC3E` |
 | SCR GET FLASHING | `&BC41` |
 | SCR ACCESS | `&BC59` |
+| CAS INITIALISE | `&BC65` |
+| CAS NOISY | `&BC6B` |
+| CAS START MOTOR | `&BC6E` |
+| CAS STOP MOTOR | `&BC71` |
 | SOUND RESET | `&BCA7` |
 | SOUND QUEUE | `&BCAA` |
 | SOUND CHECK | `&BCAD` |
@@ -148,6 +179,9 @@ Milestone 3:
 | SOUND T ADDRESS | `&BCC5` |
 | KL TIME PLEASE | `&BD0D` |
 | MC WAIT FLYBACK | `&BD19` |
+| MC SET MODE | `&BD1C` |
+| MC SET INKS | `&BD25` |
+| MC JUMP RESTORE | `&BD37` |
 | KM FLUSH | `&BD3D` |
 | GRA SET BACK | `&BD46` |
 | GRA FILL | `&BD52` |

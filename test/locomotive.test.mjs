@@ -405,3 +405,21 @@ test('TXT SET BACK and control code 22: a transparent text background', async ()
     assert.deepEqual(pens(1), [0, 1], 'opaque again: paper 0');
     assert.deepEqual(pens(2), [1, 2], 'code 22,1: transparent');
 });
+
+test('long lines and lines from negative coordinates are clipped, not wrapped', async () => {
+    const {s} = await calls([
+        MODE1,
+        ['GRA_MOVE_ABSOLUTE', {de: -1000, hl: 200}],
+        ['GRA_LINE_ABSOLUTE', {de: 2000, hl: 200}],
+        ['GRA_MOVE_ABSOLUTE', {de: -6, hl: 0}],
+        ['GRA_LINE_ABSOLUTE', {de: 6, hl: 0}],
+        ['GRA_MOVE_ABSOLUTE', {de: 0, hl: 30000}],
+        ['GRA_LINE_ABSOLUTE', {de: 639, hl: -30000}],
+        ['GRA_MOVE_ABSOLUTE', {de: -20000, hl: 30000}],
+        ['GRA_LINE_ABSOLUTE', {de: 20000, hl: 30000}],
+    ], {maxFrames: 200});
+    for (const x of [0, 1, 160, 318, 319]) assert.equal(s.pixel(1, x, 100), 1, `the long line at x ${x}`);
+    assert.deepEqual([0, 1, 2, 3, 4].map(x => s.pixel(1, x, 0)), [1, 1, 1, 1, 0], 'a short line crossing x = 0');
+    assert.ok([...Array(200).keys()].filter(y => [...Array(320).keys()].some(x => s.pixel(1, x, y) === 1)).length > 150,
+        'the steep line through the screen is drawn');
+});

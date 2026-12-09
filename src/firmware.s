@@ -82,6 +82,7 @@ gw_r            = 0xB878        ;   x left, right; y bottom, top (from
 gw_b            = 0xB87A        ;   the bottom line)
 gw_t            = 0xB87C
 flash_count     = 0xB87E        ; 1/50 s left in this flash phase
+brk_armed       = 0xB87F        ; KM ARM BREAK / KM DISARM BREAK
 snd_ch          = 0xB880        ; 3 channel blocks of CH_SIZE bytes
 aenv_tab        = 0xB958        ; 15 amplitude envelopes x 16 bytes
 str_save        = 0xBA48        ; 8 streams x STR_SIZE bytes
@@ -218,6 +219,26 @@ MC_WAIT_FLYBACK = 0xBD19
 KM_FLUSH        = 0xBD3D
 GRA_SET_BACK    = 0xBD46
 GRA_FILL        = 0xBD52
+KM_INITIALISE   = 0xBB00
+KM_RESET        = 0xBB03
+KM_WAIT_KEY     = 0xBB18
+KM_READ_KEY     = 0xBB1B
+KM_ARM_BREAK    = 0xBB45
+KM_DISARM_BREAK = 0xBB48
+TXT_INITIALISE  = 0xBB4E
+TXT_RESET       = 0xBB51
+TXT_INVERSE     = 0xBB9C
+GRA_INITIALISE  = 0xBBBA
+GRA_RESET       = 0xBBBD
+SCR_INITIALISE  = 0xBBFF
+SCR_RESET       = 0xBC02
+CAS_INITIALISE  = 0xBC65
+CAS_NOISY       = 0xBC6B
+CAS_START_MOTOR = 0xBC6E
+CAS_STOP_MOTOR  = 0xBC71
+MC_JUMP_RESTORE = 0xBD37
+MC_SET_MODE     = 0xBD1C
+MC_SET_INKS     = 0xBD25
 
         .org    0x0000
         di
@@ -291,26 +312,10 @@ boot:
         call    txt_colours
         call    str_init_all
         call    gra_win_full
-        ld      hl, #0x0A0A     ; inks flash every 1/5 s
-        ld      (flash_per), hl
-        ld      a, #10
-        ld      (flash_count), a
         ld      bc, #0xF782     ; PPI: port A out (sound chip data), B in, C out
         out     (c), c
         call    sound_init
-        ld      bc, #0x0101     ; border: firmware colour 1 (blue)
-        call    scr_set_border
-        ld      hl, #default_inks
-        xor     a
-init_ink:
-        ld      b, (hl)
-        inc     hl
-        ld      c, (hl)
-        inc     hl
-        call    scr_set_ink
-        inc     a
-        cp      #16
-        jr      nz, init_ink
+        call    scr_reset       ; inks, border, flashing
         ; CRTC: 40 x 25 characters, 8 lines each, screen at 0xC000
         ld      hl, #crtc_values
         ld      d, #0
@@ -493,6 +498,26 @@ jb_table:
         .dw     KM_FLUSH, km_flush
         .dw     GRA_SET_BACK, gra_set_back
         .dw     GRA_FILL, gra_fill
+        .dw     KM_INITIALISE, km_flush
+        .dw     KM_RESET, km_flush
+        .dw     KM_WAIT_KEY, km_wait_char
+        .dw     KM_READ_KEY, km_read_char
+        .dw     KM_ARM_BREAK, km_arm_break
+        .dw     KM_DISARM_BREAK, km_disarm_break
+        .dw     TXT_INITIALISE, txt_initialise
+        .dw     TXT_RESET, txt_reset
+        .dw     TXT_INVERSE, txt_inverse
+        .dw     GRA_INITIALISE, gra_initialise
+        .dw     GRA_RESET, gra_reset
+        .dw     SCR_INITIALISE, scr_initialise
+        .dw     SCR_RESET, scr_reset
+        .dw     CAS_INITIALISE, cas_none
+        .dw     CAS_NOISY, cas_none
+        .dw     CAS_START_MOTOR, cas_motor
+        .dw     CAS_STOP_MOTOR, cas_motor
+        .dw     MC_JUMP_RESTORE, mc_jump_restore
+        .dw     MC_SET_MODE, mc_set_mode
+        .dw     MC_SET_INKS, mc_set_inks
         .dw     0
 unimplemented:
         ret
@@ -2723,13 +2748,118 @@ gra_line_abs:                   ; DE = x, HL = y: line from the current point
         call    user_px
         ld      (lx1), de
         ld      (ly1), hl
-        ; dx = |x1 - x0|, sx = sign
-        ex      de, hl          ; HL = x1
+        call    cur_hide
+        call    rom_off
+        call    line_seg
+        call    rom_restore
+        call    cur_show
+        jp      gra_done
+
+; Draw the line (lx0, ly0)-(lx1, ly1), in pixels: nothing if both ends lie
+; beyond the same edge of the window; a long line is drawn as two halves,
+; so the plotting below never sees a difference that overflows 16 bits.
+line_seg:
+        ld      hl, (lx0)
+        ld      de, (gw_l)
+        call    lt_s
+        jr      nc, 1$
+        ld      hl, (lx1)
+        call    lt_s
+        ret     c               ; both left of the window
+1$:     ld      de, (lx0)
+        ld      hl, (gw_r)
+        call    lt_s
+        jr      nc, 2$
+        ld      de, (lx1)
+        call    lt_s
+        ret     c               ; both right of it
+2$:     ld      hl, (ly0)
+        ld      de, (gw_b)
+        call    lt_s
+        jr      nc, 3$
+        ld      hl, (ly1)
+        call    lt_s
+        ret     c               ; both below
+3$:     ld      de, (ly0)
+        ld      hl, (gw_t)
+        call    lt_s
+        jr      nc, 4$
+        ld      de, (ly1)
+        call    lt_s
+        ret     c               ; both above
+4$:     ld      hl, (lx0)       ; |x1 - x0| / 2 and |y1 - y0| / 2 below 512?
+        ld      de, (lx1)
+        call    half_diff
+        jr      nc, ls_split
+        ld      hl, (ly0)
+        ld      de, (ly1)
+        call    half_diff
+        jr      c, line_bres
+ls_split:
+        ld      hl, (lx0)       ; DE = x0 / 2 + x1 / 2
+        sra     h
+        rr      l
+        ex      de, hl
+        ld      hl, (lx1)
+        sra     h
+        rr      l
+        add     hl, de
+        ex      de, hl
+        ld      hl, (ly0)       ; BC = y0 / 2 + y1 / 2
+        sra     h
+        rr      l
+        ld      b, h
+        ld      c, l
+        ld      hl, (ly1)
+        sra     h
+        rr      l
+        add     hl, bc
+        ld      b, h
+        ld      c, l
+        ld      hl, (lx1)
+        push    hl
+        ld      hl, (ly1)
+        push    hl
+        push    de
+        push    bc
+        ld      (lx1), de
+        ld      (ly1), bc
+        call    line_seg
+        pop     hl
+        ld      (ly0), hl
+        pop     hl
+        ld      (lx0), hl
+        pop     hl
+        ld      (ly1), hl
+        pop     hl
+        ld      (lx1), hl
+        jp      line_seg
+; HL, DE -> carry set if |DE / 2 - HL / 2| < 512
+half_diff:
+        sra     h
+        rr      l
+        sra     d
+        rr      e
+        or      a
+        sbc     hl, de
+        bit     7, h
+        jr      z, 1$
+        ex      de, hl
+        ld      hl, #0
+        or      a
+        sbc     hl, de
+1$:     ld      a, h
+        cp      #2
+        ret
+; Bresenham from (lx0, ly0) to (lx1, ly1), every point through plot_px.
+line_bres:
+        ld      hl, (lx1)       ; dx = |x1 - x0|, sx = sign
         ld      de, (lx0)
         or      a
         sbc     hl, de
         ld      bc, #1
-        jr      nc, gl_dxpos
+        bit     7, h
+        jr      z, gl_dxpos
         ex      de, hl
         ld      hl, #0
         or      a
@@ -2744,7 +2874,8 @@ gl_dxpos:
         or      a
         sbc     hl, de
         ld      bc, #1
-        jr      nc, gl_dypos
+        bit     7, h
+        jr      z, gl_dypos
         ex      de, hl
         ld      hl, #0
         or      a
@@ -2760,8 +2891,6 @@ gl_dypos:
         ld      de, (ldx)       ; err = dx + dy
         add     hl, de
         ld      (lerr), hl
-        call    cur_hide
-        call    rom_off
 gl_loop:
         call    plot_px
         ld      hl, (lx0)
@@ -2807,8 +2936,7 @@ gl_noxstep:
         ld      (ly0), hl
         jr      gl_loop
 gl_end:
-        call    rom_restore
-        call    cur_show
+        ret
 gra_done:
         pop     hl
         pop     de
@@ -4153,6 +4281,177 @@ sound_continue:
         djnz    1$
         ei
         jp      snd_pop
+
+; ---- resets and machine-level entries -----------------------------------------
+; SCR RESET: the documented start-up inks and border (inks 14 and 15
+; flash), flashing periods 10/50 s, graphics write mode fill.
+scr_reset:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        ld      hl, #0x0A0A
+        ld      (flash_per), hl
+        ld      a, #10
+        ld      (flash_count), a
+        xor     a
+        ld      (gra_access), a
+        ld      bc, #0x0101     ; border: firmware colour 1
+        call    scr_set_border
+        ld      hl, #default_inks
+1$:     ld      b, (hl)
+        inc     hl
+        ld      c, (hl)
+        inc     hl
+        call    scr_set_ink
+        inc     a
+        cp      #16
+        jr      nz, 1$
+        jp      txt_pop
+; SCR INITIALISE: SCR RESET, then mode 1 (which clears the screen).
+scr_initialise:
+        call    scr_reset
+        push    af
+        ld      a, #1
+        call    scr_set_mode
+        pop     af
+        ret
+; TXT RESET: no control code half received. TXT INITIALISE: that, and every
+; stream back to pen 1, paper 0, the whole screen, cursor home and off,
+; stream 0 selected, no user matrix table.
+txt_reset:
+        push    af
+        xor     a
+        ld      (ctl_need), a
+        pop     af
+        ret
+txt_initialise:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        call    cur_hide
+        xor     a
+        ld      (ctl_need), a
+        ld      (str_cur), a
+        ld      (mtab_on), a
+        ld      (txt_paper), a
+        ld      (txt_graphic), a
+        ld      (txt_back), a
+        inc     a
+        ld      (txt_pen), a
+        ld      (cur_flags), a
+        call    win_full
+        call    cc_home
+        call    txt_colours
+        call    str_init_all
+        jp      txt_pop
+; TXT INVERSE: swap the pen and paper of the current stream.
+txt_inverse:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        call    cur_hide
+        call    cc_swap
+        call    cur_show
+        jp      txt_pop
+; GRA INITIALISE: origin 0,0, cursor there, whole-screen window, pen 1,
+; paper 0, opaque background. GRA RESET: opaque background.
+gra_initialise:
+        push    af
+        push    hl
+        ld      hl, #0
+        ld      (org_x), hl
+        ld      (org_y), hl
+        ld      a, #1
+        ld      (gra_pen), a
+        xor     a
+        ld      (gra_paper), a
+        call    gra_home
+        call    gra_win_full
+        pop     hl
+        pop     af
+gra_reset:
+        push    af
+        xor     a
+        ld      (gra_back), a
+        pop     af
+        ret
+; KM ARM BREAK / KM DISARM BREAK: remembered only (no break events yet).
+km_arm_break:
+        push    af
+        ld      a, #1
+        jr      kab_set
+km_disarm_break:
+        push    af
+        xor     a
+kab_set:
+        ld      (brk_armed), a
+        pop     af
+        ret
+; CAS INITIALISE, CAS NOISY: there is no cassette; nothing to do. CAS START
+; MOTOR / CAS STOP MOTOR: carry set, A = the previous motor state (off).
+cas_none:
+        ret
+cas_motor:
+        xor     a
+        scf
+        ret
+; MC JUMP RESTORE: put every jumpblock entry back.
+mc_jump_restore:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        call    install_jumpblock
+        jp      txt_pop
+; MC SET MODE: A = mode, set in the gate array only (no clearing, the
+; firmware's own mode is unchanged).
+mc_set_mode:
+        push    af
+        push    bc
+        and     #3
+        ld      b, a
+        ld      a, (ga_config)
+        and     #0xFC
+        or      b
+        call    set_config
+        pop     bc
+        pop     af
+        ret
+; MC SET INKS: DE = 17 hardware colour numbers, the border first, then inks
+; 0-15, straight to the gate array.
+mc_set_inks:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        ex      de, hl
+        ld      a, i
+        di
+        push    af
+        ld      c, #0x10
+        call    mi_one
+        ld      c, #0
+1$:     call    mi_one
+        inc     c
+        ld      a, c
+        cp      #16
+        jr      nz, 1$
+        pop     af
+        jp      po, 2$
+        ei
+2$:     jp      txt_pop
+mi_one:
+        ld      a, (hl)
+        inc     hl
+        and     #0x1F
+        or      #0x40
+        ld      b, #0x7F
+        out     (c), c
+        out     (c), a
+        ret
 
 ; Firmware colour numbers 0..26 to gate-array hardware colour numbers, as
 ; listed in the published colour table.
