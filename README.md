@@ -10,35 +10,64 @@ Licensed BSD-3-Clause. The font is Brickwright's own (see `font/README.md`).
 
 ## Status
 
-Milestone 2:
+Milestone 3:
 
-- boot: gate array, CRTC (25 text rows, screen at `&C000`), palette
+- boot: gate array, CRTC (25 text rows, screen at `&C000`), the documented
+  start-up inks (inks 14 and 15 flash)
 - all three screen modes with the published screen layout: mode 0
   (160x200, 16 pens, 20 columns), mode 1 (320x200, 4 pens, 40 columns),
   mode 2 (640x200, 2 pens, 80 columns); pens are masked to the mode
 - text in its own 8x8 font in a text pen on a text paper, inside a text
   window (TXT WIN ENABLE) that wraps and scrolls up and down; the cursor is
   validated just before a character is written, as documented, so a
-  character in the last column does not force an empty line; the control
-  codes 1, 2, 3, 4, 7, 8-13, 14, 15, 16, 30, 31 are obeyed (the others are
-  consumed with their parameters and ignored); a cursor blob (TXT CUR ON /
-  OFF, ENABLE / DISABLE, PLACE / REMOVE)
-- SCR SET MODE clears the screen, resets the text window and homes the cursor
+  character in the last column does not force an empty line; a cursor blob
+  (TXT CUR ON / OFF, ENABLE / DISABLE, PLACE / REMOVE); an opaque or
+  transparent background (TXT SET BACK)
+- control codes 1-5, 7-20, 22-26, 28-31 are obeyed (5 prints at the
+  graphics cursor; 17-20 clear to/from the cursor; 22 transparency; 23 the
+  graphics write mode; 24 swaps pen and paper; 25 sets a character matrix;
+  26 a window; 28 an ink; 29 the border); the others are consumed with
+  their parameters and ignored
+- eight text streams (TXT STR SELECT), each with its own window, cursor,
+  pen, paper, cursor flags, background mode and graphic-character mode
+- user-defined characters: a matrix table in RAM (TXT SET M TABLE, filled
+  with the current matrices), TXT SET MATRIX / GET MATRIX / GET M TABLE
+- characters at the graphics cursor: GRA WR CHAR, and TXT SET GRAPHIC
+  (every character, control codes included, goes there), with GRA SET BACK
+- SCR SET MODE clears the screen, resets every stream's window to the whole
+  screen and homes its cursor, resets the graphics window and moves the
+  graphics cursor to the origin
 - keyboard matrix scan through the PPI and sound chip, with Shift; the
   interrupt scans every 1/50 s, so KM TEST KEY is cheap to poll (ESC is key
-  66); KM READ CHAR returns `&FC` for ESC, as the documented key table has it
-- 300 Hz interrupt time base
-- graphics in every mode: points, Bresenham lines and GRA TEST in user
-  coordinates (0..639 x 0..399, origin bottom left), absolute and relative
+  66); KM READ CHAR returns `&FC` for ESC, as the documented key table has it;
+  KM FLUSH; KM GET JOYSTICK (matrix columns 9 and 6)
+- 300 Hz interrupt time base; MC WAIT FLYBACK (frame flyback on PPI port B)
+- inks with two colours that flash (SCR SET INK, SCR SET BORDER with B and
+  C; SCR SET FLASHING, default 10/50 s each), SCR GET INK / GET BORDER /
+  GET FLASHING
+- graphics in every mode in user coordinates (640x400, relative to a
+  graphics origin, GRA SET ORIGIN): points, Bresenham lines, GRA TEST,
+  absolute and relative; a graphics window (GRA WIN WIDTH, widened to whole
+  screen bytes, and GRA WIN HEIGHT) that clips everything drawn, where
+  GRA TEST reads the graphics paper outside it; graphics paper and GRA CLEAR
+  WINDOW; write modes fill, XOR, AND, OR (SCR ACCESS)
+- GRA FILL (as on the 664/6128): fills the 4-connected area around the
+  graphics cursor of pixels in neither the graphics pen nor the fill pen,
+  inside the graphics window, with a span fill whose seeds live in the
+  caller's buffer (3 bytes each; carry clear if it ran out); whole bytes of
+  the start pixel's colour are filled a byte at a time (the full mode 1
+  screen in about 2.5 s)
 - sound: a queue of four waiting sounds per channel behind the one playing,
   run by the interrupt at 100 Hz: duration (or the length of the amplitude
   envelope, or that envelope repeated), amplitude envelopes (SOUND AMPL
   ENVELOPE; up to 5 sections of step count, step size, pause; a step count
   of 0 sets the volume), tone envelopes (SOUND TONE ENVELOPE; relative
   sections, `&F0+` absolute sections, repeating envelopes), noise (register
-  6 and the mixer), hold and SOUND RELEASE, flush, SOUND CHECK, SOUND RESET.
-  Not yet: rendezvous (the bits are ignored), hardware envelope sections
-  (passed over), sound events, SOUND HOLD / CONTINUE
+  6 and the mixer), hold and SOUND RELEASE, rendezvous (channel byte bits
+  3-5: a sound waits at the head of its queue until every channel it names
+  has a sound at its head naming it back, then they start together), flush,
+  SOUND CHECK, SOUND RESET, SOUND HOLD / SOUND CONTINUE. Not yet: hardware
+  envelope sections (passed over), sound events
 - a foreground ROM in upper slot 0 (type byte 0 at `&C000`, JP at `&C006`)
   starts at boot; firmware routines switch the upper ROM out while they read
   screen memory
@@ -50,8 +79,10 @@ Milestone 2:
 | KM WAIT CHAR | `&BB06` |
 | KM READ CHAR | `&BB09` |
 | KM TEST KEY | `&BB1E` |
+| KM GET JOYSTICK | `&BB24` |
 | TXT OUTPUT | `&BB5A` |
 | TXT WR CHAR | `&BB5D` |
+| TXT SET GRAPHIC | `&BB63` |
 | TXT WIN ENABLE | `&BB66` |
 | TXT GET WINDOW | `&BB69` |
 | TXT CLEAR WINDOW | `&BB6C` |
@@ -69,39 +100,68 @@ Milestone 2:
 | TXT GET PEN | `&BB93` |
 | TXT SET PAPER | `&BB96` |
 | TXT GET PAPER | `&BB99` |
+| TXT SET BACK | `&BB9F` |
+| TXT GET MATRIX | `&BBA5` |
+| TXT SET MATRIX | `&BBA8` |
+| TXT SET M TABLE | `&BBAB` |
+| TXT GET M TABLE | `&BBAE` |
+| TXT STR SELECT | `&BBB4` |
 | GRA MOVE ABSOLUTE | `&BBC0` |
 | GRA MOVE RELATIVE | `&BBC3` |
 | GRA ASK CURSOR | `&BBC6` |
+| GRA SET ORIGIN | `&BBC9` |
+| GRA GET ORIGIN | `&BBCC` |
+| GRA WIN WIDTH | `&BBCF` |
+| GRA WIN HEIGHT | `&BBD2` |
+| GRA GET W WIDTH | `&BBD5` |
+| GRA GET W HEIGHT | `&BBD8` |
+| GRA CLEAR WINDOW | `&BBDB` |
 | GRA SET PEN | `&BBDE` |
 | GRA GET PEN | `&BBE1` |
+| GRA SET PAPER | `&BBE4` |
+| GRA GET PAPER | `&BBE7` |
 | GRA PLOT ABSOLUTE | `&BBEA` |
 | GRA PLOT RELATIVE | `&BBED` |
 | GRA TEST ABSOLUTE | `&BBF0` |
 | GRA TEST RELATIVE | `&BBF3` |
 | GRA LINE ABSOLUTE | `&BBF6` |
 | GRA LINE RELATIVE | `&BBF9` |
+| GRA WR CHAR | `&BBFC` |
 | SCR SET MODE | `&BC0E` |
 | SCR GET MODE | `&BC11` |
 | SCR SET INK | `&BC32` |
+| SCR GET INK | `&BC35` |
 | SCR SET BORDER | `&BC38` |
+| SCR GET BORDER | `&BC3B` |
+| SCR SET FLASHING | `&BC3E` |
+| SCR GET FLASHING | `&BC41` |
+| SCR ACCESS | `&BC59` |
 | SOUND RESET | `&BCA7` |
 | SOUND QUEUE | `&BCAA` |
 | SOUND CHECK | `&BCAD` |
 | SOUND RELEASE | `&BCB3` |
+| SOUND HOLD | `&BCB6` |
+| SOUND CONTINUE | `&BCB9` |
 | SOUND AMPL ENVELOPE | `&BCBC` |
 | SOUND TONE ENVELOPE | `&BCBF` |
 | SOUND A ADDRESS | `&BCC2` |
 | SOUND T ADDRESS | `&BCC5` |
 | KL TIME PLEASE | `&BD0D` |
+| MC WAIT FLYBACK | `&BD19` |
+| KM FLUSH | `&BD3D` |
+| GRA SET BACK | `&BD46` |
+| GRA FILL | `&BD52` |
 
-Firmware RAM: `&B800-&BAFF` and `&BE00-&BEFF` (tone envelopes).
+Firmware RAM: `&B800-&BAFF` and `&BE00-&BEFF` (tone envelopes). A user
+character table (TXT SET M TABLE) and the GRA FILL buffer are the caller's
+RAM.
 
 Brickwright extension: `&3FF0` is a host-call stub (a single `RET`). An
 emulator host may trap it to serve a request block (files and the like);
 without a host it just returns, and the caller sees the status it preset.
 
 Next: break events (KM ARM BREAKS), an interrupt-driven key buffer,
-sound rendezvous, hardware scrolling, more of the jumpblock.
+sound events, hardware scrolling, more of the jumpblock.
 
 ## Build and test
 
