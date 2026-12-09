@@ -76,11 +76,13 @@ test('typed keys are echoed through KM WAIT CHAR and TXT OUTPUT', async () => {
 
 test('the documented jumpblock entries are installed, the rest return', async () => {
     const {M, h} = await boot();
-    for (const address of [0xBB06, 0xBB09, 0xBB5A, 0xBB5D, 0xBB6C, 0xBB75, 0xBC0E, 0xBC32, 0xBC38, 0xBB00, 0xBDFD]) {
+    for (const address of [0xBB06, 0xBB09, 0xBB5A, 0xBB5D, 0xBB6C, 0xBB75, 0xBB90, 0xBB96, 0xBC0E, 0xBC32, 0xBC38, 0xBB00, 0xBDFD]) {
         assert.equal(M._bw_mem_read(h, address), 0xC3, `JP at ${address.toString(16)}`);
     }
     const target = a => M._bw_mem_read(h, a + 1) | M._bw_mem_read(h, a + 2) << 8;
     assert.notEqual(target(0xBB5A), target(0xBB00), 'TXT OUTPUT is implemented');
+    assert.notEqual(target(0xBB90), target(0xBB00), 'TXT SET PEN is implemented');
+    assert.notEqual(target(0xBB96), target(0xBB00), 'TXT SET PAPER is implemented');
     assert.equal(target(0xBB03), target(0xBB00), 'unimplemented entries share the stub');
 });
 
@@ -137,3 +139,22 @@ test('SOUND QUEUE plays a tone for its duration and refuses a busy channel', asy
     assert.ok(level() < 0.001, 'silent after 0.2 s');
 });
 
+
+test('TXT SET PEN and TXT SET PAPER colour text, clearing and scrolling', async () => {
+    const fixture = new Uint8Array(await readFile(new URL('build/pen-rom.rom', root)));
+    const {M, h, run} = await boot({upper0: fixture});
+    run(25);    // a full-screen clear and a scroll take about 0.1 s each
+    // mode 1 bytes of a character with its set pixels in `pen`, the rest in `paper`
+    const penByte = p => (p & 1 ? 0xF0 : 0) | (p & 2 ? 0x0F : 0);
+    const coloured = (ch, pen, paper) => expected(ch).map(pair => pair.map(b => {
+        const bits = b | (b >> 4);     // the glyph's four pixels in both nibbles
+        return (bits & penByte(pen)) | (~bits & 0xFF & penByte(paper));
+    }));
+    // row 3 (index 2) scrolled up to index 1
+    assert.deepEqual(cell(M, h, 0, 1), coloured('A', 2, 1), 'A: pen 2 on paper 1');
+    assert.deepEqual(cell(M, h, 1, 1), coloured('B', 3, 0), 'B: pen 3 on paper 0');
+    assert.deepEqual(cell(M, h, 5, 1), coloured(' ', 1, 1), 'cleared in paper 1');
+    assert.deepEqual(cell(M, h, 5, 23), coloured(' ', 1, 1), 'row above the new one still paper 1');
+    assert.deepEqual(cell(M, h, 0, 24), coloured('C', 1, 0), 'C: pen 1 on paper 0');
+    assert.deepEqual(cell(M, h, 5, 24), coloured(' ', 1, 0), 'scrolled-in row in paper 0');
+});
