@@ -41,6 +41,8 @@ TXT_OUTPUT      = 0xBB5A
 TXT_WR_CHAR     = 0xBB5D
 TXT_CLEAR_WIN   = 0xBB6C
 TXT_SET_CURSOR  = 0xBB75
+TXT_GET_CURSOR  = 0xBB78
+KM_TEST_KEY     = 0xBB1E
 SCR_SET_MODE    = 0xBC0E
 SCR_SET_INK     = 0xBC32
 SCR_SET_BORDER  = 0xBC38
@@ -139,6 +141,10 @@ no_upper:
 main_loop:                      ; echo typed keys through the jumpblock
         call    KM_WAIT_CHAR
         call    TXT_OUTPUT
+        cp      #13             ; RETURN: carriage return plus line feed
+        jr      nz, main_loop
+        ld      a, #10
+        call    TXT_OUTPUT
         jr      main_loop
 
 crtc_values:
@@ -146,9 +152,9 @@ crtc_values:
 
 banner:
         .ascii  "Open CPC firmware (Brickwright)"
-        .db     13
+        .db     13, 10
         .ascii  "Ready"
-        .db     13, 0
+        .db     13, 10, 0
 
 ; ---- jumpblock -------------------------------------------------------------
 install_jumpblock:
@@ -187,6 +193,8 @@ jb_table:
         .dw     TXT_WR_CHAR, txt_wr_char
         .dw     TXT_CLEAR_WIN, txt_clear_window
         .dw     TXT_SET_CURSOR, txt_set_cursor
+        .dw     TXT_GET_CURSOR, txt_get_cursor
+        .dw     KM_TEST_KEY, km_test_key
         .dw     SCR_SET_MODE, scr_set_mode
         .dw     SCR_SET_INK, scr_set_ink
         .dw     SCR_SET_BORDER, scr_set_border
@@ -294,6 +302,48 @@ krc_lookup:
         scf
         ret
 
+; KM TEST KEY: A = key number (column * 8 + line). Returns Z clear if the
+; key is down, and C = &20 while Shift is held (B is preserved).
+km_test_key:
+        push    de
+        push    hl
+        push    bc
+        ld      d, a            ; key number (scan_matrix leaves D alone)
+        call    scan_matrix
+        ld      a, d
+        srl     a
+        srl     a
+        srl     a
+        ld      e, a            ; column
+        ld      a, d
+        and     #7
+        ld      b, a            ; line
+        ld      d, #0
+        ld      hl, #key_now
+        add     hl, de
+        ld      a, (hl)
+        inc     b
+ktk_shift:
+        dec     b
+        jr      z, ktk_bit
+        rrca
+        jr      ktk_shift
+ktk_bit:
+        cpl                     ; pressed keys read as 0
+        and     #1
+        ld      h, a
+        ld      a, (key_now + SHIFT_COL)
+        cpl
+        and     #(1 << SHIFT_BIT)
+        ld      c, a
+        ld      a, h
+        pop     hl              ; the caller's BC
+        ld      b, h
+        pop     hl
+        pop     de
+        or      a
+        ret
+
 ; KM WAIT CHAR: wait for a character, return it in A.
 km_wait_char:
         call    km_read_char
@@ -308,7 +358,7 @@ txt_output:
         push    de
         push    hl
         cp      #13
-        jr      z, to_newline
+        jr      z, to_return
         cp      #10
         jr      z, to_linefeed
         cp      #0x7F
@@ -334,6 +384,10 @@ to_linefeed:
         ld      a, #24
 to_sety:
         ld      (cur_y), a
+        jr      to_done
+to_return:                      ; CR: back to the left margin only
+        xor     a
+        ld      (cur_x), a
         jr      to_done
 to_delete:
         ld      a, (cur_x)
@@ -384,6 +438,18 @@ txt_set_cursor:
         ld      a, l
         dec     a
         ld      (cur_y), a
+        pop     af
+        ret
+
+; TXT GET CURSOR: H = column, L = row, both counted from 1.
+txt_get_cursor:
+        push    af
+        ld      a, (cur_x)
+        inc     a
+        ld      h, a
+        ld      a, (cur_y)
+        inc     a
+        ld      l, a
         pop     af
         ret
 

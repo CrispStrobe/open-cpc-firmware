@@ -28,10 +28,12 @@ Milestone 1:
 |---|---|
 | KM WAIT CHAR | `&BB06` |
 | KM READ CHAR | `&BB09` |
+| KM TEST KEY | `&BB1E` |
 | TXT OUTPUT | `&BB5A` |
 | TXT WR CHAR | `&BB5D` |
 | TXT CLEAR WINDOW | `&BB6C` |
 | TXT SET CURSOR | `&BB75` |
+| TXT GET CURSOR | `&BB78` |
 | GRA MOVE ABSOLUTE | `&BBC0` |
 | GRA SET PEN | `&BBDE` |
 | GRA PLOT ABSOLUTE | `&BBEA` |

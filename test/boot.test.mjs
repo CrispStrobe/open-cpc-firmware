@@ -53,6 +53,7 @@ const expected = ch => Array.from({length: 8}, (_, line) => {
 test('boots to its banner in its own font', async () => {
     const {M, h} = await boot();
     for (const [i, ch] of [...'Open CPC'].entries()) assert.deepEqual(cell(M, h, i, 0), expected(ch), ch);
+    assert.deepEqual(cell(M, h, 0, 2), expected(' '), 'CR LF leaves no blank line between banner rows');
     for (const [i, ch] of [...'Ready'].entries()) assert.deepEqual(cell(M, h, i, 1), expected(ch), ch);
 });
 
@@ -94,5 +95,19 @@ test('a foreground ROM in slot 0 starts and drives text, graphics and time', asy
     assert.equal(pixel(M, h, 0, 199), 0, 'off the line');
     const ticks = [0, 1, 2, 3].reduce((t, i) => t + M._bw_mem_read(h, 0x4000 + i) * 256 ** i, 0);
     assert.ok(ticks > 0, 'the 300 Hz interrupt counted');
+});
+
+test('KM TEST KEY reports a held key and TXT GET CURSOR the cursor', async () => {
+    const fixture = new Uint8Array(await readFile(new URL('build/testkey-rom.rom', root)));
+    const {M, h, run} = await boot({upper0: fixture});
+    run(5);
+    assert.equal(M._bw_mem_read(h, 0x4000), 0, 'ESC up');
+    M._bw_key_down(h, 0x03); // chips: ESC is key code 3
+    run(5);
+    assert.equal(M._bw_mem_read(h, 0x4000), 1, 'ESC down');
+    M._bw_key_up(h, 0x03);
+    run(5);
+    assert.equal(M._bw_mem_read(h, 0x4000), 0, 'ESC up again');
+    assert.deepEqual([M._bw_mem_read(h, 0x4001), M._bw_mem_read(h, 0x4002)], [4, 3], 'cursor column 4, row 3');
 });
 
