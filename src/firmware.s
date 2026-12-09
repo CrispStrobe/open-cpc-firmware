@@ -3,29 +3,37 @@
 ; published hardware and firmware-interface documentation only (see
 ; PROVENANCE.md). No Amstrad or Locomotive code, table or font is used.
 ;
-; Boot, the three screen modes (text in a window with the documented control
-; codes, a cursor blob, graphics points and lines), its own font, keyboard
-; scan, 300 Hz interrupt time base, a sound queue with amplitude and tone
-; envelopes and noise, and start-up of a foreground ROM in upper ROM slot 0.
-; The jumpblock carries the documented addresses of the entries implemented
-; so far; the rest return immediately.
+; Boot, the three screen modes (text in eight streams with windows and the
+; documented control codes, a cursor blob, user-defined characters, graphics
+; with an origin and a window: points, lines, fill, characters), flashing
+; inks, its own font, keyboard and joystick scan, 300 Hz interrupt time base,
+; a sound queue with amplitude and tone envelopes, noise, rendezvous and hold,
+; and start-up of a foreground ROM in upper ROM slot 0. The jumpblock carries
+; the documented addresses of the entries implemented so far; the rest
+; return immediately.
 
         .module cpcfw
         .area   _ROM (ABS)
 
 ; ---- RAM used by the firmware (&B800-&BAFF and &BE00-&BEFF) ---------------
-cur_x           = 0xB800        ; text cursor, physical column (signed)
-cur_y           = 0xB801        ; text cursor, physical row (signed)
 ga_config       = 0xB802        ; last mode/ROM byte written to the gate array
 ga_saved        = 0xB803        ; ROM state saved around screen reads
 time            = 0xB804        ; 32-bit count of 300 Hz interrupts
+ctl_code        = 0xB808        ; control code waiting for parameters
+ctl_need        = 0xB809        ; parameters still to come
+ctl_n           = 0xB80A        ; parameters received
+cur_shown       = 0xB80B        ; 1 while the cursor blob is on the screen
+cur_addr        = 0xB80C        ; 2: cell address of the blob
+cur_xor         = 0xB80E        ; byte the blob was drawn with
 key_prev        = 0xB810        ; 10 matrix columns, previous scan (active low)
 key_now         = 0xB820        ; 10 matrix columns, current scan
-key_pend        = 0xB82A        ; key index seen going down, 0xFF if none
-key_pend_time   = 0xB82B        ; low byte of the tick count when it was seen
+kb_head         = 0xB82A        ; key buffer: next character to read 0..15
+kb_tail         = 0xB82B        ;   next free place 0..15 (empty when equal)
 gra_x           = 0xB830        ; graphics position, user coordinates
-gra_y           = 0xB832
+gra_y           = 0xB832        ;   (relative to the origin)
 gra_pen         = 0xB834
+gra_paper       = 0xB835
+ctl_buf         = 0xB836        ; 9 bytes
 lx0             = 0xB840        ; line drawing state, pixel coordinates
 ly0             = 0xB842
 lx1             = 0xB844
@@ -39,29 +47,71 @@ le2             = 0xB852
 snd_div         = 0xB854        ; 300 Hz -> 100 Hz divider
 kb_div          = 0xB855        ; 300 Hz -> 50 Hz keyboard scan divider
 snd_mixer       = 0xB856        ; copy of sound chip register 7
-txt_pen         = 0xB860        ; text pen and paper (0..15, masked by mode)
-txt_paper       = 0xB861
-txt_mask        = 0xB862        ; pen byte XOR paper byte
-txt_fill        = 0xB863        ; paper byte: every pixel in the paper ink
+snd_held        = 0xB857        ; 1 after SOUND HOLD
+gra_back        = 0xB858        ; GRA SET BACK: 1 = transparent
+gra_access      = 0xB859        ; SCR ACCESS: 0 fill, 1 XOR, 2 AND, 3 OR
+mtab_on         = 0xB85A        ; 1 while a user matrix table is set
+mtab_first      = 0xB85B        ; its first character
+mtab_ptr        = 0xB85C        ; 2: its address
+str_cur         = 0xB85E        ; the selected text stream 0..7
+flash_phase     = 0xB85F        ; 0: first colours shown, 1: second
+; the state of the selected stream (STR_SIZE bytes, saved per stream)
+cur_x           = 0xB860        ; text cursor, physical column (signed)
+cur_y           = 0xB861        ; text cursor, physical row (signed)
+txt_pen         = 0xB862        ; text pen and paper (0..15, masked by mode)
+txt_paper       = 0xB863
 win_l           = 0xB864        ; text window, physical columns and rows
 win_r           = 0xB865
 win_t           = 0xB866
 win_b           = 0xB867
-scr_mode        = 0xB868        ; 0, 1 or 2
-scr_bpc         = 0xB869        ; bytes per character cell line: 4, 2, 1
-scr_cols        = 0xB86A        ; 20, 40, 80
-win_lbyte       = 0xB86B        ; window: first byte in a pixel line
-win_wbytes      = 0xB86C        ; window: bytes per pixel line
-cur_flags       = 0xB86D        ; bit 0: TXT CUR OFF, bit 1: TXT CUR DISABLE
-cur_shown       = 0xB86E        ; 1 while the cursor blob is on the screen
-cur_addr        = 0xB86F        ; 2: cell address of the blob
-cur_xor         = 0xB871        ; byte the blob was drawn with
-ctl_code        = 0xB872        ; control code waiting for parameters
-ctl_need        = 0xB873        ; parameters still to come
-ctl_n           = 0xB874        ; parameters received
-ctl_buf         = 0xB875        ; 9 bytes
+cur_flags       = 0xB868        ; bit 0: TXT CUR OFF, bit 1: TXT CUR DISABLE
+txt_graphic     = 0xB869        ; TXT SET GRAPHIC: text at the graphics cursor
+txt_back        = 0xB86A        ; TXT SET BACK: 1 = transparent background
+STR_SIZE        = 11
+txt_mask        = 0xB86B        ; pen byte XOR paper byte
+txt_fill        = 0xB86C        ; paper byte: every pixel in the paper ink
+win_lbyte       = 0xB86D        ; window: first byte in a pixel line
+win_wbytes      = 0xB86E        ; window: bytes per pixel line
+scr_mode        = 0xB86F        ; 0, 1 or 2
+scr_bpc         = 0xB870        ; bytes per character cell line: 4, 2, 1
+scr_cols        = 0xB871        ; 20, 40, 80
+org_x           = 0xB872        ; graphics origin, standard coordinates
+org_y           = 0xB874
+gw_l            = 0xB876        ; graphics window, pixels (inclusive):
+gw_r            = 0xB878        ;   x left, right; y bottom, top (from
+gw_b            = 0xB87A        ;   the bottom line)
+gw_t            = 0xB87C
+flash_count     = 0xB87E        ; 1/50 s left in this flash phase
+brk_armed       = 0xB87F        ; KM ARM BREAK / KM DISARM BREAK
 snd_ch          = 0xB880        ; 3 channel blocks of CH_SIZE bytes
 aenv_tab        = 0xB958        ; 15 amplitude envelopes x 16 bytes
+str_save        = 0xBA48        ; 8 streams x STR_SIZE bytes
+ink_c1          = 0xBAA0        ; 17 first colours (inks 0-15, border)
+ink_c2          = 0xBAB1        ; 17 second colours
+flash_per       = 0xBAC2        ; 2: first, second period in 1/50 s
+fill_pbg        = 0xBAC4        ; GRA FILL: graphics pen byte
+fill_pbf        = 0xBAC5        ;   fill pen byte
+fill_sp         = 0xBAC6        ;   2: next free stack entry
+fill_end        = 0xBAC8        ;   2: end of the buffer
+fill_ovf        = 0xBACA        ;   1 if an entry did not fit
+fill_xl         = 0xBACB        ;   2: span left
+fill_xr         = 0xBACD        ;   2: span right
+fill_y          = 0xBACF        ;   span line
+fill_run        = 0xBAD2        ;   1 inside a fillable run
+rmask           = 0xBAD3        ; mask of the rightmost pixel of a byte
+lmask           = 0xBAD4        ; and of the leftmost
+wc_row          = 0xBAD5        ; GRA WR CHAR: glyph row byte
+wc_n            = 0xBAD6        ;   rows left
+wc_glyph        = 0xBAD7        ;   2: next glyph row
+wc_x            = 0xBAD9        ;   2: pixel x of the character's left
+fill_base       = 0xBADB        ; GRA FILL: 2: start of the buffer
+plot_wm         = 0xBADD        ; write mode of the pixel being plotted
+fill_bgb        = 0xBADE        ; GRA FILL: the start pixel's pen as a byte
+fill_ppb        = 0xBADF        ;   pixels per byte
+kbuf            = 0xBAE0        ; key buffer, 16 characters
+rd_buf          = 0xBAF0        ; TXT RD CHAR: the cell as 8 matrix rows
+kpend           = 0xBAF8        ; key seen going down at the last scan + 1 (0: none)
+kpend_sh        = 0xBAF9        ;   1 if Shift was down at that scan
 tenv_tab        = 0xBE00        ; 15 tone envelopes x 16 bytes
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
@@ -144,6 +194,56 @@ SOUND_TONE_ENV  = 0xBCBF
 SOUND_A_ADDRESS = 0xBCC2
 SOUND_T_ADDRESS = 0xBCC5
 KL_TIME_PLEASE  = 0xBD0D
+KM_GET_JOYSTICK = 0xBB24
+TXT_SET_GRAPHIC = 0xBB63
+TXT_SET_BACK    = 0xBB9F
+TXT_GET_MATRIX  = 0xBBA5
+TXT_SET_MATRIX  = 0xBBA8
+TXT_SET_M_TABLE = 0xBBAB
+TXT_GET_M_TABLE = 0xBBAE
+TXT_STR_SELECT  = 0xBBB4
+GRA_SET_ORIGIN  = 0xBBC9
+GRA_GET_ORIGIN  = 0xBBCC
+GRA_WIN_WIDTH   = 0xBBCF
+GRA_WIN_HEIGHT  = 0xBBD2
+GRA_GET_W_WIDTH = 0xBBD5
+GRA_GET_W_HEIGHT = 0xBBD8
+GRA_CLEAR_WINDOW = 0xBBDB
+GRA_SET_PAPER   = 0xBBE4
+GRA_GET_PAPER   = 0xBBE7
+GRA_WR_CHAR     = 0xBBFC
+SCR_GET_INK     = 0xBC35
+SCR_GET_BORDER  = 0xBC3B
+SCR_SET_FLASHING = 0xBC3E
+SCR_GET_FLASHING = 0xBC41
+SCR_ACCESS      = 0xBC59
+SOUND_HOLD      = 0xBCB6
+SOUND_CONTINUE  = 0xBCB9
+MC_WAIT_FLYBACK = 0xBD19
+KM_FLUSH        = 0xBD3D
+GRA_SET_BACK    = 0xBD46
+GRA_FILL        = 0xBD52
+KM_INITIALISE   = 0xBB00
+KM_RESET        = 0xBB03
+KM_WAIT_KEY     = 0xBB18
+KM_READ_KEY     = 0xBB1B
+KM_ARM_BREAK    = 0xBB45
+KM_DISARM_BREAK = 0xBB48
+TXT_INITIALISE  = 0xBB4E
+TXT_RESET       = 0xBB51
+TXT_INVERSE     = 0xBB9C
+GRA_INITIALISE  = 0xBBBA
+GRA_RESET       = 0xBBBD
+SCR_INITIALISE  = 0xBBFF
+SCR_RESET       = 0xBC02
+CAS_INITIALISE  = 0xBC65
+CAS_NOISY       = 0xBC6B
+CAS_START_MOTOR = 0xBC6E
+CAS_STOP_MOTOR  = 0xBC71
+MC_JUMP_RESTORE = 0xBD37
+MC_SET_MODE     = 0xBD1C
+MC_SET_INKS     = 0xBD25
+TXT_RD_CHAR     = 0xBB60
 
         .org    0x0000
         di
@@ -169,6 +269,8 @@ irq_done:
         jr      nz, irq_sound
         ld      (hl), #6
         call    scan_raw
+        call    key_scan
+        call    flash_tick
 irq_sound:
         ld      hl, #snd_div    ; every third tick (100 Hz): the sound queues
         dec     (hl)
@@ -214,17 +316,12 @@ boot:
         call    mode_params
         call    win_full
         call    txt_colours
+        call    str_init_all
+        call    gra_win_full
         ld      bc, #0xF782     ; PPI: port A out (sound chip data), B in, C out
         out     (c), c
         call    sound_init
-        ld      b, #1           ; border: firmware colour 1 (blue)
-        call    scr_set_border
-        xor     a               ; ink 0: blue
-        ld      b, #1
-        call    scr_set_ink
-        ld      a, #1           ; ink 1: bright yellow
-        ld      b, #24
-        call    scr_set_ink
+        call    scr_reset       ; inks, border, flashing
         ; CRTC: 40 x 25 characters, 8 lines each, screen at 0xC000
         ld      hl, #crtc_values
         ld      d, #0
@@ -252,8 +349,6 @@ init_now:
         ld      (hl), #0xFF
         inc     hl
         djnz    init_now
-        ld      a, #0xFF
-        ld      (key_pend), a
         call    install_jumpblock
         ei
         ; A foreground ROM in upper slot 0 (type byte 0 at &C000, entry JP at
@@ -378,20 +473,63 @@ jb_table:
         .dw     SOUND_TONE_ENV, sound_tone_env
         .dw     SOUND_A_ADDRESS, sound_a_address
         .dw     SOUND_T_ADDRESS, sound_t_address
+        .dw     KM_GET_JOYSTICK, km_get_joystick
+        .dw     TXT_SET_GRAPHIC, txt_set_graphic
+        .dw     TXT_SET_BACK, txt_set_back
+        .dw     TXT_GET_MATRIX, txt_get_matrix
+        .dw     TXT_SET_MATRIX, txt_set_matrix
+        .dw     TXT_SET_M_TABLE, txt_set_m_table
+        .dw     TXT_GET_M_TABLE, txt_get_m_table
+        .dw     TXT_STR_SELECT, txt_str_select
+        .dw     GRA_SET_ORIGIN, gra_set_origin
+        .dw     GRA_GET_ORIGIN, gra_get_origin
+        .dw     GRA_WIN_WIDTH, gra_win_width
+        .dw     GRA_WIN_HEIGHT, gra_win_height
+        .dw     GRA_GET_W_WIDTH, gra_get_w_width
+        .dw     GRA_GET_W_HEIGHT, gra_get_w_height
+        .dw     GRA_CLEAR_WINDOW, gra_clear_window
+        .dw     GRA_SET_PAPER, gra_set_paper
+        .dw     GRA_GET_PAPER, gra_get_paper
+        .dw     GRA_WR_CHAR, gra_wr_char
+        .dw     SCR_GET_INK, scr_get_ink
+        .dw     SCR_GET_BORDER, scr_get_border
+        .dw     SCR_SET_FLASHING, scr_set_flashing
+        .dw     SCR_GET_FLASHING, scr_get_flashing
+        .dw     SCR_ACCESS, scr_access
+        .dw     SOUND_HOLD, sound_hold
+        .dw     SOUND_CONTINUE, sound_continue
+        .dw     MC_WAIT_FLYBACK, mc_wait_flyback
+        .dw     KM_FLUSH, km_flush
+        .dw     GRA_SET_BACK, gra_set_back
+        .dw     GRA_FILL, gra_fill
+        .dw     KM_INITIALISE, km_flush
+        .dw     KM_RESET, km_flush
+        .dw     KM_WAIT_KEY, km_wait_char
+        .dw     KM_READ_KEY, km_read_char
+        .dw     KM_ARM_BREAK, km_arm_break
+        .dw     KM_DISARM_BREAK, km_disarm_break
+        .dw     TXT_INITIALISE, txt_initialise
+        .dw     TXT_RESET, txt_reset
+        .dw     TXT_INVERSE, txt_inverse
+        .dw     GRA_INITIALISE, gra_initialise
+        .dw     GRA_RESET, gra_reset
+        .dw     SCR_INITIALISE, scr_initialise
+        .dw     SCR_RESET, scr_reset
+        .dw     CAS_INITIALISE, cas_none
+        .dw     CAS_NOISY, cas_none
+        .dw     CAS_START_MOTOR, cas_motor
+        .dw     CAS_STOP_MOTOR, cas_motor
+        .dw     MC_JUMP_RESTORE, mc_jump_restore
+        .dw     MC_SET_MODE, mc_set_mode
+        .dw     MC_SET_INKS, mc_set_inks
+        .dw     TXT_RD_CHAR, txt_rd_char
         .dw     0
 unimplemented:
         ret
 
 ; ---- keyboard ----------------------------------------------------------------
-; Read all 10 matrix columns into key_now (bit = 0 means pressed). scan_raw
-; leaves the interrupt state alone (the interrupt handler calls it every
-; 1/50 s); scan_matrix runs it with interrupts off, since the interrupt also
-; drives the sound chip. Both keep D.
-scan_matrix:
-        di
-        call    scan_raw
-        ei
-        ret
+; Read all 10 matrix columns into key_now (bit = 0 means pressed); the
+; interrupt handler calls it every 1/50 s. Keeps D.
 scan_raw:
         ld      bc, #0xF782     ; PPI: port A out, port C out
         out     (c), c
@@ -422,94 +560,156 @@ sm_col:
         out     (c), c
         ret
 
-; KM READ CHAR: carry set and A = character if a key went down since the
-; last call; carry clear if none. A key is reported once it has stayed down
-; across a 300 Hz tick, and Shift is read at that moment, so a modifier that
-; shows up a scan later still applies. ESC reads as &FC, as documented.
-km_read_char:
-        push    bc
-        push    de
-        push    hl
-        call    scan_matrix
-        ld      a, (key_pend)
-        cp      #0xFF
-        jr      z, krc_detect
-        ld      c, a            ; pending index
-        ld      a, (time)
-        ld      hl, #key_pend_time
-        cp      (hl)
-        jr      z, krc_none     ; not yet a tick older
-        ld      a, #0xFF
-        ld      (key_pend), a
-        ld      a, c            ; still down? column = index / 8, line = index & 7
-        call    key_is_down
-        jr      z, krc_detect
-        ld      e, c
-        ld      d, #0
-        ld      hl, #keymap_plain
-        ld      a, (key_now + SHIFT_COL)
-        bit     SHIFT_BIT, a
-        jr      nz, krc_lookup
-        ld      hl, #keymap_shift
-krc_lookup:
-        add     hl, de
-        ld      a, (hl)
+; Interrupt, after each scan (50 Hz): every key that went down since the
+; previous scan is put in the key buffer as its character (ESC as &FC, as
+; documented); modifiers and unmapped positions are passed over, and keys
+; are dropped while the buffer is full. A key is queued one scan after it
+; is seen going down, with Shift if either scan saw Shift down, so a Shift
+; that the matrix shows a scan later than the key still applies (as KM READ
+; CHAR's debounce did when it scanned the keyboard itself).
+key_scan:
+        ld      a, (kpend)      ; the key seen at the last scan: queue it now
         or      a
-        jr      z, krc_none
-        pop     hl
-        pop     de
-        pop     bc
-        scf
-        ret
-krc_detect:
+        jr      z, ks_start
+        dec     a
+        ld      c, a
+        xor     a
+        ld      (kpend), a
+        call    shift_now
+        ld      hl, #kpend_sh
+        or      (hl)
+        ld      b, a
+        ld      a, c
+        call    key_queue
+ks_start:
         ld      hl, #key_prev
         ld      de, #key_now
-        ld      c, #0
-krc_col:
-        ld      a, (de)         ; read once: the interrupt rescans key_now
+        ld      c, #0           ; column
+ks_col:
+        ld      a, (de)
         ld      b, (hl)
         ld      (hl), a
         cpl
         and     b               ; bits that were up and are now down
+        jr      z, ks_next
+        push    hl
+        push    de
         ld      b, a
-        jr      nz, krc_found
-        inc     hl
-        inc     de
-        inc     c
-        ld      a, c
-        cp      #10
-        jr      nz, krc_col
-krc_none:
-        pop     hl
-        pop     de
-        pop     bc
-        or      a               ; carry clear
-        ret
-krc_found:
-        ld      d, #0           ; line = lowest set bit of b
-krc_bit:
+        ld      d, #0           ; line
+ks_bit:
         srl     b
-        jr      c, krc_have
-        inc     d
-        jr      krc_bit
-krc_have:
+        jr      nc, ks_nb
+        push    bc
+        push    de
         ld      a, c            ; index = column * 8 + line
         add     a, a
         add     a, a
         add     a, a
         add     a, d
+        call    key_defer
+        pop     de
+        pop     bc
+ks_nb:
+        inc     d
+        ld      a, b
+        or      a
+        jr      nz, ks_bit
+        pop     de
+        pop     hl
+ks_next:
+        inc     hl
+        inc     de
+        inc     c
+        ld      a, c
+        cp      #10
+        jr      nz, ks_col
+        ret
+; A = key index that went down at this scan: it waits a scan in kpend; a
+; second key in the same scan pushes the waiting one out first.
+key_defer:
+        ld      c, a
+        ld      a, (kpend)
+        or      a
+        jr      z, 1$
+        dec     a
+        push    bc
+        ld      b, a
+        call    shift_now
+        ld      hl, #kpend_sh
+        or      (hl)
+        ld      e, a
+        ld      a, b
+        ld      b, e
+        call    key_queue
+        pop     bc
+1$:     ld      a, c
+        inc     a
+        ld      (kpend), a
+        call    shift_now
+        ld      (kpend_sh), a
+        ret
+shift_now:                      ; A = 1 if Shift is down in key_now, else 0
+        ld      a, (key_now + SHIFT_COL)
+        cpl
+        and     #(1 << SHIFT_BIT)
+        ret     z
+        ld      a, #1
+        ret
+key_queue:                      ; A = key index, B = 1 with Shift
         ld      e, a
         ld      d, #0
         ld      hl, #keymap_plain
-        add     hl, de
+        ld      a, b
+        or      a
+        jr      z, 1$
+        ld      hl, #keymap_shift
+1$:     add     hl, de
         ld      a, (hl)
         or      a
-        jr      z, krc_none     ; a modifier or unmapped position
-        ld      a, e
-        ld      (key_pend), a
-        ld      a, (time)
-        ld      (key_pend_time), a
-        jr      krc_none
+        ret     z               ; a modifier or unmapped position
+        ld      e, a
+        ld      a, (kb_tail)
+        ld      c, a
+        inc     a
+        and     #15
+        ld      hl, #kb_head
+        cp      (hl)
+        ret     z               ; full
+        ld      b, #0
+        ld      hl, #kbuf
+        add     hl, bc
+        ld      (hl), e         ; store, then publish the new tail
+        ld      (kb_tail), a
+        ret
+
+; KM READ CHAR (and KM READ KEY): carry set and A = the next character in
+; the key buffer; carry clear if it is empty. The interrupt fills the buffer,
+; so keys typed while the caller is busy are kept.
+km_read_char:
+        push    bc
+        push    hl
+        ld      a, (kb_head)
+        ld      hl, #kb_tail
+        cp      (hl)
+        jr      z, krc_none
+        ld      c, a
+        ld      b, #0
+        ld      hl, #kbuf
+        add     hl, bc
+        inc     a
+        and     #15
+        ld      b, (hl)
+        ld      (kb_head), a
+        ld      a, b
+        pop     hl
+        pop     bc
+        scf
+        ret
+krc_none:
+        pop     hl
+        pop     bc
+        or      a
+        ret
 
 ; Z clear if the key with index A (column * 8 + line) is down in key_now.
 key_is_down:
@@ -611,6 +811,9 @@ scr_set_mode:
         call    txt_colours
         call    win_full
         call    clear_window
+        call    str_reset_all
+        call    gra_win_full
+        call    gra_home
         call    cur_show
 ssm_out:
         pop     hl
@@ -666,11 +869,16 @@ pen_bits_m2:    .db     0xFF, 0x00, 0x00, 0x00
 
 ; TXT OUTPUT: print A, obeying the control codes &00-&1F (their parameters
 ; are collected from the following calls). Implemented: 1 (print the next
-; byte as a symbol), 2/3 (cursor disable/enable), 4 (mode), 7 (bell:
-; ignored), 8/9/10/11 (cursor left/right/down/up), 12 (clear window), 13
-; (return), 14 (paper), 15 (pen), 16 (blank the character at the cursor),
-; 30 (home), 31 (move to column, row). Other codes are consumed with their
-; parameters and ignored.
+; byte as a symbol), 2/3 (cursor disable/enable), 4 (mode), 5 (the next byte
+; at the graphics cursor), 7 (bell: ignored), 8/9/10/11 (cursor
+; left/right/down/up), 12 (clear window), 13 (return), 14 (paper), 15 (pen),
+; 16 (blank the character at the cursor), 17/18 (clear the line up to / from
+; the cursor), 19/20 (clear the window up to / from the cursor), 22
+; (transparent background on/off), 23 (graphics write mode), 24 (swap pen and
+; paper), 25 (character matrix), 26 (window), 28 (ink), 29 (border), 30
+; (home), 31 (move to column, row). Other codes are consumed with their
+; parameters and ignored. With TXT SET GRAPHIC on, every code is drawn at the
+; graphics cursor as a symbol.
 txt_output:
         push    af
         push    bc
@@ -691,7 +899,10 @@ out_char:
         ld      a, (ctl_need)
         or      a
         jr      nz, oc_param
+        ld      a, (txt_graphic)
+        or      a
         ld      a, c
+        jp      nz, gra_wr_char ; TXT SET GRAPHIC: every code is a symbol
         cp      #0x20
         jr      c, oc_control
 oc_print:                       ; C = character
@@ -750,10 +961,10 @@ ctl_params:
         .db     0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
         .db     0, 0, 0, 0, 0, 0, 1, 1, 0, 9, 4, 0, 3, 2, 0, 2
 ctl_jump:
-        .dw     cc_none, cc_symbol, cc_disable, cc_enable, cc_mode, cc_none, cc_none, cc_none
+        .dw     cc_none, cc_symbol, cc_disable, cc_enable, cc_mode, gra_wr_char, cc_none, cc_none
         .dw     cc_left, cc_right, cc_down, cc_up, cc_clear, cc_return, cc_paper, cc_pen
-        .dw     cc_blank, cc_none, cc_none, cc_none, cc_none, cc_none, cc_none, cc_none
-        .dw     cc_none, cc_none, cc_none, cc_none, cc_none, cc_none, cc_home, cc_locate
+        .dw     cc_blank, cc_clr_sol, cc_clr_eol, cc_clr_sow, cc_clr_eow, cc_none, cc_back, cc_access
+        .dw     cc_swap, cc_matrix, cc_window, cc_none, cc_ink, cc_border, cc_home, cc_locate
 
 cc_none:
         ret
@@ -800,6 +1011,104 @@ cc_blank:
         call    validate
         ld      a, #' '
         jp      draw_char
+cc_clr_eol:                     ; 18: cursor to the end of the line
+        call    validate
+        ld      a, (cur_x)
+        ld      d, a
+        ld      a, (win_r)
+        ld      e, a
+        jr      blank_cols
+cc_clr_sol:                     ; 17: start of the line to the cursor
+        call    validate
+        ld      a, (win_l)
+        ld      d, a
+        ld      a, (cur_x)
+        ld      e, a
+blank_cols:                     ; columns D..E of the cursor row to paper
+        ld      a, (cur_x)
+        push    af
+        ld      a, (txt_back)
+        push    af
+        xor     a
+        ld      (txt_back), a
+1$:     ld      a, d
+        ld      (cur_x), a
+        push    de
+        ld      a, #' '
+        call    draw_char
+        pop     de
+        ld      a, d
+        cp      e
+        jr      z, 2$
+        inc     d
+        jr      1$
+2$:     pop     af
+        ld      (txt_back), a
+        pop     af
+        ld      (cur_x), a
+        ret
+cc_clr_sow:                     ; 19: window start to the cursor
+        call    cc_clr_sol
+        ld      a, (win_t)
+        ld      d, a
+        ld      a, (cur_y)
+        cp      d
+        ret     z
+        dec     a
+        ld      e, a
+        jp      clear_rows
+cc_clr_eow:                     ; 20: cursor to the window end
+        call    cc_clr_eol
+        ld      a, (win_b)
+        ld      e, a
+        ld      a, (cur_y)
+        cp      e
+        ret     z
+        inc     a
+        ld      d, a
+        jp      clear_rows
+cc_back:                        ; 22: transparent background on/off
+        and     #1
+        ld      (txt_back), a
+        ret
+cc_access:                      ; 23: graphics write mode
+        jp      scr_access
+cc_swap:                        ; 24: swap pen and paper
+        ld      a, (txt_pen)
+        ld      b, a
+        ld      a, (txt_paper)
+        ld      (txt_pen), a
+        ld      a, b
+        ld      (txt_paper), a
+        jp      txt_colours
+cc_matrix:                      ; 25: character, 8 matrix bytes
+        ld      hl, #ctl_buf + 1
+        jp      txt_set_matrix
+cc_window:                      ; 26: left, right, top, bottom (from 1)
+        dec     a
+        ld      h, a
+        ld      a, (ctl_buf + 1)
+        dec     a
+        ld      d, a
+        ld      a, (ctl_buf + 2)
+        dec     a
+        ld      l, a
+        ld      a, (ctl_buf + 3)
+        dec     a
+        ld      e, a
+        jp      txt_win_enable
+cc_ink:                         ; 28: ink, colour, flash colour
+        ld      a, (ctl_buf + 1)
+        ld      b, a
+        ld      a, (ctl_buf + 2)
+        ld      c, a
+        ld      a, (ctl_buf)
+        jp      scr_set_ink
+cc_border:                      ; 29: colour, flash colour
+        ld      b, a
+        ld      a, (ctl_buf + 1)
+        ld      c, a
+        jp      scr_set_border
 cc_home:
         ld      a, (win_l)
         ld      (cur_x), a
@@ -885,8 +1194,14 @@ txt_wr_char:
         push    hl
         call    cur_hide
         ld      c, a
-        call    oc_print
-        call    cur_show
+        ld      a, (txt_graphic)
+        or      a
+        ld      a, c
+        jr      z, 1$
+        call    gra_wr_char
+        jr      2$
+1$:     call    oc_print
+2$:     call    cur_show
         jp      txt_pop
 
 ; TXT CLEAR WINDOW: clear the window in the paper and home the cursor.
@@ -1245,13 +1560,11 @@ cell_addr_de:
 ; and the paper byte in B. A cell's 8 pixel lines are &800 apart; the last
 ; step carries out of &FFxx, which ends the loop.
 draw_char:
-        ld      l, a
-        ld      h, #0
-        add     hl, hl
-        add     hl, hl
-        add     hl, hl
-        ld      de, #font
-        add     hl, de
+        call    rom_off         ; a transparent background reads the screen
+        call    dc_body
+        jp      rom_restore
+dc_body:
+        call    get_matrix
         push    hl              ; glyph
         ld      a, (cur_x)
         ld      d, a
@@ -1270,9 +1583,7 @@ draw_char:
         jr      z, dc_m1
 dc_m2:                          ; mode 2: one byte, a bit per pixel
         ld      a, (de)
-        and     c
-        xor     b
-        ld      (hl), a
+        call    dc_put
         inc     de
         ld      a, h
         add     a, #0x08
@@ -1290,9 +1601,7 @@ dc_m1:                          ; mode 1: two bytes of four pixels, each
         rrca
         rrca
         or      d
-        and     c
-        xor     b
-        ld      (hl), a
+        call    dc_put
         inc     hl
         ld      a, e
         and     #0x0F
@@ -1302,9 +1611,7 @@ dc_m1:                          ; mode 1: two bytes of four pixels, each
         rlca
         rlca
         or      d
-        and     c
-        xor     b
-        ld      (hl), a
+        call    dc_put
         dec     hl
         pop     de
         inc     de
@@ -1329,9 +1636,7 @@ dc_m0r:
         jr      nc, dc_m0c
         or      #0x55
 dc_m0c:
-        and     c
-        xor     b
-        ld      (hl), a
+        call    dc_put
         inc     hl
         dec     d
         jr      nz, dc_m0b
@@ -1342,6 +1647,34 @@ dc_m0c:
         add     a, #0x08
         ld      h, a
         jr      nc, dc_m0
+        ret
+
+; A = the glyph's pixels in the byte at HL: write them in the pen (B =
+; paper byte, C = pen XOR paper), the rest in the paper, or left alone when
+; the background is transparent (TXT SET BACK). Keeps BC, DE.
+dc_put:
+        push    de
+        ld      e, a
+        ld      a, (txt_back)
+        or      a
+        jr      nz, dp_tr
+        ld      a, e
+        and     c
+        xor     b
+        ld      (hl), a
+        pop     de
+        ret
+dp_tr:
+        ld      a, e
+        cpl
+        and     (hl)
+        ld      d, a
+        ld      a, b
+        xor     c
+        and     e
+        or      d
+        ld      (hl), a
+        pop     de
         ret
 
 ; TXT SET PEN: A = pen. TXT SET PAPER: A = paper. Pens 0..15; a mode uses
@@ -1525,43 +1858,6 @@ print_str:
         inc     hl
         jr      print_str
 
-; ---- inks -------------------------------------------------------------------
-; SCR SET INK: A = ink, B = firmware colour (C, the flash colour, is ignored).
-scr_set_ink:
-        push    af
-        push    bc
-        push    hl
-        and     #15
-        ld      c, a
-        jr      set_colour
-; SCR SET BORDER: B = firmware colour.
-scr_set_border:
-        push    af
-        push    bc
-        push    hl
-        ld      c, #0x10
-set_colour:
-        ld      a, b
-        cp      #27
-        jr      c, sc_ok
-        xor     a
-sc_ok:
-        ld      hl, #hw_colours
-        add     a, l
-        ld      l, a
-        jr      nc, sc_nc
-        inc     h
-sc_nc:
-        ld      a, (hl)
-        or      #0x40
-        ld      b, #0x7F
-        out     (c), c          ; select the pen (or the border)
-        out     (c), a          ; set its hardware colour
-        pop     hl
-        pop     bc
-        pop     af
-        ret
-
 ; ---- sound ------------------------------------------------------------------
 ; Each channel (A, B, C) plays one sound and keeps up to four more waiting.
 ; The interrupt runs the queues 100 times a second: it counts durations down,
@@ -1622,6 +1918,8 @@ si_bit:
 ; Silence every channel and empty the queues. Interrupts must be off (or not
 ; yet on).
 snd_silence:
+        xor     a
+        ld      (snd_held), a
         ld      a, #0x3F        ; tones and noise off, I/O port A input
         ld      (snd_mixer), a
         ld      c, #7
@@ -1911,6 +2209,9 @@ env_addr:
 
 ; Interrupt part, 100 times a second.
 sound_tick:
+        ld      a, (snd_held)
+        or      a
+        ret     nz
         ld      ix, #snd_ch
         ld      b, #3
 st_ch:
@@ -1966,6 +2267,71 @@ s_start:
         call    q_entry
         bit     6, (hl)
         ret     nz
+        ld      a, C_BIT(ix)    ; B = this channel's rendezvous bit
+        add     a, a
+        add     a, a
+        add     a, a
+        ld      b, a
+        cpl
+        and     (hl)
+        and     #0x38           ; C = the other channels named
+        jr      z, s_go
+        ld      c, a
+        push    ix
+        ld      ix, #snd_ch
+        ld      e, #0x08
+rv_chk:                         ; each named channel must be free and have
+        ld      a, e            ; at its head a sound, not held, that names
+        and     c               ; this channel back
+        jr      z, rv_next
+        ld      a, C_ACT(ix)
+        or      a
+        jr      nz, rv_fail
+        ld      a, C_QN(ix)
+        or      a
+        jr      z, rv_fail
+        ld      a, C_QH(ix)
+        call    q_entry
+        ld      a, (hl)
+        bit     6, a
+        jr      nz, rv_fail
+        and     b
+        jr      z, rv_fail
+rv_next:
+        push    de
+        ld      de, #CH_SIZE
+        add     ix, de
+        pop     de
+        sla     e
+        bit     6, e
+        jr      z, rv_chk
+        ld      ix, #snd_ch     ; all there: start them together
+        ld      e, #0x08
+rv_go:
+        ld      a, e
+        and     c
+        jr      z, rv_gn
+        push    bc
+        push    de
+        call    s_go
+        pop     de
+        pop     bc
+rv_gn:
+        push    de
+        ld      de, #CH_SIZE
+        add     ix, de
+        pop     de
+        sla     e
+        bit     6, e
+        jr      z, rv_go
+        pop     ix
+        jr      s_go
+rv_fail:
+        pop     ix
+        ret
+s_go:                           ; start the sound at the head of IX's queue
+        ld      a, C_QH(ix)
+        call    q_entry
         ld      a, C_QH(ix)
         inc     a
         and     #QLEN - 1
@@ -2360,7 +2726,7 @@ gra_plot_abs:                   ; DE = x, HL = y
         push    hl
         ld      (gra_x), de
         ld      (gra_y), hl
-        call    to_pixels
+        call    user_px
         ld      (lx0), de
         ld      (ly0), hl
         call    cur_hide
@@ -2373,22 +2739,27 @@ gra_test_rel:
         push    bc
         call    gra_rel
         pop     bc
-; GRA TEST ABSOLUTE: DE = x, HL = y -> A = the pen of that point (the paper
-; pen 0 off the screen); the point becomes the current position.
+; GRA TEST ABSOLUTE: DE = x, HL = y -> A = the pen of that point (the
+; graphics paper outside the graphics window); the point becomes the current
+; position.
 gra_test_abs:
         push    bc
         push    de
         push    hl
         ld      (gra_x), de
         ld      (gra_y), hl
-        call    to_pixels
+        call    user_px
         ld      (lx0), de
         ld      (ly0), hl
         call    cur_hide
         call    rom_off
         call    px_addr
         ld      e, #0
-        jr      c, gt_done      ; off the screen
+        jr      nc, gt_in
+        ld      a, (gra_paper)  ; outside the window
+        ld      e, a
+        jr      gt_done
+gt_in:
         ld      d, (hl)         ; screen byte
         ld      b, #4           ; pen bits 0..3
         ld      a, #1
@@ -2427,23 +2798,128 @@ gra_line_abs:                   ; DE = x, HL = y: line from the current point
         push    de
         ld      de, (gra_x)     ; start point in pixels
         ld      hl, (gra_y)
-        call    to_pixels
+        call    user_px
         ld      (lx0), de
         ld      (ly0), hl
         pop     de              ; end point
         pop     hl
         ld      (gra_x), de
         ld      (gra_y), hl
-        call    to_pixels
+        call    user_px
         ld      (lx1), de
         ld      (ly1), hl
-        ; dx = |x1 - x0|, sx = sign
-        ex      de, hl          ; HL = x1
+        call    cur_hide
+        call    rom_off
+        call    line_seg
+        call    rom_restore
+        call    cur_show
+        jp      gra_done
+
+; Draw the line (lx0, ly0)-(lx1, ly1), in pixels: nothing if both ends lie
+; beyond the same edge of the window; a long line is drawn as two halves,
+; so the plotting below never sees a difference that overflows 16 bits.
+line_seg:
+        ld      hl, (lx0)
+        ld      de, (gw_l)
+        call    lt_s
+        jr      nc, 1$
+        ld      hl, (lx1)
+        call    lt_s
+        ret     c               ; both left of the window
+1$:     ld      de, (lx0)
+        ld      hl, (gw_r)
+        call    lt_s
+        jr      nc, 2$
+        ld      de, (lx1)
+        call    lt_s
+        ret     c               ; both right of it
+2$:     ld      hl, (ly0)
+        ld      de, (gw_b)
+        call    lt_s
+        jr      nc, 3$
+        ld      hl, (ly1)
+        call    lt_s
+        ret     c               ; both below
+3$:     ld      de, (ly0)
+        ld      hl, (gw_t)
+        call    lt_s
+        jr      nc, 4$
+        ld      de, (ly1)
+        call    lt_s
+        ret     c               ; both above
+4$:     ld      hl, (lx0)       ; |x1 - x0| / 2 and |y1 - y0| / 2 below 512?
+        ld      de, (lx1)
+        call    half_diff
+        jr      nc, ls_split
+        ld      hl, (ly0)
+        ld      de, (ly1)
+        call    half_diff
+        jr      c, line_bres
+ls_split:
+        ld      hl, (lx0)       ; DE = x0 / 2 + x1 / 2
+        sra     h
+        rr      l
+        ex      de, hl
+        ld      hl, (lx1)
+        sra     h
+        rr      l
+        add     hl, de
+        ex      de, hl
+        ld      hl, (ly0)       ; BC = y0 / 2 + y1 / 2
+        sra     h
+        rr      l
+        ld      b, h
+        ld      c, l
+        ld      hl, (ly1)
+        sra     h
+        rr      l
+        add     hl, bc
+        ld      b, h
+        ld      c, l
+        ld      hl, (lx1)
+        push    hl
+        ld      hl, (ly1)
+        push    hl
+        push    de
+        push    bc
+        ld      (lx1), de
+        ld      (ly1), bc
+        call    line_seg
+        pop     hl
+        ld      (ly0), hl
+        pop     hl
+        ld      (lx0), hl
+        pop     hl
+        ld      (ly1), hl
+        pop     hl
+        ld      (lx1), hl
+        jp      line_seg
+; HL, DE -> carry set if |DE / 2 - HL / 2| < 512
+half_diff:
+        sra     h
+        rr      l
+        sra     d
+        rr      e
+        or      a
+        sbc     hl, de
+        bit     7, h
+        jr      z, 1$
+        ex      de, hl
+        ld      hl, #0
+        or      a
+        sbc     hl, de
+1$:     ld      a, h
+        cp      #2
+        ret
+; Bresenham from (lx0, ly0) to (lx1, ly1), every point through plot_px.
+line_bres:
+        ld      hl, (lx1)       ; dx = |x1 - x0|, sx = sign
         ld      de, (lx0)
         or      a
         sbc     hl, de
         ld      bc, #1
-        jr      nc, gl_dxpos
+        bit     7, h
+        jr      z, gl_dxpos
         ex      de, hl
         ld      hl, #0
         or      a
@@ -2458,7 +2934,8 @@ gl_dxpos:
         or      a
         sbc     hl, de
         ld      bc, #1
-        jr      nc, gl_dypos
+        bit     7, h
+        jr      z, gl_dypos
         ex      de, hl
         ld      hl, #0
         or      a
@@ -2474,8 +2951,6 @@ gl_dypos:
         ld      de, (ldx)       ; err = dx + dy
         add     hl, de
         ld      (lerr), hl
-        call    cur_hide
-        call    rom_off
 gl_loop:
         call    plot_px
         ld      hl, (lx0)
@@ -2521,8 +2996,7 @@ gl_noxstep:
         ld      (ly0), hl
         jr      gl_loop
 gl_end:
-        call    rom_restore
-        call    cur_show
+        ret
 gra_done:
         pop     hl
         pop     de
@@ -2530,8 +3004,18 @@ gra_done:
         pop     af
         ret
 
-; DE = user x, HL = user y -> DE, HL = pixel x, pixel line from the bottom
-; (arithmetic shifts, so points left of or below the screen stay negative).
+; DE = user x, HL = user y (relative to the origin) -> DE, HL = pixel x,
+; pixel line from the bottom (arithmetic shifts, so points left of or below
+; the screen stay negative). Keeps BC.
+user_px:
+        push    bc
+        ld      bc, (org_y)
+        add     hl, bc
+        ex      de, hl
+        ld      bc, (org_x)
+        add     hl, bc
+        ex      de, hl
+        pop     bc
 to_pixels:
         sra     h
         rr      l
@@ -2547,32 +3031,29 @@ to_pixels:
         ret
 
 ; Pixel (lx0, ly0) -> HL = screen byte, C = mask of the pixel's bits; carry
-; set if the point is off the screen. Keeps DE.
+; set if the point is outside the graphics window. Keeps DE.
 px_addr:
         push    de
         ld      hl, (lx0)
-        bit     7, h
-        jp      nz, pa_off
-        ld      a, (scr_mode)   ; width = 160 << mode
-        ld      de, #160
-        or      a
-        jr      z, pa_w
-pa_wl:
-        sla     e
-        rl      d
-        dec     a
-        jr      nz, pa_wl
-pa_w:
-        or      a
-        sbc     hl, de
-        jr      nc, pa_off
+        ld      de, (gw_l)
+        call    lt_s
+        jr      c, pa_off
+        ex      de, hl
+        ld      hl, (gw_r)
+        call    lt_s
+        jr      c, pa_off
         ld      hl, (ly0)
-        bit     7, h
-        jr      nz, pa_off
-        ld      de, #200
-        or      a
-        sbc     hl, de
-        jr      nc, pa_off
+        ld      de, (gw_b)
+        call    lt_s
+        jr      c, pa_off
+        ex      de, hl
+        ld      hl, (gw_t)
+        call    lt_s
+        jr      c, pa_off
+        pop     de
+; The same without the window check (the point must be on the screen).
+px_raw:
+        push    de
         ld      a, (ly0)        ; screen row from the top
         ld      c, a
         ld      a, #199
@@ -2649,20 +3130,1493 @@ pa_off:
 ; screen bits of the leftmost pixel of a byte, mode 0, 1, 2
 px_masks:       .db     0xAA, 0x88, 0x80
 
-; Set pixel (lx0, ly0) to gra_pen; off-screen points are ignored. The upper
-; ROM must be off.
+; Set pixel (lx0, ly0) to gra_pen in the SCR ACCESS write mode; points
+; outside the graphics window are ignored. The upper ROM must be off.
 plot_px:
-        call    px_addr
-        ret     c
         ld      a, (gra_pen)
+plot_ink:                       ; A = pen, in the SCR ACCESS mode
+        push    af
+        ld      a, (gra_access)
+        ld      b, a
+        pop     af
+plot_mode:                      ; A = pen, B = write mode (0 fill, 1 XOR, 2 AND, 3 OR)
+        push    af
+        ld      a, b
+        ld      (plot_wm), a
+        call    px_addr
+        jr      c, pp_off
+        pop     af
         call    pen_byte
         and     c
-        ld      e, a
+        ld      e, a            ; the pen's bits of this pixel
+        ld      a, (plot_wm)
+        or      a
+        jr      z, pp_fill
+        dec     a
+        jr      z, pp_xor
+        dec     a
+        jr      z, pp_and
+        ld      a, e            ; OR
+        or      (hl)
+        ld      (hl), a
+        ret
+pp_xor:
+        ld      a, e
+        xor     (hl)
+        ld      (hl), a
+        ret
+pp_and:
+        ld      a, c
+        cpl
+        or      e
+        and     (hl)
+        ld      (hl), a
+        ret
+pp_fill:
         ld      a, c
         cpl
         and     (hl)
         or      e
         ld      (hl), a
+        ret
+pp_off:
+        pop     af
+        ret
+
+; ---- graphics origin, window, paper, write mode -----------------------------
+; GRA SET ORIGIN: DE = x, HL = y in standard coordinates; the graphics cursor
+; moves to the new origin. GRA GET ORIGIN: DE, HL.
+gra_set_origin:
+        ld      (org_x), de
+        ld      (org_y), hl
+gra_home:                       ; graphics cursor to the origin (keeps all)
+        push    hl
+        ld      hl, #0
+        ld      (gra_x), hl
+        ld      (gra_y), hl
+        pop     hl
+        ret
+gra_get_origin:
+        ld      de, (org_x)
+        ld      hl, (org_y)
+        ret
+
+; carry set if HL < DE, both signed; keeps DE, HL
+lt_s:
+        push    hl
+        push    de
+        ld      a, h
+        xor     #0x80
+        ld      h, a
+        ld      a, d
+        xor     #0x80
+        ld      d, a
+        or      a
+        sbc     hl, de
+        pop     de
+        pop     hl
+        ret
+; DE, HL -> the smaller (signed) in DE, the larger in HL
+sort_de_hl:
+        call    lt_s
+        ret     nc
+        ex      de, hl
+        ret
+; HL = A + HL (keeps A)
+add_hl_a:
+        push    af
+        add     a, l
+        ld      l, a
+        jr      nc, 1$
+        inc     h
+1$:     pop     af
+        ret
+; standard x in HL -> pixel x (arithmetic shift for the mode)
+x_to_px:
+        ld      a, (scr_mode)
+        cp      #2
+        ret     z
+        sra     h
+        rr      l
+        or      a
+        ret     nz
+        sra     h
+        rr      l
+        ret
+; pixel x in HL -> standard x
+px_to_x:
+        ld      a, (scr_mode)
+        cp      #2
+        ret     z
+        add     hl, hl
+        or      a
+        ret     nz
+        add     hl, hl
+        ret
+; DE = rightmost pixel x of the mode (160 << mode) - 1
+max_x:
+        push    af
+        ld      a, (scr_mode)
+        ld      de, #160
+        or      a
+        jr      z, 2$
+1$:     sla     e
+        rl      d
+        dec     a
+        jr      nz, 1$
+2$:     dec     de
+        pop     af
+        ret
+; HL clamped to 0..max x / 0..199
+clamp_x:
+        push    de
+        call    max_x
+        jr      clamp_go
+clamp_y:
+        push    de
+        ld      de, #199
+clamp_go:
+        bit     7, h
+        jr      z, 1$
+        ld      hl, #0
+1$:     call    lt_s
+        jr      c, 2$
+        ex      de, hl
+2$:     pop     de
+        ret
+; A = pixels per byte - 1 (1, 3, 7)
+ppb_mask:
+        push    bc
+        ld      a, (scr_mode)
+        ld      b, a
+        inc     b
+        ld      a, #1
+1$:     dec     b
+        jr      z, 2$
+        scf
+        rla
+        jr      1$
+2$:     pop     bc
+        ret
+; graphics window = the whole screen (and the pixel masks of the mode)
+gra_win_full:
+        push    de
+        push    hl
+        ld      hl, #0
+        ld      (gw_l), hl
+        ld      (gw_b), hl
+        call    max_x
+        ld      (gw_r), de
+        ld      hl, #199
+        ld      (gw_t), hl
+        pop     hl
+        pop     de
+        ret
+
+; GRA WIN WIDTH: DE, HL = the edges in standard x coordinates, either order.
+; The window is widened to whole screen bytes and clipped to the screen.
+gra_win_width:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        call    sort_de_hl
+        push    hl
+        ex      de, hl
+        call    x_to_px
+        call    clamp_x
+        call    ppb_mask
+        cpl
+        and     l
+        ld      l, a
+        ld      (gw_l), hl
+        pop     hl
+        call    x_to_px
+        call    clamp_x
+        call    ppb_mask
+        or      l
+        ld      l, a
+        ld      (gw_r), hl
+        jp      gra_done
+; GRA WIN HEIGHT: DE, HL = the edges in standard y coordinates, either order.
+gra_win_height:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        call    sort_de_hl
+        sra     h
+        rr      l
+        call    clamp_y
+        ld      (gw_t), hl
+        ex      de, hl
+        sra     h
+        rr      l
+        call    clamp_y
+        ld      (gw_b), hl
+        jp      gra_done
+; GRA GET W WIDTH: DE = left, HL = right edge (standard x coordinates).
+gra_get_w_width:
+        push    af
+        ld      hl, (gw_l)
+        call    px_to_x
+        ex      de, hl
+        ld      hl, (gw_r)
+        inc     hl
+        call    px_to_x
+        dec     hl
+        pop     af
+        ret
+; GRA GET W HEIGHT: DE = top, HL = bottom edge (standard y coordinates).
+gra_get_w_height:
+        ld      hl, (gw_t)
+        add     hl, hl
+        inc     hl
+        ex      de, hl
+        ld      hl, (gw_b)
+        add     hl, hl
+        ret
+; GRA SET PAPER / GRA GET PAPER: A = pen. GRA SET BACK: A <> 0 = characters
+; written by GRA WR CHAR leave their background alone. SCR ACCESS: A = write
+; mode of graphics plotting: 0 fill, 1 XOR, 2 AND, 3 OR.
+gra_set_paper:
+        and     #15
+        ld      (gra_paper), a
+        ret
+gra_get_paper:
+        ld      a, (gra_paper)
+        ret
+gra_set_back:
+        ld      (gra_back), a
+        ret
+scr_access:
+        and     #3
+        ld      (gra_access), a
+        ret
+
+; GRA CLEAR WINDOW: the graphics window in the graphics paper; the graphics
+; cursor goes to the origin.
+gra_clear_window:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        call    cur_hide
+        call    rom_off
+        ld      a, (gra_paper)
+        call    pen_byte
+        ld      (fill_pbf), a
+        ld      hl, (gw_r)      ; bytes a line: width >> (mode + 1)
+        ld      de, (gw_l)
+        or      a
+        sbc     hl, de
+        inc     hl
+        ld      a, (scr_mode)
+        inc     a
+        ld      b, a
+1$:     srl     h
+        rr      l
+        djnz    1$
+        ld      a, l
+        ld      (wc_n), a
+        ld      (lx0), de
+        ld      hl, (gw_b)
+        ld      (ly0), hl
+gcw_line:
+        call    px_raw          ; HL = first byte
+        ld      a, (wc_n)
+        ld      b, a
+        ld      a, (fill_pbf)
+2$:     ld      (hl), a
+        inc     hl
+        djnz    2$
+        ld      hl, (ly0)
+        ld      de, (gw_t)
+        or      a
+        sbc     hl, de
+        jr      z, gcw_done
+        add     hl, de
+        inc     hl
+        ld      (ly0), hl
+        jr      gcw_line
+gcw_done:
+        call    rom_restore
+        call    cur_show
+        call    gra_home
+        jp      gra_done
+
+; GRA WR CHAR: A = character, drawn with its top left pixel at the graphics
+; cursor, the set pixels in the graphics pen (in the SCR ACCESS mode), the
+; others in the graphics paper unless GRA SET BACK made it transparent; then
+; the cursor moves right by one character width.
+gra_wr_char:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        call    get_matrix
+        ld      (wc_glyph), hl
+        ld      de, (gra_x)
+        ld      hl, (gra_y)
+        call    user_px
+        ld      (wc_x), de
+        ld      (ly0), hl
+        call    cur_hide
+        call    rom_off
+        ld      a, #8
+        ld      (wc_n), a
+wc_rowl:
+        ld      hl, (wc_glyph)
+        ld      a, (hl)
+        inc     hl
+        ld      (wc_glyph), hl
+        ld      (wc_row), a
+        ld      hl, (wc_x)
+        ld      (lx0), hl
+        ld      b, #8
+wc_px:
+        push    bc
+        ld      hl, #wc_row
+        sla     (hl)
+        jr      nc, wc_bg
+        ld      a, (gra_pen)
+        call    plot_ink
+        jr      wc_nx
+wc_bg:
+        ld      a, (gra_back)
+        or      a
+        jr      nz, wc_nx
+        ld      a, (gra_paper)
+        ld      b, #0
+        call    plot_mode
+wc_nx:
+        ld      hl, (lx0)
+        inc     hl
+        ld      (lx0), hl
+        pop     bc
+        djnz    wc_px
+        ld      hl, (ly0)
+        dec     hl
+        ld      (ly0), hl
+        ld      hl, #wc_n
+        dec     (hl)
+        jr      nz, wc_rowl
+        call    rom_restore
+        call    cur_show
+        ld      a, (scr_mode)   ; 8 pixels: 32, 16 or 8 user units
+        ld      hl, #32
+        or      a
+        jr      z, 2$
+1$:     srl     l
+        dec     a
+        jr      nz, 1$
+2$:     ld      de, (gra_x)
+        add     hl, de
+        ld      (gra_x), hl
+        jp      gra_done
+
+; ---- GRA FILL -----------------------------------------------------------------
+; GRA FILL: A = fill pen, HL = buffer, DE = its length in bytes. Fills the
+; 4-connected area around the graphics cursor of pixels that are neither in
+; the graphics pen nor in the fill pen, inside the graphics window. A span
+; fill: the buffer holds the seeds still to do, 3 bytes each. Carry set if
+; done, clear if the buffer ran out (the area may then be partly filled).
+gra_fill:
+        push    bc
+        push    de
+        push    hl
+        ld      (fill_sp), hl
+        ld      (fill_base), hl
+        add     hl, de
+        ld      (fill_end), hl
+        call    pen_byte
+        ld      (fill_pbf), a
+        ld      a, (gra_pen)
+        call    pen_byte
+        ld      (fill_pbg), a
+        xor     a
+        ld      (fill_ovf), a
+        call    mode_masks
+        ld      de, (gra_x)
+        ld      hl, (gra_y)
+        call    user_px
+        ld      (lx0), de
+        ld      (ly0), hl
+        call    cur_hide
+        call    rom_off
+        call    px_addr         ; the start must be inside the window
+        jr      c, fl_done
+        ld      a, (hl)         ; the start pixel's pen as a whole byte
+        and     c
+        ld      b, a
+        push    de
+        ld      d, #0
+1$:     ld      a, d
+        call    pen_byte
+        ld      e, a
+        and     c
+        cp      b
+        jr      z, 2$
+        inc     d
+        ld      a, d
+        cp      #16
+        jr      nz, 1$
+2$:     ld      a, e
+        ld      (fill_bgb), a
+        pop     de
+        call    ppb_mask
+        inc     a
+        ld      (fill_ppb), a
+        ld      a, (ly0)
+        call    f_push
+fl_loop:
+        call    f_pop
+        jr      c, fl_done
+        call    f_span
+        jr      fl_loop
+fl_done:
+        call    rom_restore
+        call    cur_show
+        ld      a, (fill_ovf)
+        cp      #1              ; carry set unless it ran out
+        pop     hl
+        pop     de
+        pop     bc
+        ret
+; lmask, rmask: the leftmost and rightmost pixel masks of a byte
+mode_masks:
+        ld      a, (scr_mode)
+        ld      hl, #px_masks
+        call    add_hl_a
+        ld      b, (hl)
+        ld      hl, #px_rmasks
+        call    add_hl_a
+        ld      a, b
+        ld      (lmask), a
+        ld      a, (hl)
+        ld      (rmask), a
+        ret
+px_rmasks:      .db     0x55, 0x11, 0x01
+; HL, C -> the pixel to the right / left
+px_next:
+        ld      a, (rmask)
+        cp      c
+        jr      z, 1$
+        srl     c
+        ret
+1$:     inc     hl
+        ld      a, (lmask)
+        ld      c, a
+        ret
+px_prev:
+        ld      a, (lmask)
+        cp      c
+        jr      z, 1$
+        sla     c
+        ret
+1$:     dec     hl
+        ld      a, (rmask)
+        ld      c, a
+        ret
+; Z set if the pixel at HL, C is a boundary (graphics pen or fill pen). Uses B.
+f_test:
+        ld      a, (hl)
+        and     c
+        ld      b, a
+        ld      a, (fill_pbg)
+        and     c
+        cp      b
+        ret     z
+        ld      a, (fill_pbf)
+        and     c
+        cp      b
+        ret
+; the pixel at HL, C to the fill pen
+f_set:
+        ld      a, c
+        cpl
+        and     (hl)
+        ld      b, a
+        ld      a, (fill_pbf)
+        and     c
+        or      b
+        ld      (hl), a
+        ret
+; push the seed x = DE, line = A (keeps BC, DE, HL)
+f_push:
+        push    hl
+        push    af
+        ld      hl, (fill_sp)
+        inc     hl
+        inc     hl
+        inc     hl
+        push    de
+        ex      de, hl
+        ld      hl, (fill_end)
+        or      a
+        sbc     hl, de          ; carry if past the end
+        ex      de, hl
+        pop     de
+        jr      c, fp_ovf
+        ld      (fill_sp), hl
+        pop     af
+        dec     hl
+        ld      (hl), a
+        dec     hl
+        ld      (hl), d
+        dec     hl
+        ld      (hl), e
+        pop     hl
+        ret
+fp_ovf:
+        ld      a, #1
+        ld      (fill_ovf), a
+        pop     af
+        pop     hl
+        ret
+; pop a seed: DE = x, A = line; carry set if there is none
+f_pop:
+        ld      hl, (fill_sp)
+        ld      de, (fill_base)
+        or      a
+        sbc     hl, de
+        scf
+        ret     z
+        add     hl, de
+        dec     hl
+        ld      a, (hl)
+        dec     hl
+        ld      d, (hl)
+        dec     hl
+        ld      e, (hl)
+        ld      (fill_sp), hl
+        or      a
+        ret
+; fill the span through seed DE, line A, and seed the lines above and below.
+; Bytes wholly in the background pen (fill_bgb) are taken a byte at a time.
+; HL, C = the pixel; DE counts pixels to the window edge.
+f_span:
+        ld      (fill_y), a
+        ld      (lx0), de
+        ld      l, a
+        ld      h, #0
+        ld      (ly0), hl
+        call    px_addr
+        ret     c
+        call    f_test
+        ret     z
+        push    hl
+        ld      hl, (lx0)       ; DE = pixels left of x in the window
+        ld      de, (gw_l)
+        or      a
+        sbc     hl, de
+        ex      de, hl
+        pop     hl
+fs_left:
+        ld      a, d
+        or      e
+        jr      z, fs_lstop
+        ld      a, (lmask)      ; at a byte start with the byte before all
+        cp      c               ; background: step over it
+        jr      nz, fs_lslow
+        dec     hl
+        ld      a, (fill_bgb)
+        cp      (hl)
+        inc     hl
+        jr      nz, fs_lslow
+        dec     hl
+        ld      a, (fill_ppb)
+        ld      b, a
+        ld      a, e
+        sub     b
+        ld      e, a
+        jr      nc, fs_left
+        dec     d
+        jr      fs_left
+fs_lslow:
+        push    hl
+        push    bc
+        call    px_prev
+        call    f_test
+        jr      z, fs_lback
+        pop     af
+        pop     af
+        dec     de
+        jr      fs_left
+fs_lback:
+        pop     bc
+        pop     hl
+fs_lstop:
+        push    hl
+        ld      hl, (gw_l)
+        add     hl, de
+        ld      (fill_xl), hl
+        ex      de, hl          ; DE = pixels right of x in the window
+        ld      hl, (gw_r)
+        or      a
+        sbc     hl, de
+        ex      de, hl
+        pop     hl
+fs_right:
+        ld      a, (lmask)
+        cp      c
+        jr      nz, fs_rslow
+        ld      a, (fill_bgb)
+        cp      (hl)
+        jr      nz, fs_rslow
+        ld      a, (fill_ppb)
+        ld      b, a
+fr_byte:                        ; a background byte: fill it whole
+        ld      a, (fill_pbf)
+        ld      (hl), a
+        ld      a, d
+        or      a
+        jr      nz, 1$
+        ld      a, e
+        cp      b
+        jr      c, fr_last      ; the window ends in this byte
+1$:     ld      a, e
+        sub     b
+        ld      e, a
+        jr      nc, 2$
+        dec     d
+2$:     inc     hl
+        ld      a, (fill_bgb)
+        cp      (hl)
+        jr      z, fr_byte
+        dec     hl              ; back to the last pixel filled
+        ld      a, (rmask)
+        ld      c, a
+        inc     de
+        jr      fs_rnext
+fr_last:
+        ld      de, #0
+        jr      fs_rstop
+fs_rslow:
+        call    f_set
+fs_rnext:
+        ld      a, d
+        or      e
+        jr      z, fs_rstop
+        push    hl
+        push    bc
+        call    px_next
+        call    f_test
+        jr      z, fs_rback
+        pop     af
+        pop     af
+        dec     de
+        jr      fs_right
+fs_rback:
+        pop     bc
+        pop     hl
+fs_rstop:
+        ld      hl, (gw_r)
+        or      a
+        sbc     hl, de
+        ld      (fill_xr), hl
+        ld      a, (fill_y)
+        inc     a
+        call    f_scan
+        ld      a, (fill_y)
+        dec     a
+; seed every run of fillable pixels from fill_xl to fill_xr on line A
+f_scan:
+        cp      #200
+        ret     nc
+        ld      l, a
+        ld      h, #0
+        ld      (ly0), hl
+        ld      de, (fill_xl)
+        ld      (lx0), de
+        call    px_addr
+        ret     c
+        push    hl
+        ld      hl, (fill_xr)   ; DE = pixels after this one
+        or      a
+        sbc     hl, de
+        ex      de, hl
+        pop     hl
+        xor     a
+        ld      (fill_run), a
+fsc_loop:
+        ld      a, (lmask)      ; a whole byte within the span?
+        cp      c
+        jr      nz, fsc_slow
+        ld      a, (fill_ppb)
+        dec     a
+        ld      b, a
+        ld      a, d
+        or      a
+        jr      nz, 1$
+        ld      a, e
+        cp      b
+        jr      c, fsc_slow
+1$:     ld      a, (fill_bgb)   ; all background: fillable
+        cp      (hl)
+        jr      z, fsc_fast
+        ld      a, (fill_pbf)   ; all fill pen or all graphics pen: boundary
+        cp      (hl)
+        jr      z, fsc_wall
+        ld      a, (fill_pbg)
+        cp      (hl)
+        jr      nz, fsc_slow
+fsc_wall:
+        xor     a
+        ld      (fill_run), a
+        ld      a, e
+        sub     b
+        ld      e, a
+        jr      nc, 2$
+        dec     d
+2$:     ld      a, d
+        or      e
+        ret     z
+        dec     de
+        inc     hl
+        jr      fsc_loop
+fsc_fast:
+        call    fsc_seed
+fsc_byte:                       ; B = pixels per byte - 1
+        ld      a, e            ; to the byte's last pixel
+        sub     b
+        ld      e, a
+        jr      nc, 1$
+        dec     d
+1$:     ld      a, d
+        or      e
+        ret     z               ; the span ends here
+        dec     de
+        inc     hl              ; the next byte's first pixel
+        ld      a, (fill_bgb)
+        cp      (hl)
+        jr      nz, fsc_loop
+        ld      a, d
+        or      a
+        jr      nz, fsc_byte
+        ld      a, e
+        cp      b
+        jr      nc, fsc_byte
+        jr      fsc_loop
+fsc_slow:
+        call    f_test
+        jr      z, fsc_b
+        call    fsc_seed
+        jr      fsc_n
+fsc_b:
+        xor     a
+        ld      (fill_run), a
+fsc_n:
+        ld      a, d
+        or      e
+        ret     z
+        call    px_next
+        dec     de
+        jr      fsc_loop
+; a fillable pixel: seed it if it starts a run (x = fill_xr - DE)
+fsc_seed:
+        ld      a, (fill_run)
+        or      a
+        ret     nz
+        inc     a
+        ld      (fill_run), a
+        push    hl
+        push    de
+        ld      hl, (fill_xr)
+        or      a
+        sbc     hl, de
+        ex      de, hl
+        ld      a, (ly0)
+        call    f_push
+        pop     de
+        pop     hl
+        ret
+
+; ---- character matrices -------------------------------------------------------
+; A = character -> HL = its 8 bytes (the user table if it covers A, else the
+; font); carry set if user defined. Keeps BC, DE.
+get_matrix:
+        push    de
+        ld      e, a
+        ld      a, (mtab_on)
+        or      a
+        jr      z, gm_rom
+        ld      a, (mtab_first)
+        ld      d, a
+        ld      a, e
+        sub     d
+        jr      c, gm_rom
+        call    a_times8
+        ld      de, (mtab_ptr)
+        add     hl, de
+        pop     de
+        scf
+        ret
+gm_rom:
+        ld      a, e
+        call    a_times8
+        ld      de, #font
+        add     hl, de
+        pop     de
+        or      a
+        ret
+a_times8:
+        ld      l, a
+        ld      h, #0
+        add     hl, hl
+        add     hl, hl
+        add     hl, hl
+        ret
+; TXT GET MATRIX: A = character -> HL = its matrix, carry set if user defined.
+txt_get_matrix:
+        jr      get_matrix
+; TXT SET MATRIX: A = character, HL = 8 bytes. Copied into the user table if
+; the character is user definable (carry set), else nothing (carry clear).
+txt_set_matrix:
+        push    bc
+        push    de
+        push    hl
+        call    get_matrix
+        pop     de
+        jr      nc, tsx_out
+        ex      de, hl
+        ld      bc, #8
+        ldir
+        scf
+tsx_out:
+        pop     de
+        pop     bc
+        ret
+; TXT SET M TABLE: DE = first user definable character (D <> 0: none), HL =
+; the table, (256 - first) * 8 bytes, filled with the current matrices.
+; Exit: carry set if there was a table before, then A = its first character
+; and HL = its address.
+txt_set_m_table:
+        push    bc
+        ld      a, (mtab_on)
+        ld      c, a
+        ld      a, (mtab_first)
+        ld      b, a
+        push    bc
+        ld      bc, (mtab_ptr)
+        push    bc
+        ld      a, d
+        or      a
+        jr      nz, tsm_none
+        push    de
+        push    hl
+        ld      a, e
+tsm_copy:
+        push    af
+        push    hl
+        call    get_matrix
+        pop     de
+        ld      bc, #8
+        ldir
+        ex      de, hl
+        pop     af
+        inc     a
+        jr      nz, tsm_copy
+        pop     hl
+        pop     de
+        ld      (mtab_ptr), hl
+        ld      a, e
+        ld      (mtab_first), a
+        ld      a, #1
+        jr      tsm_set
+tsm_none:
+        xor     a
+tsm_set:
+        ld      (mtab_on), a
+        pop     hl
+        pop     bc
+        ld      a, c
+        rrca
+        ld      a, b
+        pop     bc
+        ret
+; TXT GET M TABLE: carry set if there is a user table, A = first character,
+; HL = its address.
+txt_get_m_table:
+        ld      a, (mtab_on)
+        rrca
+        ld      hl, (mtab_ptr)
+        ld      a, (mtab_first)
+        ret
+
+; ---- text streams ---------------------------------------------------------------
+; TXT STR SELECT: A = stream 0..7 -> A = the stream selected before. Each
+; stream keeps its own cursor, pen, paper, window, cursor flags, graphic
+; character mode and background mode.
+txt_str_select:
+        push    bc
+        push    de
+        push    hl
+        and     #7
+        ld      c, a
+        ld      a, (str_cur)
+        cp      c
+        jr      z, tss_out
+        call    cur_hide
+        push    af
+        push    bc
+        call    str_slot
+        ex      de, hl
+        ld      hl, #cur_x
+        ld      bc, #STR_SIZE
+        ldir
+        pop     bc
+        ld      a, c
+        ld      (str_cur), a
+        call    str_slot
+        ld      de, #cur_x
+        ld      bc, #STR_SIZE
+        ldir
+        call    txt_colours
+        call    win_derive
+        call    cur_show
+        pop     af
+tss_out:
+        pop     hl
+        pop     de
+        pop     bc
+        ret
+str_slot:                       ; A = stream -> HL = its save area
+        push    de
+        ld      l, a
+        ld      h, #0
+        ld      d, h
+        ld      e, l
+        add     hl, hl
+        add     hl, hl
+        add     hl, de
+        add     hl, hl
+        add     hl, de
+        ld      de, #str_save
+        add     hl, de
+        pop     de
+        ret
+str_init_all:                   ; every stream's save area = the live state
+        ld      de, #str_save
+        ld      b, #8
+1$:     push    bc
+        ld      hl, #cur_x
+        ld      bc, #STR_SIZE
+        ldir
+        pop     bc
+        djnz    1$
+        ret
+str_reset_all:                  ; every saved window = the screen, cursor home
+        ld      hl, #str_save
+        ld      b, #8
+        ld      a, (scr_cols)
+        dec     a
+        ld      c, a
+1$:     ld      (hl), #0        ; cursor
+        inc     hl
+        ld      (hl), #0
+        inc     hl
+        inc     hl
+        inc     hl
+        ld      (hl), #0        ; window
+        inc     hl
+        ld      (hl), c
+        inc     hl
+        ld      (hl), #0
+        inc     hl
+        ld      (hl), #24
+        inc     hl
+        inc     hl
+        inc     hl
+        inc     hl
+        djnz    1$
+        ret
+; TXT SET GRAPHIC: A <> 0 = characters go to the graphics cursor (GRA WR
+; CHAR), control codes included. TXT SET BACK: A <> 0 = text background
+; transparent.
+txt_set_graphic:
+        ld      (txt_graphic), a
+        ret
+txt_set_back:
+        ld      (txt_back), a
+        ret
+
+; ---- flashing inks ------------------------------------------------------------------
+; SCR SET INK: A = ink, B, C = its two colours. SCR SET BORDER: B, C. The
+; interrupt swaps between the first and the second colours of every ink
+; (SCR SET FLASHING: H, L = how long each shows, in 1/50 s, 0 = 256).
+scr_set_ink:
+        push    af
+        push    bc
+        push    hl
+        and     #15
+        jr      set_ink_n
+scr_set_border:
+        push    af
+        push    bc
+        push    hl
+        ld      a, #16
+set_ink_n:
+        ld      hl, #ink_c1
+        call    add_hl_a
+        ld      (hl), b
+        ld      hl, #ink_c2
+        call    add_hl_a
+        ld      (hl), c
+        ld      c, a
+        ld      a, i            ; P/V = interrupts enabled
+        di
+        push    af
+        ld      a, c
+        call    write_ink
+        pop     af
+        jp      po, 1$
+        ei
+1$:     pop     hl
+        pop     bc
+        pop     af
+        ret
+; ink A (16 = border) to the gate array in the current phase; with
+; interrupts off (or from the interrupt). Uses BC, HL.
+write_ink:
+        ld      c, a
+        ld      hl, #ink_c1
+        ld      a, (flash_phase)
+        or      a
+        jr      z, 1$
+        ld      hl, #ink_c2
+1$:     ld      a, c
+        call    add_hl_a
+        ld      a, (hl)
+        cp      #27
+        jr      c, 2$
+        xor     a
+2$:     ld      hl, #hw_colours
+        call    add_hl_a
+        ld      a, (hl)
+        or      #0x40
+        ld      b, #0x7F
+        out     (c), c          ; select the ink (16: the border)
+        out     (c), a
+        ret
+; SCR GET INK: A = ink -> B, C = its colours. SCR GET BORDER: B, C.
+scr_get_ink:
+        and     #15
+        jr      get_ink_n
+scr_get_border:
+        ld      a, #16
+get_ink_n:
+        push    hl
+        ld      hl, #ink_c1
+        call    add_hl_a
+        ld      b, (hl)
+        ld      hl, #ink_c2
+        call    add_hl_a
+        ld      c, (hl)
+        pop     hl
+        ret
+; SCR SET FLASHING: H, L = periods. SCR GET FLASHING: H, L.
+scr_set_flashing:
+        ld      (flash_per), hl
+        ret
+scr_get_flashing:
+        ld      hl, (flash_per)
+        ret
+; interrupt, 50 Hz: count the phase down, then show the other colours
+flash_tick:
+        ld      hl, #flash_count
+        dec     (hl)
+        ret     nz
+        ld      a, (flash_phase)
+        xor     #1
+        ld      (flash_phase), a
+        ld      hl, #flash_per + 1      ; phase 0: the first period (H)
+        or      a
+        jr      z, 2$
+        dec     hl                      ; phase 1: the second (L)
+2$:     ld      a, (hl)
+        ld      (flash_count), a
+        ld      a, #16
+3$:     push    af
+        call    write_ink
+        pop     af
+        dec     a
+        jp      p, 3$
+        ret
+default_inks:                   ; documented start-up colours of inks 0-15
+        .db     1, 1, 24, 24, 20, 20, 6, 6, 26, 26, 0, 0, 2, 2, 8, 8
+        .db     10, 10, 12, 12, 14, 14, 16, 16, 18, 18, 22, 22, 1, 24, 16, 11
+
+; ---- miscellaneous -------------------------------------------------------------------
+; MC WAIT FLYBACK: wait for the frame flyback (PPI port B bit 0).
+mc_wait_flyback:
+        push    af
+        push    bc
+        ld      b, #0xF5
+1$:     in      a, (c)
+        rra
+        jr      nc, 1$
+        pop     bc
+        pop     af
+        ret
+; KM GET JOYSTICK: H = joystick 0, L = joystick 1, A = H: bits 0 up, 1 down,
+; 2 left, 3 right, 4 fire 2, 5 fire 1 (matrix columns 9 and 6).
+km_get_joystick:
+        ld      a, (key_now + 6)
+        cpl
+        and     #0x3F
+        ld      l, a
+        ld      a, (key_now + 9)
+        cpl
+        and     #0x3F
+        ld      h, a
+        ret
+; KM FLUSH (and KM RESET, KM INITIALISE): empty the key buffer.
+km_flush:
+        push    af
+        ld      a, (kb_tail)
+        ld      (kb_head), a
+        xor     a
+        ld      (kpend), a
+        pop     af
+        ret
+; SOUND HOLD: stop all sound where it is; carry set if any was playing.
+sound_hold:
+        push    bc
+        push    de
+        push    hl
+        push    ix
+        di
+        ld      a, #1
+        ld      (snd_held), a
+        ld      ix, #snd_ch
+        ld      b, #3
+        ld      e, #0
+1$:     ld      a, C_ACT(ix)
+        or      e
+        ld      e, a
+        ld      a, C_NUM(ix)
+        add     a, #8
+        ld      c, a
+        xor     a
+        call    psg_write
+        push    de
+        ld      de, #CH_SIZE
+        add     ix, de
+        pop     de
+        djnz    1$
+        ei
+        ld      a, e
+        or      a
+        jp      z, snd_pop
+        scf
+        jp      snd_pop
+; SOUND CONTINUE: carry on with the sounds held.
+sound_continue:
+        push    bc
+        push    de
+        push    hl
+        push    ix
+        di
+        xor     a
+        ld      (snd_held), a
+        ld      ix, #snd_ch
+        ld      b, #3
+1$:     ld      a, C_ACT(ix)
+        or      a
+        jr      z, 2$
+        ld      a, C_NUM(ix)
+        add     a, #8
+        ld      c, a
+        ld      a, C_VOL(ix)
+        call    psg_write
+2$:     ld      de, #CH_SIZE
+        add     ix, de
+        djnz    1$
+        ei
+        jp      snd_pop
+
+; ---- resets and machine-level entries -----------------------------------------
+; SCR RESET: the documented start-up inks and border (inks 14 and 15
+; flash), flashing periods 10/50 s, graphics write mode fill.
+scr_reset:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        ld      hl, #0x0A0A
+        ld      (flash_per), hl
+        ld      a, #10
+        ld      (flash_count), a
+        xor     a
+        ld      (gra_access), a
+        ld      bc, #0x0101     ; border: firmware colour 1
+        call    scr_set_border
+        ld      hl, #default_inks
+1$:     ld      b, (hl)
+        inc     hl
+        ld      c, (hl)
+        inc     hl
+        call    scr_set_ink
+        inc     a
+        cp      #16
+        jr      nz, 1$
+        jp      txt_pop
+; SCR INITIALISE: SCR RESET, then mode 1 (which clears the screen).
+scr_initialise:
+        call    scr_reset
+        push    af
+        ld      a, #1
+        call    scr_set_mode
+        pop     af
+        ret
+; TXT RESET: no control code half received. TXT INITIALISE: that, and every
+; stream back to pen 1, paper 0, the whole screen, cursor home and off,
+; stream 0 selected, no user matrix table.
+txt_reset:
+        push    af
+        xor     a
+        ld      (ctl_need), a
+        pop     af
+        ret
+txt_initialise:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        call    cur_hide
+        xor     a
+        ld      (ctl_need), a
+        ld      (str_cur), a
+        ld      (mtab_on), a
+        ld      (txt_paper), a
+        ld      (txt_graphic), a
+        ld      (txt_back), a
+        inc     a
+        ld      (txt_pen), a
+        ld      (cur_flags), a
+        call    win_full
+        call    cc_home
+        call    txt_colours
+        call    str_init_all
+        jp      txt_pop
+; TXT INVERSE: swap the pen and paper of the current stream.
+txt_inverse:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        call    cur_hide
+        call    cc_swap
+        call    cur_show
+        jp      txt_pop
+; GRA INITIALISE: origin 0,0, cursor there, whole-screen window, pen 1,
+; paper 0, opaque background. GRA RESET: opaque background.
+gra_initialise:
+        push    af
+        push    hl
+        ld      hl, #0
+        ld      (org_x), hl
+        ld      (org_y), hl
+        ld      a, #1
+        ld      (gra_pen), a
+        xor     a
+        ld      (gra_paper), a
+        call    gra_home
+        call    gra_win_full
+        pop     hl
+        pop     af
+gra_reset:
+        push    af
+        xor     a
+        ld      (gra_back), a
+        pop     af
+        ret
+; KM ARM BREAK / KM DISARM BREAK: remembered only (no break events yet).
+km_arm_break:
+        push    af
+        ld      a, #1
+        jr      kab_set
+km_disarm_break:
+        push    af
+        xor     a
+kab_set:
+        ld      (brk_armed), a
+        pop     af
+        ret
+; CAS INITIALISE, CAS NOISY: there is no cassette; nothing to do. CAS START
+; MOTOR / CAS STOP MOTOR: carry set, A = the previous motor state (off).
+cas_none:
+        ret
+cas_motor:
+        xor     a
+        scf
+        ret
+; MC JUMP RESTORE: put every jumpblock entry back.
+mc_jump_restore:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        call    install_jumpblock
+        jp      txt_pop
+; MC SET MODE: A = mode, set in the gate array only (no clearing, the
+; firmware's own mode is unchanged).
+mc_set_mode:
+        push    af
+        push    bc
+        and     #3
+        ld      b, a
+        ld      a, (ga_config)
+        and     #0xFC
+        or      b
+        call    set_config
+        pop     bc
+        pop     af
+        ret
+; MC SET INKS: DE = 17 hardware colour numbers, the border first, then inks
+; 0-15, straight to the gate array.
+mc_set_inks:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        ex      de, hl
+        ld      a, i
+        di
+        push    af
+        ld      c, #0x10
+        call    mi_one
+        ld      c, #0
+1$:     call    mi_one
+        inc     c
+        ld      a, c
+        cp      #16
+        jr      nz, 1$
+        pop     af
+        jp      po, 2$
+        ei
+2$:     jp      txt_pop
+mi_one:
+        ld      a, (hl)
+        inc     hl
+        and     #0x1F
+        or      #0x40
+        ld      b, #0x7F
+        out     (c), c
+        out     (c), a
+        ret
+
+; TXT RD CHAR: the character at the cursor of the current stream (validated
+; first) read back from the screen: a pixel is set where it differs from the
+; paper, and the cell is compared with every matrix, the user table first,
+; then the font; failing that, the same with the cell inverted (set where it
+; is the paper). Carry set and A = the character, or carry clear and A = 0.
+; The cursor does not move.
+txt_rd_char:
+        push    bc
+        push    de
+        push    hl
+        call    cur_hide
+        call    validate
+        call    mode_masks
+        ld      a, (cur_x)
+        ld      d, a
+        ld      a, (cur_y)
+        ld      e, a
+        call    cell_addr_de
+        call    rom_off
+        ld      e, #0           ; matrix row
+rd_line:
+        push    hl
+        ld      a, (lmask)
+        ld      c, a
+        ld      b, #8
+        ld      d, #0
+rd_px:
+        ld      a, (txt_fill)   ; carry = this pixel differs from the paper
+        xor     (hl)
+        and     c
+        jr      z, 1$
+        scf
+1$:     rl      d
+        call    px_next
+        djnz    rd_px
+        ld      hl, #rd_buf
+        ld      a, l
+        add     a, e
+        ld      l, a
+        jr      nc, 2$
+        inc     h
+2$:     ld      (hl), d
+        pop     hl
+        ld      a, h
+        add     a, #0x08
+        ld      h, a
+        inc     e
+        ld      a, e
+        cp      #8
+        jr      nz, rd_line
+        call    rom_restore
+        ld      c, #0           ; 0: as read, &FF: inverted
+rd_try:
+        ld      a, (mtab_on)
+        or      a
+        jr      z, rd_font
+        ld      hl, (mtab_ptr)
+        ld      a, (mtab_first)
+3$:     call    rd_cmp
+        jr      nc, rd_found
+        inc     a
+        jr      nz, 3$
+rd_font:
+        ld      hl, #font
+        xor     a
+4$:     call    rd_cmp
+        jr      nc, rd_found
+        inc     a
+        jr      nz, 4$
+        ld      a, c
+        cpl
+        ld      c, a
+        or      a
+        jr      nz, rd_try
+        call    cur_show        ; not recognised: A = 0, carry clear
+        jr      rd_out
+rd_found:
+        call    cur_show
+        scf
+rd_out:
+        pop     hl
+        pop     de
+        pop     bc
+        ret
+; HL = a matrix: compare with rd_buf XOR C; carry clear if equal. HL moves
+; to the next matrix; keeps A, C.
+rd_cmp:
+        push    af
+        push    de
+        ld      de, #rd_buf
+        ld      b, #8
+1$:     ld      a, (de)
+        xor     c
+        cp      (hl)
+        jr      nz, 2$
+        inc     hl
+        inc     de
+        djnz    1$
+        pop     de
+        pop     af
+        or      a
+        ret
+2$:     ld      a, l
+        add     a, b
+        ld      l, a
+        jr      nc, 3$
+        inc     h
+3$:     pop     de
+        pop     af
+        scf
         ret
 
 ; Firmware colour numbers 0..26 to gate-array hardware colour numbers, as
