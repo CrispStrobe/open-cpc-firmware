@@ -466,14 +466,12 @@ krc_detect:
         ld      de, #key_now
         ld      c, #0
 krc_col:
-        ld      a, (de)
-        cpl
-        and     (hl)            ; bits that were up and are now down
-        ld      b, a
-        ld      a, (de)
+        ld      a, (de)         ; read once: the interrupt rescans key_now
+        ld      b, (hl)
         ld      (hl), a
-        ld      a, b
-        or      a
+        cpl
+        and     b               ; bits that were up and are now down
+        ld      b, a
         jr      nz, krc_found
         inc     hl
         inc     de
