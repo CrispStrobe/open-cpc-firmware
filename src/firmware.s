@@ -27,8 +27,8 @@ cur_addr        = 0xB80C        ; 2: cell address of the blob
 cur_xor         = 0xB80E        ; byte the blob was drawn with
 key_prev        = 0xB810        ; 10 matrix columns, previous scan (active low)
 key_now         = 0xB820        ; 10 matrix columns, current scan
-key_pend        = 0xB82A        ; key index seen going down, 0xFF if none
-key_pend_time   = 0xB82B        ; low byte of the tick count when it was seen
+kb_head         = 0xB82A        ; key buffer: next character to read 0..15
+kb_tail         = 0xB82B        ;   next free place 0..15 (empty when equal)
 gra_x           = 0xB830        ; graphics position, user coordinates
 gra_y           = 0xB832        ;   (relative to the origin)
 gra_pen         = 0xB834
@@ -108,6 +108,7 @@ fill_base       = 0xBADB        ; GRA FILL: 2: start of the buffer
 plot_wm         = 0xBADD        ; write mode of the pixel being plotted
 fill_bgb        = 0xBADE        ; GRA FILL: the start pixel's pen as a byte
 fill_ppb        = 0xBADF        ;   pixels per byte
+kbuf            = 0xBAE0        ; key buffer, 16 characters
 tenv_tab        = 0xBE00        ; 15 tone envelopes x 16 bytes
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
@@ -264,6 +265,7 @@ irq_done:
         jr      nz, irq_sound
         ld      (hl), #6
         call    scan_raw
+        call    key_scan
         call    flash_tick
 irq_sound:
         ld      hl, #snd_div    ; every third tick (100 Hz): the sound queues
@@ -343,8 +345,6 @@ init_now:
         ld      (hl), #0xFF
         inc     hl
         djnz    init_now
-        ld      a, #0xFF
-        ld      (key_pend), a
         call    install_jumpblock
         ei
         ; A foreground ROM in upper slot 0 (type byte 0 at &C000, entry JP at
@@ -523,15 +523,8 @@ unimplemented:
         ret
 
 ; ---- keyboard ----------------------------------------------------------------
-; Read all 10 matrix columns into key_now (bit = 0 means pressed). scan_raw
-; leaves the interrupt state alone (the interrupt handler calls it every
-; 1/50 s); scan_matrix runs it with interrupts off, since the interrupt also
-; drives the sound chip. Both keep D.
-scan_matrix:
-        di
-        call    scan_raw
-        ei
-        ret
+; Read all 10 matrix columns into key_now (bit = 0 means pressed); the
+; interrupt handler calls it every 1/50 s. Keeps D.
 scan_raw:
         ld      bc, #0xF782     ; PPI: port A out, port C out
         out     (c), c
@@ -562,94 +555,108 @@ sm_col:
         out     (c), c
         ret
 
-; KM READ CHAR: carry set and A = character if a key went down since the
-; last call; carry clear if none. A key is reported once it has stayed down
-; across a 300 Hz tick, and Shift is read at that moment, so a modifier that
-; shows up a scan later still applies. ESC reads as &FC, as documented.
-km_read_char:
-        push    bc
-        push    de
-        push    hl
-        call    scan_matrix
-        ld      a, (key_pend)
-        cp      #0xFF
-        jr      z, krc_detect
-        ld      c, a            ; pending index
-        ld      a, (time)
-        ld      hl, #key_pend_time
-        cp      (hl)
-        jr      z, krc_none     ; not yet a tick older
-        ld      a, #0xFF
-        ld      (key_pend), a
-        ld      a, c            ; still down? column = index / 8, line = index & 7
-        call    key_is_down
-        jr      z, krc_detect
-        ld      e, c
-        ld      d, #0
-        ld      hl, #keymap_plain
-        ld      a, (key_now + SHIFT_COL)
-        bit     SHIFT_BIT, a
-        jr      nz, krc_lookup
-        ld      hl, #keymap_shift
-krc_lookup:
-        add     hl, de
-        ld      a, (hl)
-        or      a
-        jr      z, krc_none
-        pop     hl
-        pop     de
-        pop     bc
-        scf
-        ret
-krc_detect:
+; Interrupt, after each scan (50 Hz): every key that went down since the
+; previous scan is put in the key buffer as its character, with Shift as
+; this scan has it (ESC as &FC, as documented); modifiers and unmapped
+; positions are passed over, and keys are dropped while the buffer is full.
+key_scan:
         ld      hl, #key_prev
         ld      de, #key_now
-        ld      c, #0
-krc_col:
-        ld      a, (de)         ; read once: the interrupt rescans key_now
+        ld      c, #0           ; column
+ks_col:
+        ld      a, (de)
         ld      b, (hl)
         ld      (hl), a
         cpl
         and     b               ; bits that were up and are now down
+        jr      z, ks_next
+        push    hl
+        push    de
         ld      b, a
-        jr      nz, krc_found
-        inc     hl
-        inc     de
-        inc     c
-        ld      a, c
-        cp      #10
-        jr      nz, krc_col
-krc_none:
-        pop     hl
-        pop     de
-        pop     bc
-        or      a               ; carry clear
-        ret
-krc_found:
-        ld      d, #0           ; line = lowest set bit of b
-krc_bit:
+        ld      d, #0           ; line
+ks_bit:
         srl     b
-        jr      c, krc_have
-        inc     d
-        jr      krc_bit
-krc_have:
+        jr      nc, ks_nb
+        push    bc
+        push    de
         ld      a, c            ; index = column * 8 + line
         add     a, a
         add     a, a
         add     a, a
         add     a, d
+        call    key_queue
+        pop     de
+        pop     bc
+ks_nb:
+        inc     d
+        ld      a, b
+        or      a
+        jr      nz, ks_bit
+        pop     de
+        pop     hl
+ks_next:
+        inc     hl
+        inc     de
+        inc     c
+        ld      a, c
+        cp      #10
+        jr      nz, ks_col
+        ret
+key_queue:                      ; A = key index
         ld      e, a
         ld      d, #0
         ld      hl, #keymap_plain
-        add     hl, de
+        ld      a, (key_now + SHIFT_COL)
+        bit     SHIFT_BIT, a
+        jr      nz, 1$
+        ld      hl, #keymap_shift
+1$:     add     hl, de
         ld      a, (hl)
         or      a
-        jr      z, krc_none     ; a modifier or unmapped position
-        ld      a, e
-        ld      (key_pend), a
-        ld      a, (time)
-        ld      (key_pend_time), a
-        jr      krc_none
+        ret     z               ; a modifier or unmapped position
+        ld      e, a
+        ld      a, (kb_tail)
+        ld      c, a
+        inc     a
+        and     #15
+        ld      hl, #kb_head
+        cp      (hl)
+        ret     z               ; full
+        ld      b, #0
+        ld      hl, #kbuf
+        add     hl, bc
+        ld      (hl), e         ; store, then publish the new tail
+        ld      (kb_tail), a
+        ret
+
+; KM READ CHAR (and KM READ KEY): carry set and A = the next character in
+; the key buffer; carry clear if it is empty. The interrupt fills the buffer,
+; so keys typed while the caller is busy are kept.
+km_read_char:
+        push    bc
+        push    hl
+        ld      a, (kb_head)
+        ld      hl, #kb_tail
+        cp      (hl)
+        jr      z, krc_none
+        ld      c, a
+        ld      b, #0
+        ld      hl, #kbuf
+        add     hl, bc
+        inc     a
+        and     #15
+        ld      b, (hl)
+        ld      (kb_head), a
+        ld      a, b
+        pop     hl
+        pop     bc
+        scf
+        ret
+krc_none:
+        pop     hl
+        pop     bc
+        or      a
+        ret
 
 ; Z clear if the key with index A (column * 8 + line) is down in key_now.
 key_is_down:
@@ -4211,21 +4218,13 @@ km_get_joystick:
         and     #0x3F
         ld      h, a
         ret
-; KM FLUSH: forget keys typed and not yet read.
+; KM FLUSH (and KM RESET, KM INITIALISE): empty the key buffer.
 km_flush:
         push    af
-        push    bc
-        push    de
-        push    hl
-        di
-        ld      a, #0xFF
-        ld      (key_pend), a
-        ld      hl, #key_now
-        ld      de, #key_prev
-        ld      bc, #10
-        ldir
-        ei
-        jp      txt_pop
+        ld      a, (kb_tail)
+        ld      (kb_head), a
+        pop     af
+        ret
 ; SOUND HOLD: stop all sound where it is; carry set if any was playing.
 sound_hold:
         push    bc

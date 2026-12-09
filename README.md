@@ -39,8 +39,12 @@ Milestone 3:
   graphics cursor to the origin
 - keyboard matrix scan through the PPI and sound chip, with Shift; the
   interrupt scans every 1/50 s, so KM TEST KEY is cheap to poll (ESC is key
-  66); KM READ CHAR returns `&FC` for ESC, as the documented key table has it;
-  KM FLUSH; KM GET JOYSTICK (matrix columns 9 and 6)
+  66), and puts every key that went down, as its character with Shift as
+  that scan has it, in a 16-character key buffer that KM READ CHAR / WAIT
+  CHAR / READ KEY / WAIT KEY take from, so keys typed while a program is
+  busy are not lost (no auto-repeat yet); ESC reads as `&FC`, as the
+  documented key table has it; KM FLUSH, KM RESET and KM INITIALISE empty
+  the buffer; KM GET JOYSTICK (matrix columns 9 and 6)
 - 300 Hz interrupt time base; MC WAIT FLYBACK (frame flyback on PPI port B)
 - inks with two colours that flash (SCR SET INK, SCR SET BORDER with B and
   C; SCR SET FLASHING, default 10/50 s each), SCR GET INK / GET BORDER /
@@ -194,8 +198,7 @@ Brickwright extension: `&3FF0` is a host-call stub (a single `RET`). An
 emulator host may trap it to serve a request block (files and the like);
 without a host it just returns, and the caller sees the status it preset.
 
-Next: break events (KM ARM BREAKS), an interrupt-driven key buffer,
-sound events, hardware scrolling, more of the jumpblock.
+Next: break events (KM ARM BREAKS), key auto-repeat, sound events, hardware scrolling, more of the jumpblock.
 
 ## Build and test
 

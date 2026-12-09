@@ -121,3 +121,25 @@ test('every entry returns when called with the registers a BASIC CALL leaves', a
     const {results} = await calls(names.map(n => [n, regs]));
     assert.equal(results.length, names.length);
 });
+
+test('the key buffer keeps keys pressed for one frame while the caller is busy', async () => {
+    const keys = 'abA1aa?Z';
+    const list = [['WAIT', 50], ...[...keys, 'x'].map(() => ['KM_READ_CHAR']), ['WAIT', 5], ['KM_FLUSH'], ['KM_READ_CHAR']];
+    const s = await boot({upper0: await fixture('call-rom'), ram: script(list), frames: 20});   // booted, script waiting
+    const {M, h} = s;
+    for (const k of keys) {               // the ROM halts through WAIT meanwhile
+        M._bw_key_down(h, k.charCodeAt(0)); s.run(1);
+        M._bw_key_up(h, k.charCodeAt(0)); s.run(2);
+    }
+    for (let i = 0; i < 40 && s.peek(0x4800 + 8 * (keys.length + 1)) === 0; i++) s.run(1);
+    // two keys while the script waits before KM FLUSH
+    M._bw_key_down(h, 'q'.charCodeAt(0)); s.run(1); M._bw_key_up(h, 'q'.charCodeAt(0));
+    for (let i = 0; i < 100 && s.peek(0x40FF) !== 0xAA; i++) s.run(1);
+    assert.equal(s.peek(0x40FF), 0xAA);
+    const r = i => ({a: s.peek(0x4800 + 8 * i), carry: s.peek(0x4801 + 8 * i) & 1});
+    const got = [...keys].map((_, i) => r(i + 1));
+    assert.deepEqual(got.map(x => x.carry), [...keys].map(() => 1), 'a character for every key');
+    assert.equal(String.fromCharCode(...got.map(x => x.a)), keys, 'in order, with Shift');
+    assert.equal(r(keys.length + 1).carry, 0, 'then the buffer is empty');
+    assert.equal(r(keys.length + 4).carry, 0, 'KM FLUSH empties it');
+});
