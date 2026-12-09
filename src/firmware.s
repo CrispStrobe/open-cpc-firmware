@@ -16,6 +16,8 @@ cur_x           = 0xB800        ; text cursor column 0..39
 cur_y           = 0xB801        ; text cursor row 0..24
 key_prev        = 0xB810        ; 10 matrix columns, previous scan (active low)
 key_now         = 0xB820        ; 10 matrix columns, current scan
+key_pend        = 0xB82A        ; key index seen going down, 0xFF if none
+key_pend_time   = 0xB82B        ; low byte of the tick count when it was seen
 ga_config       = 0xB802        ; last mode/ROM byte written to the gate array
 ga_saved        = 0xB803        ; ROM state saved around screen reads
 time            = 0xB804        ; 32-bit count of 300 Hz interrupts
@@ -119,6 +121,8 @@ init_keys:
         ld      (hl), #0xFF
         inc     hl
         djnz    init_keys
+        ld      a, #0xFF
+        ld      (key_pend), a
         call    install_jumpblock
         ei
         ; A foreground ROM in upper slot 0 (type byte 0 at &C000, entry JP at
@@ -240,12 +244,45 @@ sm_col:
         ret
 
 ; KM READ CHAR: carry set and A = character if a key went down since the
-; last call; carry clear if none.
+; last call; carry clear if none. A key is reported once it has stayed down
+; across a 300 Hz tick, and Shift is read at that moment, so a modifier that
+; shows up a scan later still applies.
 km_read_char:
         push    bc
         push    de
         push    hl
         call    scan_matrix
+        ld      a, (key_pend)
+        cp      #0xFF
+        jr      z, krc_detect
+        ld      c, a            ; pending index
+        ld      a, (time)
+        ld      hl, #key_pend_time
+        cp      (hl)
+        jr      z, krc_none     ; not yet a tick older
+        ld      a, #0xFF
+        ld      (key_pend), a
+        ld      a, c            ; still down? column = index / 8, line = index & 7
+        call    key_is_down
+        jr      z, krc_detect
+        ld      e, c
+        ld      d, #0
+        ld      hl, #keymap_plain
+        ld      a, (key_now + SHIFT_COL)
+        bit     SHIFT_BIT, a
+        jr      nz, krc_lookup
+        ld      hl, #keymap_shift
+krc_lookup:
+        add     hl, de
+        ld      a, (hl)
+        or      a
+        jr      z, krc_none
+        pop     hl
+        pop     de
+        pop     bc
+        scf
+        ret
+krc_detect:
         ld      hl, #key_prev
         ld      de, #key_now
         ld      c, #0
@@ -287,19 +324,45 @@ krc_have:
         ld      e, a
         ld      d, #0
         ld      hl, #keymap_plain
-        ld      a, (key_now + SHIFT_COL)
-        bit     SHIFT_BIT, a
-        jr      nz, krc_lookup
-        ld      hl, #keymap_shift
-krc_lookup:
         add     hl, de
         ld      a, (hl)
         or      a
         jr      z, krc_none     ; a modifier or unmapped position
+        ld      a, e
+        ld      (key_pend), a
+        ld      a, (time)
+        ld      (key_pend_time), a
+        jr      krc_none
+
+; Z clear if the key with index A (column * 8 + line) is down in key_now.
+key_is_down:
+        push    bc
+        push    hl
+        ld      c, a
+        srl     a
+        srl     a
+        srl     a
+        ld      hl, #key_now
+        add     a, l
+        ld      l, a
+        jr      nc, kid_nc
+        inc     h
+kid_nc:
+        ld      a, c
+        and     #7
+        ld      b, a
+        ld      a, (hl)
+        inc     b
+kid_shift:
+        dec     b
+        jr      z, kid_bit
+        rrca
+        jr      kid_shift
+kid_bit:
+        cpl
+        and     #1
         pop     hl
-        pop     de
         pop     bc
-        scf
         ret
 
 ; KM TEST KEY: A = key number (column * 8 + line). Returns Z clear if the
@@ -503,12 +566,14 @@ dc_row:
         djnz    dc_row
         ret
 
-clear_screen:
+clear_screen:                   ; LDIR reads back what it writes, so the
+        call    rom_off         ; upper ROM must be out of the way
         ld      hl, #0xC000
         ld      de, #0xC001
         ld      bc, #0x3FFF
         ld      (hl), #0
         ldir
+        call    rom_restore
         xor     a
         ld      (cur_x), a
         ld      (cur_y), a

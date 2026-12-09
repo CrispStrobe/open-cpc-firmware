@@ -93,6 +93,8 @@ test('a foreground ROM in slot 0 starts and drives text, graphics and time', asy
     // pixel diagonal of the 320 x 200 mode 1 screen.
     for (const [x, y] of [[0, 0], [160, 100], [319, 199]]) assert.equal(pixel(M, h, x, y), 1, `pixel ${x},${y}`);
     assert.equal(pixel(M, h, 0, 199), 0, 'off the line');
+    // SCR SET MODE cleared the screen although the upper ROM was switched in.
+    assert.deepEqual(cell(M, h, 38, 2), expected(' '), 'cleared, not filled with ROM bytes');
     const ticks = [0, 1, 2, 3].reduce((t, i) => t + M._bw_mem_read(h, 0x4000 + i) * 256 ** i, 0);
     assert.ok(ticks > 0, 'the 300 Hz interrupt counted');
 });

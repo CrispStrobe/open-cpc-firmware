@@ -13,6 +13,8 @@ names:
         .db     0
 start:
         ld      sp, #0xC000
+        ld      a, #1
+        call    0xBC0E          ; SCR SET MODE: clears with this ROM switched in
         ld      hl, #message
 print:
         ld      a, (hl)
