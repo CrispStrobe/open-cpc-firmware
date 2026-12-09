@@ -53,7 +53,7 @@ Needs SDCC (`sdasz80`, `sdldz80`, `makebin`) and Python 3.
 ```sh
 ./build.sh                       # build/cpc-firmware.rom (16 KiB)
 ./test/build-fixtures.sh         # test upper ROMs in build/
-BW_CHIPS=/path/to/chips/dist/web node --test test/
+BW_CHIPS=/path/to/chips/dist/web node --test test/*.test.mjs
 ```
 
 The tests boot the ROM on the [floooh/chips](https://github.com/floooh/chips)
