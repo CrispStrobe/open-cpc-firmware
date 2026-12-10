@@ -25,7 +25,7 @@ async function boot ({upper0} = {}) {
     assert.ok(h, M.UTF8ToString(M._bw_last_error()));
     if (upper0) assert.equal(M._bw_cpc_set_upper_rom(h, 0, put(upper0), upper0.length), 1);
     const run = frames => { for (let i = 0; i < frames; i++) M._bw_exec(h, 20000); };
-    run(10);
+    run(14);
     return {M, h, run};
 }
 

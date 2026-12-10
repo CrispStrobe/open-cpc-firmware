@@ -4,10 +4,11 @@
 ; keyboard map (tools/gen_tables.py); the control table gives the letters
 ; codes 1-26 and keeps ESC, RETURN and DEL. &FF is the ignore token.
 
-km_tab_plain    = 0xB7A0        ; 80 entries each, index = key number
-km_tab_shift    = 0xB7F0
-km_tab_ctrl     = 0xB840
-km_repeat       = 0xB890        ; 10 bytes: bit set = the key may repeat
+km_tab_plain    = 0xBA06        ; 80 entries each, index = key number (after
+                                ;   the high kernel's routines, up to &BAFF)
+km_tab_shift    = 0xBA56
+km_tab_ctrl     = 0xBAA6
+km_repeat       = 0xBAF6        ; 10 bytes: bit set = the key may repeat
 KM_KEYS         = 80
 
 km_tables_init:

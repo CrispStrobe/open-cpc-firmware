@@ -9,11 +9,12 @@ import path from 'node:path';
 const chipsDir = process.env.BW_CHIPS;
 export const root = new URL('../', import.meta.url);
 export const font = await readFile(new URL('font/charset.bin', root));
+export const extRom = new Uint8Array(await readFile(new URL('build/cpc-ext.rom', root)));
 export const fixture = async name => new Uint8Array(await readFile(new URL(`build/${name}.rom`, root)));
 
 // boot({upper0, ram: {address: byte}}): RAM bytes are written before the
 // first instruction runs (the firmware leaves &4000 alone).
-export async function boot ({upper0, ram = {}, frames = 10} = {}) {
+export async function boot ({upper0, ram = {}, frames = 14, ext = true} = {}) {
     if (!chipsDir) throw new Error('Set BW_CHIPS to the chips dist/web directory.');
     const {default: create} = await import(pathToFileURL(path.join(chipsDir, 'bw-chips.mjs')).href);
     const M = await create();
@@ -23,6 +24,8 @@ export async function boot ({upper0, ram = {}, frames = 10} = {}) {
     const h = M._bw_create(1, put(rom), rom.length, put(empty), empty.length, 0, 0, 44100);
     assert.ok(h, M.UTF8ToString(M._bw_last_error()));
     if (upper0) assert.equal(M._bw_cpc_set_upper_rom(h, 0, put(upper0), upper0.length), 1);
+    // the extension ROM (build/cpc-ext.rom) in slot 7, as the firmware is meant to be used
+    if (ext) assert.equal(M._bw_cpc_set_upper_rom(h, 7, put(extRom), extRom.length), 1);
     for (const [a, v] of Object.entries(ram)) M._bw_mem_write(h, +a, v);
     const run = n => { for (let i = 0; i < n; i++) M._bw_exec(h, 20000); };
     run(frames);

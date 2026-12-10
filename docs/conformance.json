@@ -2,17 +2,17 @@
  "score": {
   "entries": 261,
   "testable": 244,
-  "pass": 196,
-  "partial": 20,
-  "fail": 28,
+  "pass": 213,
+  "partial": 17,
+  "fail": 14,
   "untestable": 16,
   "harness": 1,
-  "score": 0.8442622950819673
+  "score": 0.9077868852459017
  },
  "meta": {
-  "ours": "cffc889aaebf96ae97ea44f0c20602e641612f4fac4fb89b7f76aee8a7f7d3c2",
+  "ours": "f13618c750ba610793b525215d5116a1dacc7e4e27c0ed7dee8256cd917c4cbe",
   "real": "ce133ea170940147f6c73d6c9f9e7a05be81fc8ff9aae8386011c47e593852bf",
-  "chips": "wasm sha256 ef48f0e02a47"
+  "chips": "wasm sha256 cdb4a81d764f"
  },
  "results": [
   {
@@ -217,7 +217,7 @@
    "name": "KM_SET_EXPAND",
    "addr": 47887,
    "group": "KM",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "carry true (expansion set)",
     "expansion token read as its string (A of three reads)",
@@ -225,13 +225,13 @@
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "carry true (expansion set)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       },
       {
        "label": "expansion token read as its string (A of three reads)",
@@ -261,25 +261,25 @@
    "name": "KM_GET_EXPAND",
    "addr": 47890,
    "group": "KM",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "character 1 of the expansion: A, carry true",
     "past the end: carry false"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "character 1 of the expansion: A, carry true",
-       "same": false,
+       "same": true,
        "original": [
         107,
         1
        ],
        "this": [
-        129,
-        0
+        107,
+        1
        ]
       },
       {
@@ -296,33 +296,33 @@
    "name": "KM_EXP_BUFFER",
    "addr": 47893,
    "group": "KM",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "carry true (buffer accepted)",
     "expansions usable in the new buffer"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "carry true (buffer accepted)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       },
       {
        "label": "expansions usable in the new buffer",
-       "same": false,
+       "same": true,
        "original": [
         1,
         111,
         1
        ],
        "this": [
-        0,
-        130,
-        0
+        1,
+        111,
+        1
        ]
       }
      ]
@@ -3690,37 +3690,37 @@
    "name": "SCR_SET_OFFSET",
    "addr": 48133,
    "group": "SCR",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "SCR GET LOCATION (A, HL)",
     "CRTC R12, R13"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "SCR GET LOCATION (A, HL)",
-       "same": false,
+       "same": true,
        "original": [
         192,
         290
        ],
        "this": [
         192,
-        0
+        290
        ]
       },
       {
        "label": "CRTC R12, R13",
-       "same": false,
+       "same": true,
        "original": [
         48,
         145
        ],
        "this": [
         48,
-        0
+        145
        ]
       }
      ]
@@ -3731,23 +3731,23 @@
    "name": "SCR_SET_BASE",
    "addr": 48136,
    "group": "SCR",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "SCR GET LOCATION (A, HL)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "SCR GET LOCATION (A, HL)",
-       "same": false,
+       "same": true,
        "original": [
         64,
         0
        ],
        "this": [
-        192,
+        64,
         0
        ]
       }
@@ -4155,7 +4155,7 @@
    "name": "SCR_CHAR_POSITION",
    "addr": 48154,
    "group": "SCR",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "mode 0: HL (address), B (bytes across a character)",
     "with a screen offset: HL",
@@ -4164,7 +4164,7 @@
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "mode 0: HL (address), B (bytes across a character)",
@@ -4180,14 +4180,14 @@
       },
       {
        "label": "with a screen offset: HL",
-       "same": false,
+       "same": true,
        "original": 49356,
-       "this": 49324
+       "this": 49356
       }
      ]
     },
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "mode 1: HL (address), B (bytes across a character)",
@@ -4203,14 +4203,14 @@
       },
       {
        "label": "with a screen offset: HL",
-       "same": false,
+       "same": true,
        "original": 49350,
-       "this": 49318
+       "this": 49350
       }
      ]
     },
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "mode 2: HL (address), B (bytes across a character)",
@@ -4226,9 +4226,9 @@
       },
       {
        "label": "with a screen offset: HL",
-       "same": false,
+       "same": true,
        "original": 49347,
-       "this": 49315
+       "this": 49347
       }
      ]
     }
@@ -5004,20 +5004,20 @@
    "name": "SCR_FILL_BOX",
    "addr": 48196,
    "group": "SCR",
-   "status": "fail",
+   "status": "partial",
    "compared": [
     "screen memory &C000-&FFFF (published layout)",
     "screen memory &C000-&FFFF (published layout) (corners reversed)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "screen memory &C000-&FFFF (published layout)",
-       "same": false,
+       "same": true,
        "original": "e6835c5",
-       "this": "38699dc5"
+       "this": "e6835c5"
       }
      ]
     },
@@ -5028,7 +5028,7 @@
        "label": "screen memory &C000-&FFFF (published layout) (corners reversed)",
        "same": false,
        "original": "1e37ddc5",
-       "this": "38699dc5"
+       "this": "fc5803f5"
       }
      ]
     }
@@ -5038,19 +5038,19 @@
    "name": "SCR_FLOOD_BOX",
    "addr": 48199,
    "group": "SCR",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "screen memory &C000-&FFFF (published layout)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "screen memory &C000-&FFFF (published layout)",
-       "same": false,
+       "same": true,
        "original": "81ee8cc5",
-       "this": "38699dc5"
+       "this": "81ee8cc5"
       }
      ]
     }
@@ -5060,19 +5060,19 @@
    "name": "SCR_CHAR_INVERT",
    "addr": 48202,
    "group": "SCR",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "screen memory &C000-&FFFF (published layout)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "screen memory &C000-&FFFF (published layout)",
-       "same": false,
+       "same": true,
        "original": "acf68fc5",
-       "this": "38699dc5"
+       "this": "acf68fc5"
       }
      ]
     }
@@ -5082,7 +5082,7 @@
    "name": "SCR_HW_ROLL",
    "addr": 48205,
    "group": "SCR",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "offset after rolling down (HL)",
     "screen memory &C000-&FFFF (published layout)",
@@ -5090,36 +5090,36 @@
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "offset after rolling down (HL)",
-       "same": false,
+       "same": true,
        "original": 1968,
-       "this": 0
+       "this": 1968
       },
       {
        "label": "screen memory &C000-&FFFF (published layout)",
-       "same": false,
+       "same": true,
        "original": "ba1eb645",
-       "this": "38699dc5"
+       "this": "ba1eb645"
       }
      ]
     },
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "offset after rolling up (HL)",
-       "same": false,
+       "same": true,
        "original": 80,
-       "this": 0
+       "this": 80
       },
       {
        "label": "screen memory &C000-&FFFF (published layout)",
-       "same": false,
+       "same": true,
        "original": "6307a445",
-       "this": "38699dc5"
+       "this": "6307a445"
       }
      ]
     }
@@ -5129,31 +5129,31 @@
    "name": "SCR_SW_ROLL",
    "addr": 48208,
    "group": "SCR",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "screen memory &C000-&FFFF (published layout) (down)",
     "screen memory &C000-&FFFF (published layout) (up)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "screen memory &C000-&FFFF (published layout) (down)",
-       "same": false,
+       "same": true,
        "original": "18a2dc45",
-       "this": "38699dc5"
+       "this": "18a2dc45"
       }
      ]
     },
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "screen memory &C000-&FFFF (published layout) (up)",
-       "same": false,
+       "same": true,
        "original": "b1a25845",
-       "this": "38699dc5"
+       "this": "b1a25845"
       }
      ]
     }
@@ -5163,7 +5163,7 @@
    "name": "SCR_UNPACK",
    "addr": 48211,
    "group": "SCR",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "mode 0: the expanded matrix at DE",
     "mode 1: the expanded matrix at DE",
@@ -5171,11 +5171,11 @@
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "mode 0: the expanded matrix at DE",
-       "same": false,
+       "same": true,
        "original": [
         170,
         0,
@@ -5211,48 +5211,48 @@
         85
        ],
        "this": [
+        170,
+        0,
+        0,
+        85,
+        85,
+        0,
+        0,
+        170,
+        0,
+        170,
+        85,
+        0,
+        0,
+        85,
+        170,
+        0,
+        255,
+        255,
         0,
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
+        255,
+        255,
+        170,
+        170,
+        170,
+        170,
+        85,
+        85,
+        85,
+        85
        ]
       }
      ]
     },
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "mode 1: the expanded matrix at DE",
-       "same": false,
+       "same": true,
        "original": [
         136,
         17,
@@ -5272,32 +5272,32 @@
         85
        ],
        "this": [
+        136,
+        17,
+        68,
+        34,
+        34,
+        68,
+        17,
+        136,
+        255,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
+        255,
+        170,
+        170,
+        85,
+        85
        ]
       }
      ]
     },
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "mode 2: the expanded matrix at DE",
-       "same": false,
+       "same": true,
        "original": [
         129,
         66,
@@ -5309,14 +5309,14 @@
         85
        ],
        "this": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
+        129,
+        66,
+        36,
+        24,
+        240,
+        15,
+        170,
+        85
        ]
       }
      ]
@@ -5327,17 +5327,17 @@
    "name": "SCR_REPACK",
    "addr": 48214,
    "group": "SCR",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "matrix of a filled cell and of a blank cell (pen 0)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "matrix of a filled cell and of a blank cell (pen 0)",
-       "same": false,
+       "same": true,
        "original": [
         255,
         255,
@@ -5357,22 +5357,22 @@
         255
        ],
        "this": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
        ]
       }
      ]
@@ -5429,24 +5429,24 @@
    "name": "SCR_PIXELS",
    "addr": 48220,
    "group": "SCR",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "bytes at &C000, &C001"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "bytes at &C000, &C001",
-       "same": false,
+       "same": true,
        "original": [
         136,
         68
        ],
        "this": [
-        0,
-        0
+        136,
+        68
        ]
       }
      ]
@@ -5457,19 +5457,19 @@
    "name": "SCR_HORIZONTAL",
    "addr": 48223,
    "group": "SCR",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "screen memory &C000-&FFFF (published layout)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "screen memory &C000-&FFFF (published layout)",
-       "same": false,
+       "same": true,
        "original": "a15b0d25",
-       "this": "38699dc5"
+       "this": "a15b0d25"
       }
      ]
     }
@@ -5479,19 +5479,19 @@
    "name": "SCR_VERTICAL",
    "addr": 48226,
    "group": "SCR",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "screen memory &C000-&FFFF (published layout)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "screen memory &C000-&FFFF (published layout)",
-       "same": false,
+       "same": true,
        "original": "ebe56605",
-       "this": "38699dc5"
+       "this": "ebe56605"
       }
      ]
     }
@@ -6619,8 +6619,8 @@
       {
        "label": "routine runs 300 times a second (about 60 calls in 10/50 s)",
        "same": true,
-       "original": false,
-       "this": false
+       "original": true,
+       "this": true
       }
      ]
     }
@@ -6641,8 +6641,8 @@
       {
        "label": "about 60 calls in 10/50 s",
        "same": true,
-       "original": false,
-       "this": false
+       "original": true,
+       "this": true
       }
      ]
     }
@@ -7670,25 +7670,25 @@
    "name": "SCR_SET_POSITION",
    "addr": 48469,
    "group": "SCR",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "SCR GET LOCATION A, HL",
     "the CRTC is not told (R12, R13)"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "SCR GET LOCATION A, HL",
-       "same": false,
+       "same": true,
        "original": [
         64,
         16
        ],
        "this": [
-        192,
-        0
+        64,
+        16
        ]
       },
       {
@@ -8036,19 +8036,19 @@
    "name": "SCR_WRITE",
    "addr": 48616,
    "group": "IND",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "byte at &C000"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "byte at &C000",
-       "same": false,
+       "same": true,
        "original": 34,
-       "this": 0
+       "this": 34
       }
      ]
     }
@@ -8070,7 +8070,7 @@
        "label": "screen cleared",
        "same": false,
        "original": "timeout",
-       "this": 63759
+       "this": 63746
       }
      ]
     }
@@ -8266,7 +8266,7 @@
    "status": "pass",
    "compared": [
     "C = previous ROM select (0)",
-    "ROM 7 (blank here) visible at &C006"
+    "ROM 6 (blank here; slot 7 holds this firmware's extension ROM) visible at &C006"
    ],
    "scenarios": [
     {
@@ -8279,7 +8279,7 @@
        "this": 0
       },
       {
-       "label": "ROM 7 (blank here) visible at &C006",
+       "label": "ROM 6 (blank here; slot 7 holds this firmware's extension ROM) visible at &C006",
        "same": true,
        "original": 0,
        "this": 0
@@ -8346,17 +8346,17 @@
    "group": "HK",
    "status": "pass",
    "compared": [
-    "C = the ROM that was selected (7)"
+    "C = the ROM that was selected (6)"
    ],
    "scenarios": [
     {
      "status": "pass",
      "outs": [
       {
-       "label": "C = the ROM that was selected (7)",
+       "label": "C = the ROM that was selected (6)",
        "same": true,
-       "original": 7,
-       "this": 7
+       "original": 6,
+       "this": 6
       }
      ]
     }

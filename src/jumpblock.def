@@ -3,7 +3,7 @@
 ; per three-byte entry from &BB00 to &BDFF (the rest: unimplemented), which
 ; install_jumpblock writes as LOW JUMPs (and JPs for the indirections).
         .dw     KM_WAIT_CHAR, km_wait_char
-        .dw     KM_READ_CHAR, km_read_char
+        .dw     KM_READ_CHAR, km_read_char_x
         .dw     KM_TEST_KEY, km_test_key
         .dw     TXT_OUTPUT, txt_output
         .dw     TXT_WR_CHAR, txt_wr_char
@@ -145,34 +145,6 @@
         .dw     TXT_UNDRAW_CURSOR, txt_remove_cursor
         .dw     TXT_OUT_ACTION, txt_output
         .dw     KM_TEST_KEY_IND, km_test_key
-        .dw     REAL_MOVE, real_move
-        .dw     REAL_RND, real_rnd
-        .dw     REAL_RND0, real_rnd0
-        .dw     REAL_NEG, real_neg
-        .dw     REAL_SGN, real_sgn
-        .dw     REAL_PI, real_pi
-        .dw     INTEGER_TO_REAL, real_integer_to_real
-        .dw     BINARY_TO_REAL, real_binary_to_real
-        .dw     REAL_TO_INTEGER, real_to_integer
-        .dw     REAL_TO_BINARY, real_to_binary
-        .dw     REAL_FIX, real_fix
-        .dw     REAL_INT, real_int
-        .dw     REAL_TIMES_10_A, real_times_10_a
-        .dw     REAL_ADD, real_add
-        .dw     REAL_REV_SUB, real_reverse_sub
-        .dw     REAL_MULT, real_mult
-        .dw     REAL_DIV, real_div
-        .dw     REAL_COMPARE, real_compare
-        .dw     SET_ANGLE_MODE, set_angle_mode
-        .dw     REAL_SQR, real_sqr
-        .dw     REAL_POWER, real_power
-        .dw     REAL_LOG, real_log
-        .dw     REAL_LOG10, real_log10
-        .dw     REAL_EXP, real_exp
-        .dw     REAL_SIN, real_sin
-        .dw     REAL_COS, real_cos
-        .dw     REAL_TAN, real_tan
-        .dw     REAL_ARCTAN, real_arctan
         .dw     KL_CHOKE_OFF, kl_choke_off
         .dw     KL_ROM_WALK, kl_rom_walk
         .dw     KL_INIT_BACK, kl_init_back
@@ -214,3 +186,11 @@
         .dw     GRA_SET_FIRST, gra_set_first
         .dw     GRA_SET_LINE_MASK, gra_set_line_mask
         .dw     GRA_DEFAULT, gra_default
+        .dw     SCR_SET_OFFSET, scr_set_offset
+        .dw     SCR_SET_BASE, scr_set_base
+        .dw     SCR_SET_POSITION, scr_set_position
+        .dw     SCR_CHAR_INVERT, scr_char_invert
+        .dw     SCR_HW_ROLL, scr_hw_roll
+        .dw     SCR_SW_ROLL, scr_sw_roll
+        .dw     SCR_READ, scr_read
+        .dw     SCR_WRITE, scr_write

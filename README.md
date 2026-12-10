@@ -8,6 +8,18 @@ it is meant to give a CPC that needs no proprietary ROM at all.
 
 Licensed BSD-3-Clause. The font is Brickwright's own (see `font/README.md`).
 
+Two ROMs: `build/cpc-firmware.rom`, the lower ROM, and `build/cpc-ext.rom`, an
+extension ROM for **upper ROM slot 7** (where a 6128 has AMSDOS). The lower
+ROM's 16 KiB do not hold the whole jumpblock; the extension ROM is a
+background ROM with the 664/6128 maths table, the key expansions and the rest
+of the Screen Pack. A foreground program starts it with **KL ROM WALK** (or KL
+INIT BACK 7), as it starts AMSDOS on a 6128; its initialisation then points
+each of its jumpblock entries at itself the way AMSDOS takes over the cassette
+entries: RST 3 (FAR CALL) and the address of a far address it keeps at
+`&BE80-&BEFF` (in the jumpblock an RST 3 jumps, so the routine returns to the
+caller). It takes no memory from the pool, so HIMEM stays where it is. Without
+it, those entries return at once, as other unimplemented ones do.
+
 ## Status
 
 Milestone 3:
@@ -102,7 +114,7 @@ Milestone 3:
   INITIALISE (every stream back to its start-up state), GRA RESET / GRA
   INITIALISE (origin, window, pen, paper), KM RESET / KM INITIALISE (no keys
   waiting), MC JUMP RESTORE (the jumpblock put back); TXT INVERSE; KM WAIT
-  KEY / KM READ KEY (the same as WAIT / READ CHAR: there are no expansions);
+  KEY / KM READ KEY (WAIT / READ CHAR without the expansions);
   KM ARM BREAK / DISARM BREAK (remembered; no break events yet); MC SET MODE
   (gate array only) and MC SET INKS (17 hardware colours, border first);
   the cassette entries CAS INITIALISE, CAS NOISY, CAS START / STOP MOTOR
@@ -111,14 +123,30 @@ Milestone 3:
   nothing, and long lines are drawn in halves, so far-off coordinates never
   wrap; every entry returns whatever registers a BASIC CALL leaves (except
   the ones that wait for a key)
-- the maths table of the 664/6128 (`&BD61-&BDB5`): conversions between reals
-  and integers, REAL ADD / REVERSE SUB / MULT / DIV / COMPARE, REAL TIMES 10 A,
-  SET ANGLE MODE and REAL SQR / POWER / LOG / LOG10 / EXP / SIN / COS / TAN /
-  ARCTAN, on the 5-byte real; errors return carry false. The arithmetic core
-  comes from CrispBASIC Compact (same author, BSD-3); the functions use
-  argument reduction and short series with constants generated from exact
-  values (`tools/gen_tables.py`). Results agree with the original to a few
-  units in the last place (`docs/CONFORMANCE.md`)
+- in the extension ROM: the maths table of the 664/6128 (`&BD61-&BDB5`):
+  conversions between reals and integers, REAL ADD / REVERSE SUB / MULT /
+  DIV / COMPARE, REAL TIMES 10 A, SET ANGLE MODE and REAL SQR / POWER / LOG /
+  LOG10 / EXP / SIN / COS / TAN / ARCTAN, REAL RND, MOVE, NEG, SGN, PI, on the
+  5-byte real; errors return carry false. The arithmetic core comes from
+  CrispBASIC Compact (same author, BSD-3); the functions use argument
+  reduction and short series with constants generated from exact values
+  (`tools/gen_tables.py`). Results agree with the original to a few units in
+  the last place (`docs/CONFORMANCE.md`)
+- in the extension ROM: key expansions (KM SET / GET EXPAND, KM EXP BUFFER
+  with the default strings of Appendix IV in a 107-byte buffer; the lower
+  ROM's KM READ CHAR and KM WAIT CHAR then give an expansion token's string a
+  character at a time; a character KM CHAR RETURN put back is not expanded;
+  without the extension ROM tokens come through as they are) and the rest of the
+  Screen Pack (SCR FILL BOX, FLOOD BOX, UNPACK, REPACK, PIXELS, HORIZONTAL,
+  VERTICAL, on the documented entries)
+- hardware scrolling: SCR SET OFFSET, SCR SET BASE, SCR GET LOCATION, SCR
+  SET POSITION, SCR HW ROLL (the offset by a row, the new row filled), SCR SW
+  ROLL, SCR CHAR INVERT, and the SCR READ / SCR WRITE indirections; every
+  screen address (text, cursor, graphics, fill, windows, SCR CHAR / DOT
+  POSITION, NEXT / PREV BYTE / LINE) takes the screen's base and offset,
+  rounding within each 2 KiB block. SCR SET MODE and SCR CLEAR set the offset
+  back to 0. (Text scrolls by copying; the offset only moves when a program
+  moves it.)
 - events: event blocks (KL INIT EVENT, KL EVENT, KL DISARM EVENT), the frame
   flyback, fast ticker and ticker lists, asynchronous events (express ones in
   the interrupt, normal ones as it ends) and the synchronous event queue by
@@ -250,10 +278,11 @@ Memory map (the CPC 6128's published one):
 | `&0000-&003F` | low kernel jumpblock (a copy of the ROM's) |
 | `&0040-&ABFF` | memory pool, handed to the foreground program |
 | `&AC00-&B0FF` | the foreground program's static variables |
-| `&B100-&B8FF` | firmware variables, the key tables, and more kernel RAM routines at `&B600` |
-| `&B900-&BAFF` | high kernel jumpblock and its RAM routines |
+| `&B100-&B8FF` | firmware variables, and more kernel RAM routines at `&B600` |
+| `&B900-&BAFF` | high kernel jumpblock and its RAM routines, then the key translation tables (`&BA06`) |
 | `&BB00-&BDCC` | main jumpblock (LOW JUMPs) |
 | `&BDCD-&BDF6` | indirections (JPs) |
+| `&BE00-&BEFF` | the extension ROM's RAM: expansion buffer, far addresses |
 | `&BF00-&BFFF` | machine stack (SP = `&C000` at entry) |
 
 Locomotive BASIC on a 6128 reserves the character matrices for `SYMBOL AFTER
@@ -294,14 +323,14 @@ address (at most length bytes). READ copies up to length bytes from offset to
 the address; WRITE stores length bytes from the address at offset (a gap reads
 as zeros). `test/hostfiles.mjs` is a complete host for tests.
 
-Next: break events (KM ARM BREAKS), key auto-repeat, sound events, hardware scrolling, more of the jumpblock.
+Next: break events (KM ARM BREAKS), key auto-repeat, sound events, more of the jumpblock.
 
 ## Build and test
 
 Needs SDCC (`sdasz80`, `sdldz80`, `makebin`) and Python 3.
 
 ```sh
-./build.sh                       # build/cpc-firmware.rom (16 KiB)
+./build.sh                       # build/cpc-firmware.rom and build/cpc-ext.rom (16 KiB each)
 ./test/build-fixtures.sh         # test upper ROMs in build/
 BW_CHIPS=/path/to/chips/dist/web node --test test/*.test.mjs
 ```
@@ -309,7 +338,8 @@ BW_CHIPS=/path/to/chips/dist/web node --test test/*.test.mjs
 The tests boot the ROM on the [floooh/chips](https://github.com/floooh/chips)
 CPC 6128 core as built in
 [CrispStrobe/chips](https://github.com/CrispStrobe/chips/tree/bw-web)
-(`dist/web`). No Amstrad ROM is involved.
+(`dist/web`), with the extension ROM in slot 7 (`test/fixtures/call-rom.s`
+calls KL ROM WALK first, as a BASIC would). No Amstrad ROM is involved.
 
 ### Conformance against the original firmware
 

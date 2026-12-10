@@ -15,29 +15,29 @@ through font pixels. The original ROM is read from `CPC_REAL_ROMS` on the
 maintainer's machine; it is not part of this repository and nothing here is
 derived from its contents, only from the behaviour observed at the interface.
 
-- Firmware: `build/cpc-firmware.rom` sha256 `cffc889aaebf96ae97ea44f0c20602e641612f4fac4fb89b7f76aee8a7f7d3c2`
+- Firmware: `build/cpc-firmware.rom` sha256 `f13618c750ba610793b525215d5116a1dacc7e4e27c0ed7dee8256cd917c4cbe`
 - Reference: original 6128 firmware image, sha256 `ce133ea170940147f6c73d6c9f9e7a05be81fc8ff9aae8386011c47e593852bf` (not distributed)
-- Emulator: bw-chips wasm sha256 ef48f0e02a47
+- Emulator: bw-chips wasm sha256 cdb4a81d764f
 
 ## Score
 
-**84.4%** over 244 testable entries (pass = 1, partial = 0.5, fail = 0).
+**90.8%** over 244 testable entries (pass = 1, partial = 0.5, fail = 0).
 
 | Entries | Pass | Partial | Fail | Not testable | Harness |
 |---:|---:|---:|---:|---:|---:|
-| 261 | 196 | 20 | 28 | 16 | 1 |
+| 261 | 213 | 17 | 14 | 16 | 1 |
 
 | Group | Pass | Partial | Fail | Not testable |
 |---|---:|---:|---:|---:|
-| Key Manager | 20 | 3 | 5 | 0 |
+| Key Manager | 23 | 1 | 4 | 0 |
 | Text VDU | 34 | 2 | 1 | 0 |
 | Graphics VDU | 28 | 1 | 0 | 0 |
-| Screen pack | 18 | 5 | 12 | 0 |
+| Screen pack | 31 | 4 | 0 | 0 |
 | Cassette manager | 13 | 0 | 0 | 9 |
 | Sound manager | 10 | 0 | 1 | 0 |
 | Kernel | 24 | 1 | 1 | 0 |
 | Machine pack | 12 | 0 | 0 | 2 |
-| Indirections | 5 | 1 | 7 | 0 |
+| Indirections | 6 | 1 | 6 | 0 |
 | High kernel jumpblock | 12 | 0 | 0 | 1 |
 | Maths (664/6128 table) | 20 | 7 | 1 | 4 |
 
@@ -50,9 +50,9 @@ derived from its contents, only from the behaviour observed at the interface.
 | KM WAIT CHAR | &BB06 | pass | returned character: A, carry true; typed key "a": A, carry true |  |
 | KM READ CHAR | &BB09 | pass | empty buffer: carry false; returned character: A, carry |  |
 | KM CHAR RETURN | &BB0C | pass | character read back once: A, carry; then the buffer is empty |  |
-| KM SET EXPAND | &BB0F | partial | carry true (expansion set); expansion token read as its string (A of three reads); then the buffer is empty | carry true (expansion set): original 1, this 0 |
-| KM GET EXPAND | &BB12 | partial | character 1 of the expansion: A, carry true; past the end: carry false | character 1 of the expansion: A, carry true: original [107,1], this [129,0] |
-| KM EXP BUFFER | &BB15 | fail | carry true (buffer accepted); expansions usable in the new buffer | carry true (buffer accepted): original 1, this 0<br>expansions usable in the new buffer: original [1,111,1], this [0,130,0] |
+| KM SET EXPAND | &BB0F | pass | carry true (expansion set); expansion token read as its string (A of three reads); then the buffer is empty |  |
+| KM GET EXPAND | &BB12 | pass | character 1 of the expansion: A, carry true; past the end: carry false |  |
+| KM EXP BUFFER | &BB15 | pass | carry true (buffer accepted); expansions usable in the new buffer |  |
 | KM WAIT KEY | &BB18 | pass | typed key "a": A, carry true |  |
 | KM READ KEY | &BB1B | pass | empty: carry false; A, carry true |  |
 | KM TEST KEY | &BB1E | pass | held key: zero false; C bits 5 and 7 (shift, control); key up: zero true |  |
@@ -156,14 +156,14 @@ derived from its contents, only from the behaviour observed at the interface.
 |---|---|---|---|---|
 | SCR INITIALISE | &BBFF | partial | mode (A); screen base and offset (A, HL); inks 0-15 (B, C); screen cleared (pixels lit); gate array mode, CRTC R12/R13 | inks 0-15 (B, C): original [[1,1],[24,24],[20,20],[6,6],[26,26],[0,0],[2,2],[8,8],[1..., this [[1,1],[24,24],[20,20],[6,6],[26,26],[0,0],[2,2],[8,8],[1... |
 | SCR RESET | &BC02 | partial | inks 0-15 (B, C); border (B, C); flashing periods (H, L) | inks 0-15 (B, C): original [[1,1],[24,24],[20,20],[6,6],[26,26],[0,0],[2,2],[8,8],[1..., this [[1,1],[24,24],[20,20],[6,6],[26,26],[0,0],[2,2],[8,8],[1... |
-| SCR SET OFFSET | &BC05 | fail | SCR GET LOCATION (A, HL); CRTC R12, R13 | SCR GET LOCATION (A, HL): original [192,290], this [192,0]<br>CRTC R12, R13: original [48,145], this [48,0] |
-| SCR SET BASE | &BC08 | fail | SCR GET LOCATION (A, HL) | SCR GET LOCATION (A, HL): original [64,0], this [192,0] |
+| SCR SET OFFSET | &BC05 | pass | SCR GET LOCATION (A, HL); CRTC R12, R13 |  |
+| SCR SET BASE | &BC08 | pass | SCR GET LOCATION (A, HL) |  |
 | SCR GET LOCATION | &BC0B | pass | A (base), HL (offset) |  |
 | SCR SET MODE | &BC0E | pass | SCR GET MODE A; gate array mode bits; screen cleared; text window (H, L, D, E); text cursor home (H, L); graphics window width (DE, HL) |  |
 | SCR GET MODE | &BC11 | pass | mode 0: A, carry, zero; mode 1: A, carry, zero; mode 2: A, carry, zero |  |
 | SCR CLEAR | &BC14 | pass | screen cleared; offset reset (HL) |  |
 | SCR CHAR LIMITS | &BC17 | pass | mode 0: B (last column), C (last row); mode 1: B (last column), C (last row); mode 2: B (last column), C (last row) |  |
-| SCR CHAR POSITION | &BC1A | partial | mode 0: HL (address), B (bytes across a character); with a screen offset: HL; mode 1: HL (address), B (bytes across a character); mode 2: HL (address), B (bytes across a character) | with a screen offset: HL: original 49356, this 49324<br>with a screen offset: HL: original 49350, this 49318<br>with a screen offset: HL: original 49347, this 49315 |
+| SCR CHAR POSITION | &BC1A | pass | mode 0: HL (address), B (bytes across a character); with a screen offset: HL; mode 1: HL (address), B (bytes across a character); mode 2: HL (address), B (bytes across a character) |  |
 | SCR DOT POSITION | &BC1D | pass | mode 0: HL (address), C (pixel mask), B (pixels in a byte - 1); mode 1: HL (address), C (pixel mask), B (pixels in a byte - 1); mode 2: HL (address), C (pixel mask), B (pixels in a byte - 1) |  |
 | SCR NEXT BYTE | &BC20 | pass | HL from &C000; HL from &C04F; HL from &C7FF |  |
 | SCR PREV BYTE | &BC23 | pass | HL from &C001; HL from &C050; HL from &C000 |  |
@@ -177,18 +177,18 @@ derived from its contents, only from the behaviour observed at the interface.
 | SCR GET BORDER | &BC3B | pass | start-up border B, C |  |
 | SCR SET FLASHING | &BC3E | pass | SCR GET FLASHING H, L |  |
 | SCR GET FLASHING | &BC41 | pass | defaults H, L |  |
-| SCR FILL BOX | &BC44 | fail | screen memory &C000-&FFFF (published layout); screen memory &C000-&FFFF (published layout) (corners reversed) | screen memory &C000-&FFFF (published layout): original "e6835c5", this "38699dc5"<br>screen memory &C000-&FFFF (published layout) (corners reversed): original "1e37ddc5", this "38699dc5" |
-| SCR FLOOD BOX | &BC47 | fail | screen memory &C000-&FFFF (published layout) | screen memory &C000-&FFFF (published layout): original "81ee8cc5", this "38699dc5" |
-| SCR CHAR INVERT | &BC4A | fail | screen memory &C000-&FFFF (published layout) | screen memory &C000-&FFFF (published layout): original "acf68fc5", this "38699dc5" |
-| SCR HW ROLL | &BC4D | fail | offset after rolling down (HL); screen memory &C000-&FFFF (published layout); offset after rolling up (HL) | offset after rolling down (HL): original 1968, this 0<br>screen memory &C000-&FFFF (published layout): original "ba1eb645", this "38699dc5"<br>offset after rolling up (HL): original 80, this 0<br>screen memory &C000-&FFFF (published layout): original "6307a445", this "38699dc5" |
-| SCR SW ROLL | &BC50 | fail | screen memory &C000-&FFFF (published layout) (down); screen memory &C000-&FFFF (published layout) (up) | screen memory &C000-&FFFF (published layout) (down): original "18a2dc45", this "38699dc5"<br>screen memory &C000-&FFFF (published layout) (up): original "b1a25845", this "38699dc5" |
-| SCR UNPACK | &BC53 | fail | mode 0: the expanded matrix at DE; mode 1: the expanded matrix at DE; mode 2: the expanded matrix at DE | mode 0: the expanded matrix at DE: original [170,0,0,85,85,0,0,170,0,170,85,0,0,85,170,0,255,255,0,0,..., this [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,...<br>mode 1: the expanded matrix at DE: original [136,17,68,34,34,68,17,136,255,0,0,255,170,170,85,85], this [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]<br>mode 2: the expanded matrix at DE: original [129,66,36,24,240,15,170,85], this [0,0,0,0,0,0,0,0] |
-| SCR REPACK | &BC56 | fail | matrix of a filled cell and of a blank cell (pen 0) | matrix of a filled cell and of a blank cell (pen 0): original [255,255,255,255,255,255,255,255,255,255,255,255,255,255,..., this [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] |
+| SCR FILL BOX | &BC44 | partial | screen memory &C000-&FFFF (published layout); screen memory &C000-&FFFF (published layout) (corners reversed) | screen memory &C000-&FFFF (published layout) (corners reversed): original "1e37ddc5", this "fc5803f5" |
+| SCR FLOOD BOX | &BC47 | pass | screen memory &C000-&FFFF (published layout) |  |
+| SCR CHAR INVERT | &BC4A | pass | screen memory &C000-&FFFF (published layout) |  |
+| SCR HW ROLL | &BC4D | pass | offset after rolling down (HL); screen memory &C000-&FFFF (published layout); offset after rolling up (HL) |  |
+| SCR SW ROLL | &BC50 | pass | screen memory &C000-&FFFF (published layout) (down); screen memory &C000-&FFFF (published layout) (up) |  |
+| SCR UNPACK | &BC53 | pass | mode 0: the expanded matrix at DE; mode 1: the expanded matrix at DE; mode 2: the expanded matrix at DE |  |
+| SCR REPACK | &BC56 | pass | matrix of a filled cell and of a blank cell (pen 0) |  |
 | SCR ACCESS | &BC59 | pass | XOR: plotted twice cancels, once sets; AND and OR modes |  |
-| SCR PIXELS | &BC5C | fail | bytes at &C000, &C001 | bytes at &C000, &C001: original [136,68], this [0,0] |
-| SCR HORIZONTAL | &BC5F | fail | screen memory &C000-&FFFF (published layout) | screen memory &C000-&FFFF (published layout): original "a15b0d25", this "38699dc5" |
-| SCR VERTICAL | &BC62 | fail | screen memory &C000-&FFFF (published layout) | screen memory &C000-&FFFF (published layout): original "ebe56605", this "38699dc5" |
-| SCR SET POSITION | &BD55 | partial | SCR GET LOCATION A, HL; the CRTC is not told (R12, R13) | SCR GET LOCATION A, HL: original [64,16], this [192,0] |
+| SCR PIXELS | &BC5C | pass | bytes at &C000, &C001 |  |
+| SCR HORIZONTAL | &BC5F | pass | screen memory &C000-&FFFF (published layout) |  |
+| SCR VERTICAL | &BC62 | pass | screen memory &C000-&FFFF (published layout) |  |
+| SCR SET POSITION | &BD55 | pass | SCR GET LOCATION A, HL; the CRTC is not told (R12, R13) |  |
 
 ## Cassette manager
 
@@ -296,8 +296,8 @@ derived from its contents, only from the behaviour observed at the interface.
 | GRA TEST | &BDDF | fail | pens A | pens A: original [3,3], this [0,0] |
 | GRA LINE | &BDE2 | fail | pixels lit, mode 1; end points lit | pixels lit, mode 1: original 320, this 0<br>end points lit: original [1,1], this [0,0] |
 | SCR READ | &BDE5 | pass | pens of pixels 0 and 1 (A) |  |
-| SCR WRITE | &BDE8 | fail | byte at &C000 | byte at &C000: original 34, this 0 |
-| SCR MODE CLEAR | &BDEB | harness | screen cleared | screen cleared: original "timeout", this 63759 |
+| SCR WRITE | &BDE8 | pass | byte at &C000 |  |
+| SCR MODE CLEAR | &BDEB | harness | screen cleared | screen cleared: original "timeout", this 63746 |
 | KM TEST KEY IND | &BDEE | pass | held key: zero false; key up: zero true |  |
 | MC WAIT PRINTER | &BDF1 | pass | printer not busy: carry true |  |
 | KM SCAN KEYS | &BDF4 | pass | returns; no key appears from nothing (carry false) |  |
@@ -311,10 +311,10 @@ derived from its contents, only from the behaviour observed at the interface.
 | KL L ROM ENABLE | &B906 | pass | lower ROM visible at &3FFF (not the RAM marker) |  |
 | KL L ROM DISABLE | &B909 | pass | RAM marker visible at &3FFF after enable + disable |  |
 | KL ROM RESTORE | &B90C | pass | restoring the state KL L ROM ENABLE returned hides the lower ROM again |  |
-| KL ROM SELECT | &B90F | pass | C = previous ROM select (0); ROM 7 (blank here) visible at &C006 |  |
+| KL ROM SELECT | &B90F | pass | C = previous ROM select (0); ROM 6 (blank here; slot 7 holds this firmware's extension ROM) visible at &C006 |  |
 | KL CURR SELECTION | &B912 | pass | A = ROM select of this ROM |  |
 | KL PROBE ROM | &B915 | pass | A (class), L (mark), H (version) of ROM 0 |  |
-| KL ROM DESELECT | &B918 | pass | C = the ROM that was selected (7) |  |
+| KL ROM DESELECT | &B918 | pass | C = the ROM that was selected (6) |  |
 | KL LDIR | &B91B | pass | bytes copied; HL, DE, BC as after LDIR |  |
 | KL LDDR | &B91E | pass | bytes copied; HL, DE, BC as after LDDR |  |
 | KL POLL SYNCHRONOUS | &B921 | pass | carry false with none pending, true with one |  |

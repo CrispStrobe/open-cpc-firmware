@@ -14,6 +14,17 @@
 ; entries implemented so far; the rest return immediately.
 
         .module cpcfw
+
+; LD A,I with P/V = IFF2 that survives the NMOS Z80 quirk: when an interrupt
+; is accepted right after LD A,I, P/V reads 0 although interrupts were
+; enabled (the handler's EI has set IFF2 again by the time we read it twice).
+; (From open-cpc-firmware PR #8.)
+        .macro  ld_a_iff2 ?iff_ok
+        ld      a, i
+        jp      pe, iff_ok
+        ld      a, i
+iff_ok:
+        .endm
         .area   _ROM (ABS)
 
 ; ---- RAM ---------------------------------------------------------------------
@@ -138,7 +149,7 @@ FW_RAM_END      = 0xB900
 HK              = 0xB900        ; high kernel jumpblock and its RAM routines
 HK_END          = 0xBB00
 HK2             = 0xB600        ; more kernel RAM routines (up to &B8FF)
-HK2_END         = 0xB900
+HK2_END         = 0xB89A        ; (prn_table follows)
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
 ; channel block layout (IX offsets)
@@ -208,6 +219,21 @@ GRA_TEST_REL    = 0xBBF3
 GRA_LINE_ABS    = 0xBBF6
 GRA_LINE_REL    = 0xBBF9
 SCR_SET_MODE    = 0xBC0E
+SCR_SET_OFFSET  = 0xBC05
+SCR_FILL_BOX    = 0xBC44
+SCR_FLOOD_BOX   = 0xBC47
+SCR_UNPACK      = 0xBC53
+SCR_REPACK      = 0xBC56
+SCR_PIXELS      = 0xBC5C
+SCR_HORIZONTAL  = 0xBC5F
+SCR_VERTICAL    = 0xBC62
+SCR_SET_BASE    = 0xBC08
+SCR_SET_POSITION = 0xBD55
+SCR_CHAR_INVERT = 0xBC4A
+SCR_HW_ROLL     = 0xBC4D
+SCR_SW_ROLL     = 0xBC50
+SCR_READ        = 0xBDE5
+SCR_WRITE       = 0xBDE8
 SCR_GET_MODE    = 0xBC11
 SCR_SET_INK     = 0xBC32
 SCR_SET_BORDER  = 0xBC38
@@ -268,6 +294,9 @@ CAS_START_MOTOR = 0xBC6E
 CAS_STOP_MOTOR  = 0xBC71
 CAS_RESTORE_MOTOR = 0xBC74
 cas_mot         = 0xB578        ; the cassette motor: &10 on
+scr_tmp         = 0xB57F
+scr_base        = 0xB5FC        ; the screen's base (&C0: &C000)
+scr_off         = 0xB5FD        ; 2: the screen offset (even, 0-&7FE)
 lmask_n         = 0xB579        ; GRA SET LINE MASK, inverted
 lfirst_n        = 0xB57A        ; GRA SET FIRST: 1 = leave out the first point
 lskip           = 0xB57B
@@ -358,6 +387,9 @@ MC_BUSY_PRINTER = 0xBD2E
 MC_SEND_PRINTER = 0xBD31
 MC_PRINT_TRANSLATION = 0xBD58
 MC_WAIT_PRINTER = 0xBDF1        ; indirection
+KM_SET_EXPAND   = 0xBB0F
+KM_GET_EXPAND   = 0xBB12
+KM_EXP_BUFFER   = 0xBB15
 KM_SET_TRANSLATE = 0xBB27
 KM_GET_TRANSLATE = 0xBB2A
 KM_SET_SHIFT    = 0xBB2D
@@ -476,7 +508,6 @@ hw_colours:
         .db     0x16, 0x06, 0x17, 0x1E, 0x00, 0x1F, 0x0E, 0x07, 0x0F
         .db     0x12, 0x02, 0x13, 0x1A, 0x19, 0x1B, 0x0A, 0x03, 0x0B
 
-        .include "src/maths_run.s"
 ; CAS START MOTOR / CAS STOP MOTOR / CAS RESTORE MOTOR (A = a state from
 ; them): A = the previous state (bit 4: on), carry true.
 cas_restore_motor:
@@ -510,6 +541,10 @@ boot:
         ld      bc, #FW_RAM_END - FW_RAM - 1
         ld      (hl), #0
         ldir
+        ld      a, #0xC0        ; the screen at &C000
+        ld      (scr_base), a
+        ld      hl, #0          ; no expansion buffer until the extension
+        ld      (exp_buf), hl   ;   ROM sets one up
         ld      hl, #0          ; the low kernel jumpblock: ROM to RAM
         ld      de, #0
         ld      bc, #0x0040
@@ -924,7 +959,7 @@ kid_mask:
         ld      b, a            ; B <> 0 while it is down
         ld      hl, #key_hit
         add     hl, de
-        ld      a, i            ; P/V = interrupts enabled
+        ld_a_iff2               ; P/V = interrupts enabled
         push    af
         di                      ; the scan sets key_hit bits
         ld      a, (hl)
@@ -973,7 +1008,7 @@ km_test_key:
 ; for typed input has seen the keys typed so far: they are not also reported
 ; to a later KM TEST KEY as taps (INKEY(n) right after RUN).
 km_wait_char:
-        call    km_read_char
+        call    km_read_char_x
         jr      nc, km_wait_char
         jp      hit_clear
 
@@ -1019,6 +1054,7 @@ scr_set_mode:
         and     #0xFC
         or      b
         call    set_config
+        call    scr_off_zero    ; (the offset back to 0, as documented)
         call    mode_params
         call    txt_colours
         call    win_full
@@ -1738,7 +1774,8 @@ cx_byte:
         ld      a, (cur_xor)
         xor     (hl)
         ld      (hl), a
-        inc     hl
+        inc     l
+        call    z, scr_carry
         djnz    cx_byte
         pop     hl
         ld      a, h
@@ -1765,9 +1802,339 @@ cell_addr_de:
         ld      a, d
         call    times_bpc
         ld      c, a
-        ld      b, #0xC0
+        ld      b, #0
         add     hl, bc
         pop     bc
+        xor     a
+        jp      scr_place
+
+; ---- screen addresses ---------------------------------------------------------
+; The screen is 16 KiB at scr_base (&C000 at start), eight 2 KiB blocks, one
+; per pixel line of a character row; within a block the bytes start at
+; scr_off and wrap round (SCR SET OFFSET, SCR HW ROLL roll the screen so).
+; HL = a byte's place (0-1999 from the top left, before the offset), A = its
+; pixel line in the character row (0-7) -> HL = its address. Keeps BC, DE.
+scr_place:
+        push    de
+        ld      de, (scr_off)
+        add     hl, de
+        add     a, a
+        add     a, a
+        add     a, a
+        ld      e, a
+        ld      a, h
+        and     #7
+        or      e
+        ld      e, a
+        ld      a, (scr_base)
+        or      e
+        ld      h, a
+        pop     de
+        ret
+; after "inc l" gave zero: on into the next 256 bytes, round within the
+; 2 KiB block. Keeps every register and flag but H.
+scr_carry:
+        inc     h
+        push    af
+        ld      a, h
+        and     #7
+        jr      nz, 1$
+        ld      a, h
+        sub     #8
+        ld      h, a
+1$:     pop     af
+        ret
+; HL = the next / the previous byte across, round within its block; keeps
+; the flags and the other registers
+scr_inc:
+        push    af
+        inc     l
+        call    z, scr_carry
+        pop     af
+        ret
+scr_dec:
+        push    af
+        ld      a, l
+        or      a
+        jr      nz, 1$
+        ld      a, h
+        and     #7
+        jr      nz, 2$
+        ld      a, h
+        add     a, #8
+        ld      h, a
+2$:     dec     h
+1$:     dec     l
+        pop     af
+        ret
+; B bytes (1-255) from HL set to A, round within the block
+scr_fill:
+        push    bc
+        push    de
+        ld      e, a
+        ld      a, h
+        and     #7
+        cp      #7
+        jr      nz, 2$
+        ld      a, l
+        add     a, b
+        jr      c, 3$           ; it may reach the block's end
+2$:     ld      (hl), e         ; in one piece
+        dec     b
+        jr      z, 4$
+        ld      c, b
+        ld      b, #0
+        ld      d, h
+        ld      e, l
+        inc     de
+        ldir
+        jr      4$
+3$:     ld      (hl), e
+        inc     l
+        call    z, scr_carry
+        djnz    3$
+4$:     pop     de
+        pop     bc
+        ret
+; B bytes (1-255) from HL to DE, both round within their blocks
+scr_copy:
+        push    bc
+        ld      a, h
+        or      d
+        and     #7
+        cp      #7
+        jr      nz, 2$          ; neither in its block's last 256 bytes
+        ld      a, h
+        and     #7
+        cp      #7
+        jr      nz, 1$
+        ld      a, l
+        add     a, b
+        jr      c, 3$
+1$:     ld      a, d
+        and     #7
+        cp      #7
+        jr      nz, 2$
+        ld      a, e
+        add     a, b
+        jr      c, 3$
+2$:     ld      c, b
+        ld      b, #0
+        ldir
+        pop     bc
+        ret
+3$:     ld      a, (hl)
+        ld      (de), a
+        inc     l
+        call    z, scr_carry
+        inc     e
+        jr      nz, 4$
+        ex      de, hl
+        call    scr_carry
+        ex      de, hl
+4$:     djnz    3$
+        pop     bc
+        ret
+; HL = DE + a row's bytes (move_row), put back into DE's block
+scr_src_fix:
+        ld      a, h
+        and     #7
+        ld      h, a
+        ld      a, d
+        and     #0xF8
+        or      h
+        ld      h, a
+        ret
+; the screen offset back to 0 (SCR SET MODE, SCR CLEAR), to the CRTC too
+scr_off_zero:
+        push    hl
+        ld      hl, #0
+        ld      (scr_off), hl
+        ld      a, (scr_base)
+        call    mc_screen_offset
+        pop     hl
+        ret
+; SCR SET OFFSET: HL = the offset (masked to even, &000-&7FE)
+scr_set_offset:
+        ld      a, h
+        and     #7
+        ld      h, a
+        res     0, l
+        call    cur_hide
+        ld      (scr_off), hl
+        ld      a, (scr_base)
+scr_crtc:
+        call    mc_screen_offset
+        jp      cur_show
+; SCR SET BASE: A = the base's high byte (masked to &00, &40, &80, &C0)
+scr_set_base:
+        and     #0xC0
+        call    cur_hide
+        ld      (scr_base), a
+        ld      hl, (scr_off)
+        jr      scr_crtc
+; SCR SET POSITION: A = base, HL = offset for the firmware, the CRTC as it is
+; (A, HL masked on exit)
+scr_set_position:
+        and     #0xC0
+        ld      (scr_base), a
+        push    af
+        ld      a, h
+        and     #7
+        ld      h, a
+        res     0, l
+        ld      (scr_off), hl
+        pop     af
+        ret
+; SCR HW ROLL: B = 0 down, else up; A = the ink byte for the new row. The
+; offset moves by a row (80 bytes) and the row that appears is filled.
+scr_hw_roll:
+        push    af
+        call    cur_hide
+        ld      hl, (scr_off)
+        ld      de, #80
+        ld      a, b
+        or      a
+        jr      nz, 1$
+        ld      de, #-80
+1$:     add     hl, de
+        ld      a, h
+        and     #7
+        ld      h, a
+        ld      (scr_off), hl
+        ld      a, (scr_base)
+        call    mc_screen_offset
+        ld      a, b            ; the new row: 24 up, 0 down
+        or      a
+        jr      z, 2$
+        ld      a, #24
+2$:     ld      l, a
+        call    row_x80
+        pop     af
+        ld      c, a
+        xor     a
+3$:     push    af
+        push    hl
+        call    scr_place
+        ld      a, c
+        ld      b, #80
+        call    scr_fill
+        pop     hl
+        pop     af
+        inc     a
+        cp      #8
+        jr      nz, 3$
+        jp      cur_show
+; SCR SW ROLL: B = 0 down, else up; A = the ink byte; H, D = left, right
+; columns; L, E = top, bottom rows: that area moves by a row, the new row
+; filled. (The text window's settings are borrowed meanwhile.)
+scr_sw_roll:
+        ld      (scr_tmp), a
+        push    bc
+        ld      bc, (win_t)     ; win_t, win_b
+        push    bc
+        ld      bc, (win_lbyte) ; win_lbyte, win_wbytes
+        push    bc
+        ld      a, (txt_fill)
+        push    af
+        ld      a, l
+        ld      (win_t), a
+        ld      a, e
+        ld      (win_b), a
+        ld      a, h
+        call    times_bpc
+        ld      (win_lbyte), a
+        ld      a, d
+        sub     h
+        inc     a
+        call    times_bpc
+        ld      (win_wbytes), a
+        ld      a, (scr_tmp)
+        ld      (txt_fill), a
+        call    cur_hide
+        ld      hl, #7
+        add     hl, sp
+        ld      a, (hl)         ; B: the direction
+        or      a
+        jr      z, 1$
+        call    scroll_up
+        jr      2$
+1$:     call    scroll_down
+2$:     call    cur_show
+        pop     af
+        ld      (txt_fill), a
+        pop     bc
+        ld      (win_lbyte), bc
+        pop     bc
+        ld      (win_t), bc
+        pop     bc
+        ret
+; SCR CHAR INVERT: B, C = two encoded inks; H = column, L = row: the cell
+; XORed with B XOR C.
+scr_char_invert:
+        ld      a, (cur_xor)
+        push    af
+        ld      a, b
+        xor     c
+        ld      (cur_xor), a
+        ld      d, h
+        ld      e, l
+        call    cell_addr_de
+        call    cur_xor_cell
+        pop     af
+        ld      (cur_xor), a
+        ret
+; SCR READ (indirection): HL = screen byte, C = a pixel's mask -> A = its ink
+scr_read:
+        push    de
+        ld      a, (hl)
+        and     c
+        ld      d, a
+        ld      e, #0
+1$:     ld      a, e
+        call    pen_byte
+        and     c
+        cp      d
+        jr      z, 2$
+        inc     e
+        ld      a, e
+        cp      #16
+        jr      c, 1$
+        ld      e, #0
+2$:     ld      a, e
+        pop     de
+        ret
+; SCR WRITE (indirection): HL = screen byte, C = pixel mask, B = encoded ink:
+; the pixels set in the SCR ACCESS write mode. AF corrupt.
+scr_write:
+        push    de
+        ld      a, b
+        and     c
+        ld      e, a            ; the ink's bits
+        ld      a, (gra_access)
+        or      a
+        jr      nz, 1$
+        ld      a, c            ; fill
+        cpl
+        and     (hl)
+        or      e
+        jr      9$
+1$:     dec     a
+        jr      nz, 2$
+        ld      a, (hl)         ; XOR
+        xor     e
+        jr      9$
+2$:     dec     a
+        jr      nz, 3$
+        ld      a, c            ; AND
+        cpl
+        or      e
+        and     (hl)
+        jr      9$
+3$:     ld      a, (hl)         ; OR
+        or      e
+9$:     ld      (hl), a
+        pop     de
         ret
 
 ; Draw character A at the (validated) cursor in the text pen on the paper.
@@ -1803,7 +2170,8 @@ dc_m2:                          ; mode 2: one byte, a bit per pixel
         ld      a, h
         add     a, #0x08
         ld      h, a
-        jr      nc, dc_m2
+        and     #0x38
+        jr      nz, dc_m2
         ret
 dc_m1:                          ; mode 1: two bytes of four pixels, each
         ld      a, (de)         ; pixel's bit in both nibbles
@@ -1817,7 +2185,9 @@ dc_m1:                          ; mode 1: two bytes of four pixels, each
         rrca
         or      d
         call    dc_put
-        inc     hl
+        push    hl
+        inc     l
+        call    z, scr_carry
         ld      a, e
         and     #0x0F
         ld      d, a
@@ -1827,13 +2197,14 @@ dc_m1:                          ; mode 1: two bytes of four pixels, each
         rlca
         or      d
         call    dc_put
-        dec     hl
+        pop     hl
         pop     de
         inc     de
         ld      a, h
         add     a, #0x08
         ld      h, a
-        jr      nc, dc_m1
+        and     #0x38
+        jr      nz, dc_m1
         ret
 dc_m0:                          ; mode 0: four bytes of two pixels, the left
         ld      a, (de)         ; one in bits 7, 5, 3, 1, the right one in
@@ -1852,7 +2223,8 @@ dc_m0r:
         or      #0x55
 dc_m0c:
         call    dc_put
-        inc     hl
+        inc     l
+        call    z, scr_carry
         dec     d
         jr      nz, dc_m0b
         pop     hl
@@ -1861,7 +2233,8 @@ dc_m0c:
         ld      a, h
         add     a, #0x08
         ld      h, a
-        jr      nc, dc_m0
+        and     #0x38
+        jr      nz, dc_m0
         ret
 
 ; A = the glyph's pixels in the byte at HL: write them in the pen (B =
@@ -1953,17 +2326,10 @@ cr_row:
 cr_line:
         push    af
         push    hl
-        ld      a, (txt_fill)
-        ld      (hl), a
         ld      a, (win_wbytes)
-        dec     a
-        jr      z, cr_one
-        ld      c, a
-        ld      b, #0
-        ld      d, h
-        ld      e, l
-        inc     de
-        ldir
+        ld      b, a
+        ld      a, (txt_fill)
+        call    scr_fill
 cr_one:
         pop     hl
         ld      a, h
@@ -1981,7 +2347,7 @@ cr_one:
 cr_done:
         jp      rom_restore
 
-; A = row -> HL = &C000 + row * 80 + win_lbyte. Keeps BC, DE.
+; A = row -> HL = the screen address of row * 80 + win_lbyte. Keeps BC, DE.
 row_base:
         push    de
         ld      l, a
@@ -1997,10 +2363,11 @@ row_base:
         add     hl, de
         ld      a, (win_lbyte)
         ld      e, a
-        ld      d, #0xC0
+        ld      d, #0
         add     hl, de
         pop     de
-        ret
+        xor     a
+        jp      scr_place
 
 ; Scroll the window up one line; the new bottom line is in the paper.
 scroll_up:
@@ -2052,10 +2419,10 @@ mr_line:
         push    de
         ex      de, hl
         add     hl, de          ; HL = source, DE = destination
+        call    scr_src_fix
         ld      a, (win_wbytes)
-        ld      c, a
-        ld      b, #0
-        ldir
+        ld      b, a
+        call    scr_copy
         pop     de
         pop     hl
         ld      a, h
@@ -3246,7 +3613,7 @@ px_addr:
         ld      hl, (lx0)
         ld      de, (gw_l)
         call    lt_s
-        jr      c, pa_off
+        jp      c, pa_off
         ex      de, hl
         ld      hl, (gw_r)
         call    lt_s
@@ -3272,8 +3639,10 @@ px_raw:
         add     a, a
         add     a, a
         add     a, a
-        add     a, #0xC0
-        ld      b, a            ; high byte of the bank base
+        ld      b, a
+        ld      a, (scr_base)
+        or      b
+        ld      b, a            ; the line's block: base + line * &800
         ld      a, c
         srl     a
         srl     a
@@ -3289,9 +3658,7 @@ px_raw:
         add     hl, hl
         add     hl, hl
         add     hl, de
-        ld      a, h
-        add     a, b
-        ld      h, a
+        ld      c, b            ; (kept in C)
         ld      de, (lx0)       ; + x / (8, 4, 2 pixels a byte)
         ld      a, (scr_mode)
         ld      b, a
@@ -3307,7 +3674,13 @@ pa_shift:
         jr      pa_shift
 pa_sdone:
         add     hl, de
+        ld      de, (scr_off)   ; + the offset, round within the block
+        add     hl, de
         ld      b, a
+        ld      a, h
+        and     #7
+        or      c
+        ld      h, a
         ld      a, (lx0)
         and     b               ; pixel within the byte
         ld      b, a
@@ -3455,18 +3828,16 @@ gra_get_origin:
 
 ; carry set if HL < DE, both signed; keeps DE, HL
 lt_s:
-        push    hl
-        push    de
         ld      a, h
-        xor     #0x80
-        ld      h, a
-        ld      a, d
-        xor     #0x80
-        ld      d, a
-        or      a
-        sbc     hl, de
-        pop     de
-        pop     hl
+        xor     d
+        jp      m, 1$           ; signs differ: HL is less if it is negative
+        ld      a, l            ; the same sign: compare as unsigned
+        sub     e
+        ld      a, h
+        sbc     a, d
+        ret
+1$:     ld      a, h
+        rla
         ret
 ; DE, HL -> the smaller (signed) in DE, the larger in HL
 sort_de_hl:
@@ -3681,9 +4052,7 @@ gcw_line:
         ld      a, (wc_n)
         ld      b, a
         ld      a, (fill_pbf)
-2$:     ld      (hl), a
-        inc     hl
-        djnz    2$
+        call    scr_fill
         ld      hl, (ly0)
         ld      de, (gw_t)
         or      a
@@ -3858,7 +4227,7 @@ px_next:
         jr      z, 1$
         srl     c
         ret
-1$:     inc     hl
+1$:     call    scr_inc
         ld      a, (lmask)
         ld      c, a
         ret
@@ -3868,7 +4237,7 @@ px_prev:
         jr      z, 1$
         sla     c
         ret
-1$:     dec     hl
+1$:     call    scr_dec
         ld      a, (rmask)
         ld      c, a
         ret
@@ -3973,12 +4342,12 @@ fs_left:
         ld      a, (lmask)      ; at a byte start with the byte before all
         cp      c               ; background: step over it
         jr      nz, fs_lslow
-        dec     hl
+        call    scr_dec
         ld      a, (fill_bgb)
         cp      (hl)
-        inc     hl
+        call    scr_inc
         jr      nz, fs_lslow
-        dec     hl
+        call    scr_dec
         ld      a, (fill_ppb)
         ld      b, a
         ld      a, e
@@ -4034,11 +4403,11 @@ fr_byte:                        ; a background byte: fill it whole
         ld      e, a
         jr      nc, 2$
         dec     d
-2$:     inc     hl
+2$:     call    scr_inc
         ld      a, (fill_bgb)
         cp      (hl)
         jr      z, fr_byte
-        dec     hl              ; back to the last pixel filled
+        call    scr_dec         ; back to the last pixel filled
         ld      a, (rmask)
         ld      c, a
         inc     de
@@ -4127,7 +4496,7 @@ fsc_wall:
         or      e
         ret     z
         dec     de
-        inc     hl
+        call    scr_inc
         jr      fsc_loop
 fsc_fast:
         call    fsc_seed
@@ -4141,7 +4510,7 @@ fsc_byte:                       ; B = pixels per byte - 1
         or      e
         ret     z               ; the span ends here
         dec     de
-        inc     hl              ; the next byte's first pixel
+        call    scr_inc         ; the next byte's first pixel
         ld      a, (fill_bgb)
         cp      (hl)
         jr      nz, fsc_loop
@@ -4525,7 +4894,7 @@ set_ink_n:
         call    add_hl_a
         ld      (hl), c
         ld      c, a
-        ld      a, i            ; P/V = interrupts enabled
+        ld_a_iff2               ; P/V = interrupts enabled
         di
         push    af
         ld      a, c
@@ -4746,10 +5115,10 @@ txt_validate:
 5$:     pop     de
         scf
         ret
-; SCR GET LOCATION: A = screen base, HL = offset (the screen is fixed).
+; SCR GET LOCATION: A = screen base, HL = offset.
 scr_get_location:
-        ld      a, #0xC0
-        ld      hl, #0
+        ld      a, (scr_base)
+        ld      hl, (scr_off)
         ret
 ; SCR CLEAR / SCR MODE CLEAR: the whole screen in ink 0.
 scr_clear:
@@ -4758,8 +5127,12 @@ scr_clear:
         push    de
         push    hl
         call    cur_hide
-        ld      hl, #0xC000
-        ld      de, #0xC001
+        call    scr_off_zero
+        ld      a, (scr_base)
+        ld      h, a
+        ld      l, #0
+        ld      d, a
+        ld      e, #1
         ld      bc, #0x3FFF
         ld      (hl), #0
         ldir
@@ -4788,10 +5161,11 @@ scr_char_position:
         add     a, a
         jr      1$
 2$:     ld      e, a
-        ld      d, #0xC0
+        ld      d, #0
         add     hl, de
         pop     de
-        ret
+        xor     a
+        jp      scr_place
 ; HL = L * 80 (L < 32). Uses DE.
 row_x80:
         ld      h, #0
@@ -4812,11 +5186,7 @@ scr_dot_position:
         sub     l
         ld      c, a            ; line from the top
         and     #7
-        add     a, a
-        add     a, a
-        add     a, a
-        add     a, #0xC0
-        ld      b, a            ; high byte of the pixel line's start
+        ld      (scr_tmp), a    ; the pixel line in its character row
         ld      a, c
         rrca
         rrca
@@ -4825,9 +5195,6 @@ scr_dot_position:
         ld      l, a
         push    de
         call    row_x80
-        ld      a, h
-        add     a, b
-        ld      h, a
         pop     de
         ld      a, (scr_mode)
         push    hl
@@ -4851,7 +5218,8 @@ scr_dot_position:
         dec     a
         jr      nz, 3$
         add     hl, de
-        ret
+        ld      a, (scr_tmp)
+        jp      scr_place
 dot_last:       .db     1, 3, 7
 dot_first:      .db     0xAA, 0x88, 0x80
 ; SCR NEXT BYTE / PREV BYTE: the byte to the right / left on the same pixel
@@ -4876,35 +5244,43 @@ scr_prev_byte:
         ld      h, a
 1$:     dec     hl
         ret
-; SCR NEXT LINE / PREV LINE: the byte below / above.
+; SCR NEXT LINE / PREV LINE: the byte below / above (with the screen's
+; base and offset: a character row is 80 bytes on, within the 2 KiB block).
 scr_next_line:
         ld      a, h
         add     a, #8
         ld      h, a
-        ret     nc
+        and     #0x38
+        ret     nz              ; the same character row
+        ld      a, h
+        sub     #0x40           ; line 0 again, the next row
+        ld      h, a
         ld      a, l
         add     a, #0x50
         ld      l, a
-        ld      a, h
-        adc     a, #0
-        and     #7
-        or      #0xC0
-        ld      h, a
-        ret
+        ret     nc
+        jp      scr_carry
 scr_prev_line:
         ld      a, h
         sub     #8
         ld      h, a
-        cp      #0xC0
-        ret     nc
+        and     #0x38
+        cp      #0x38
+        ret     nz
+        ld      a, h            ; line 7 again, the row above
+        add     a, #0x40
+        ld      h, a
         ld      a, l
         sub     #0x50
         ld      l, a
+        ret     nc
         ld      a, h
-        sbc     a, #0
         and     #7
-        or      #0xF8
+        jr      nz, 1$
+        ld      a, h
+        add     a, #8
         ld      h, a
+1$:     dec     h
         ret
 ; SCR INK DECODE: A = screen byte -> A = pen of its leftmost pixel.
 scr_ink_decode:
@@ -5024,163 +5400,6 @@ mc_sound_register:
         pop     af
         ret
 
-; ---- maths (reals: 4 mantissa bytes, least significant first, the top bit
-; of the fourth replaced by the sign; then the exponent, &80 + n for
-; 0.1mmm.. x 2^n; exponent 0 is zero) -------------------------------------------
-; REAL MOVE: copy the real at DE to HL. Carry set.
-real_move:
-        push    bc
-        push    de
-        push    hl
-        ex      de, hl
-        ld      bc, #5
-        ldir
-        pop     hl
-        pop     de
-        pop     bc
-        scf
-        ret
-; REAL RND: HL = where to put a random real, 0 <= x < 1. A = its top mantissa
-; byte (a random byte), carry set; HL kept. The generator is a 32-bit
-; xorshift (shifts 13, 17, 5).
-real_rnd:
-        push    bc
-        push    de
-        push    hl
-        call    rnd_step
-        ld      hl, (rnd_seed)
-        ld      de, (rnd_seed + 2)
-        ld      c, #0x80
-        ld      a, d
-        or      e
-        or      h
-        or      l
-        jr      nz, 1$
-        ld      c, a            ; zero
-        jr      3$
-1$:     bit     7, d            ; normalise: top bit set, exponent down
-        jr      nz, 2$
-        add     hl, hl
-        rl      e
-        rl      d
-        dec     c
-        jr      1$
-2$:     res     7, d            ; positive
-3$:     ld      (rnd_last), hl
-        ld      (rnd_last + 2), de
-        ld      a, c
-        ld      (rnd_last + 4), a
-        pop     hl
-        push    hl
-        jr      rnd_out
-; REAL RND(0): HL = where to put the last random real again.
-real_rnd0:
-        push    bc
-        push    de
-        push    hl
-rnd_out:
-        ex      de, hl
-        ld      hl, #rnd_last
-        ld      bc, #5
-        ldir
-        pop     hl
-        pop     de
-        pop     bc
-        ld      a, (rnd_last + 3)
-        scf
-        ret
-rnd_step:
-        ld      a, (rnd_seed + 2)       ; x ^= x << 13
-        ld      d, a
-        ld      a, (rnd_seed + 1)
-        ld      e, a
-        ld      a, (rnd_seed)
-        ld      h, a
-        ld      l, #0
-        call    shl32_5
-        call    xor_seed
-        ld      hl, (rnd_seed + 2)      ; x ^= x >> 17
-        srl     h
-        rr      l
-        ld      de, #0
-        call    xor_seed
-        ld      hl, (rnd_seed)          ; x ^= x << 5
-        ld      de, (rnd_seed + 2)
-        call    shl32_5
-; XOR DEHL (D most significant) into the generator state.
-xor_seed:
-        ld      a, (rnd_seed)
-        xor     l
-        ld      (rnd_seed), a
-        ld      a, (rnd_seed + 1)
-        xor     h
-        ld      (rnd_seed + 1), a
-        ld      a, (rnd_seed + 2)
-        xor     e
-        ld      (rnd_seed + 2), a
-        ld      a, (rnd_seed + 3)
-        xor     d
-        ld      (rnd_seed + 3), a
-        ret
-shl32_5:
-        ld      b, #5
-1$:     add     hl, hl
-        rl      e
-        rl      d
-        djnz    1$
-        ret
-; REAL UNARY MINUS: negate the real at HL (zero stays zero). A = its fourth
-; byte.
-real_neg:
-        push    hl
-        inc     hl
-        inc     hl
-        inc     hl
-        inc     hl
-        ld      a, (hl)
-        dec     hl
-        or      a
-        ld      a, (hl)
-        jr      z, 1$
-        xor     #0x80
-        ld      (hl), a
-1$:     pop     hl
-        or      a
-        ret
-; REAL SIGNUM: A = 1, 0 or -1 for the real at HL.
-real_sgn:
-        push    hl
-        inc     hl
-        inc     hl
-        inc     hl
-        inc     hl
-        ld      a, (hl)
-        or      a
-        jr      z, 2$
-        dec     hl
-        ld      a, (hl)
-        rla
-        ld      a, #1
-        jr      nc, 2$
-        ld      a, #0xFF
-2$:     pop     hl
-        ret
-; REAL PI: HL = where to put pi.
-real_pi:
-        push    bc
-        push    de
-        push    hl
-        ex      de, hl
-        ld      hl, #pi_real
-        ld      bc, #5
-        ldir
-        pop     hl
-        pop     de
-        pop     bc
-        scf
-        ret
-pi_real:        .db     0xA2, 0xDA, 0x0F, 0x49, 0x82
-
 ; ---- miscellaneous -------------------------------------------------------------------
 ; MC WAIT FLYBACK: wait for the frame flyback (PPI port B bit 0).
 mc_wait_flyback:
@@ -5211,7 +5430,7 @@ km_flush:
         push    af
         push    bc
         push    hl
-        ld      a, i            ; P/V = interrupts enabled
+        ld_a_iff2               ; P/V = interrupts enabled
         push    af
         di
         ld      a, (kb_tail)
@@ -5230,7 +5449,7 @@ hit_clear:
         push    af
         push    bc
         push    hl
-        ld      a, i            ; P/V = interrupts enabled
+        ld_a_iff2               ; P/V = interrupts enabled
         push    af
         di
         ld      hl, #key_hit
@@ -5332,6 +5551,8 @@ scr_reset:
 scr_initialise:
         call    scr_reset
         push    af
+        ld      a, #0xC0        ; the screen at &C000 again
+        ld      (scr_base), a
         ld      a, #1
         call    scr_set_mode
         pop     af
@@ -5444,7 +5665,7 @@ mc_set_inks:
         push    de
         push    hl
         ex      de, hl
-        ld      a, i
+        ld_a_iff2
         di
         push    af
         ld      c, #0x10
@@ -5942,14 +6163,18 @@ hk_far_icall:                   ; HL -> a 3-byte far address
         pop     af
         jr      hk_far_core
 hk_far_call:                    ; RST 3: inline pointer to a far address
-        di
-        ex      (sp), hl        ; HL -> the inline word, (sp) = HL
-        push    af
+        di                      ; (in the jumpblock, &BB00-&BDFF, as an
+        ex      (sp), hl        ;   extension ROM puts it there, it jumps:
+        push    af              ;   the routine returns to the caller)
         push    de
         ld      e, (hl)
         inc     hl
         ld      d, (hl)
         inc     hl
+        ld      a, h
+        sub     #0xBB
+        cp      #3
+        jr      c, hk_far_jb
         push    hl              ; the return address, after the inline word
         ex      de, hl
         ld      e, (hl)
@@ -5964,6 +6189,19 @@ hk_far_tail:                    ; stack: return, DE, AF, HL
         pop     de
         pop     af
         ex      (sp), hl        ; (sp) = the return address, HL back
+        jr      hk_far_core
+hk_far_jb:                      ; the jumpblock form: stack DE, AF, HL, return
+        ex      de, hl
+        ld      e, (hl)
+        inc     hl
+        ld      d, (hl)
+        inc     hl
+        ld      a, (hl)
+        ld      (fc_tgt), de
+        ld      (fc_rom), a
+        pop     de
+        pop     af
+        pop     hl
         jr      hk_far_core
 hk_side_pchl:                   ; HL = a side address
         di
@@ -6096,11 +6334,11 @@ hk_enter:
         jp      0xC006
 hk2_end:
 
-        .include "src/maths.s"
         .include "src/events.s"
         .include "src/keytables.s"
         .include "src/printer.s"
         .include "src/cassette.s"
+        .include "src/expand.s"
 
         .include "build/keymap.inc"
 

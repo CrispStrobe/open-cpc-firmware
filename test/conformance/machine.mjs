@@ -35,6 +35,9 @@ export async function runScenario (lowerRom, sc) {
     const h = M._bw_create(1, put(lowerRom), lowerRom.length, put(empty), empty.length, 0, 0, 44100);
     if (!h) throw new Error(M.UTF8ToString(M._bw_last_error()));
     M._bw_cpc_set_upper_rom(h, 0, put(callRomBytes), callRomBytes.length);
+    // this firmware's extension ROM in slot 7 (the original gets none there);
+    // call-rom.s starts it with KL ROM WALK
+    if (sc.ext) M._bw_cpc_set_upper_rom(h, 7, put(sc.ext), sc.ext.length);
     const list = sc.calls.map(([e, r]) => [e, r]);
     for (const [a, v] of Object.entries(script(list))) M._bw_mem_write(h, +a, v);
     for (const [a, bytes] of ramList(sc.ram)) bytes.forEach((v, i) => M._bw_mem_write(h, a + i, v));
