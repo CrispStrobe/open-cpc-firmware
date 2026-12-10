@@ -14,7 +14,7 @@ export const fixture = async name => new Uint8Array(await readFile(new URL(`buil
 
 // boot({upper0, ram: {address: byte}}): RAM bytes are written before the
 // first instruction runs (the firmware leaves &4000 alone).
-export async function boot ({upper0, ram = {}, frames = 10, ext = true} = {}) {
+export async function boot ({upper0, ram = {}, frames = 14, ext = true} = {}) {
     if (!chipsDir) throw new Error('Set BW_CHIPS to the chips dist/web directory.');
     const {default: create} = await import(pathToFileURL(path.join(chipsDir, 'bw-chips.mjs')).href);
     const M = await create();

@@ -86,6 +86,7 @@ test('GRA SET LINE MASK draws dashed lines; GRA SET FIRST leaves out the first p
 
 test('the extension ROM: key expansions (KM SET / GET EXPAND, EXP BUFFER, expanded keys)', async () => {
     const str = {0x5F00: 0x48, 0x5F01: 0x49};                         // "HI"
+    let frame = 0;
     const {results: r} = await calls([
         [0xBB12, {a: 0x8C, l: 0}],                                     // KM GET EXPAND: "RUN"..
         [0xBB12, {a: 0x8C, l: 4}],
@@ -93,15 +94,42 @@ test('the extension ROM: key expansions (KM SET / GET EXPAND, EXP BUFFER, expand
         [0xBB0F, {b: 0x80, c: 2, hl: 0x5F00}],                         // token 0 = "HI"
         [0xBB12, {a: 0x80, l: 1}],
         [0xBB12, {a: 0x81, l: 0}],                                     // token 1 still "1"
-        [0xBB0C, {a: 0x80}],                                           // KM CHAR RETURN: token 0
-        [0xBB09], [0xBB09], [0xBB09],                                  // KM READ CHAR: H, I, none
+        [0xBB27, {a: 69, b: 0x80}],                                    // key 'a' -> token 0
+        ['WAIT', 40],                                                  // (the key goes down at frame 30)
+        [0xBB06], [0xBB06], [0xBB09],                                  // KM WAIT CHAR: H, I; then none
         [0xBB15, {de: 0x5000, hl: 20}],                                // too short
         [0xBB15, {de: 0x5000, hl: 100}],
         [0xBB12, {a: 0x80, l: 0}],                                     // back to the default
-    ], {ram: str});
+    ], {ram: str, every: s => {
+        frame++;
+        if (frame === 30) s.M._bw_key_down(s.h, 0x61);
+        if (frame === 34) s.M._bw_key_up(s.h, 0x61);
+    }});
     assert.deepEqual([r[0].a, r[1].a, r[1].carry, r[2].carry], [0x52, 13, 1, 0], 'default 12: RUN" and RETURN');
     assert.equal(r[3].carry, 1, 'KM SET EXPAND');
     assert.deepEqual([r[4].a, r[5].a], [0x49, 0x31], 'HI; token 1 unchanged');
-    assert.deepEqual([r[7].a, r[7].carry, r[8].a, r[9].carry], [0x48, 1, 0x49, 0], 'the token read gives H, then I, then nothing');
-    assert.deepEqual([r[10].carry, r[11].carry, r[12].a], [0, 1, 0x30], 'KM EXP BUFFER: too short; a new buffer with the defaults');
+    assert.deepEqual([r[8].a, r[9].a, r[10].carry], [0x48, 0x49, 0], 'the key (token 0) gives H, then I, then nothing');
+    assert.deepEqual([r[11].carry, r[12].carry, r[13].a], [0, 1, 0x30], 'KM EXP BUFFER: too short; a new buffer with the defaults');
+});
+
+test('hardware scrolling: SCR SET OFFSET / SET BASE / HW ROLL move where text and graphics go', async () => {
+    const {s, results: r} = await calls([
+        ['SCR_SET_MODE', {a: 1}],
+        [0xBC05, {hl: 2000}],                                          // SCR SET OFFSET 2000 (wraps rows)
+        ['TXT_SET_CURSOR', {h: 1, l: 1}],
+        ['TXT_OUTPUT', {a: 0x41}],
+        ['TXT_SET_CURSOR', {h: 1, l: 1}],
+        ['TXT_RD_CHAR'],
+        [0xBC0B],                                                      // SCR GET LOCATION
+        [0xBC4D, {b: 0, a: 0}],                                        // SCR HW ROLL down
+        [0xBC0B],
+    ]);
+    assert.equal(r[5].a, 0x41, 'TXT RD CHAR reads the A back where the offset put it');
+    assert.deepEqual([r[6].a, r[6].hl], [0xC0, 2000], 'SCR GET LOCATION');
+    assert.deepEqual([r[8].a, r[8].hl], [0xC0, 2000 - 80], 'SCR HW ROLL down: the offset moves back a row (the A is now on row 1)');
+    // the A was drawn at offset 2000: its pixel lines from
+    // &C000 + 2000 + line * &800, two bytes each, the second wrapping to the block's start
+    const bytes = [];
+    for (let l = 0; l < 8; l++) for (let i = 0; i < 2; i++) bytes.push(s.byte(0xC000 + l * 0x800 + ((2000 + i) & 0x7FF)));
+    assert.ok(bytes.some(b => b), 'cell (0,0) drawn at &C000 + 2000');
 });

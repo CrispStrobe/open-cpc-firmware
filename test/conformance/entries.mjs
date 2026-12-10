@@ -817,11 +817,13 @@ add(0xBCDA, 'KL_ADD_FRAME_FLY', 'KL', [
 add(0xBCDD, 'KL_DEL_FRAME_FLY', 'KL', [
     s([['KL_NEW_FRAME_FLY', {hl: 0x5500, b: 0x81, c: 0, de: EVT}], ['KL_DEL_FRAME_FLY', {hl: 0x5500}], ['WAIT', 10]], [o('no calls after the removal', m => m.peek16(COUNT) <= 1)], {ram: [evtCode]}),
 ]);
+// (the fast ticker counts go on until the run stops, a few ticks after the
+// wait: the original reaches 69 on the current emulator core)
 add(0xBCE0, 'KL_NEW_FAST_TICKER', 'KL', [
-    s([['KL_NEW_FAST_TICKER', {hl: 0x5500, b: 0x81, c: 0, de: EVT}], ['WAIT', 10]], [o('routine runs 300 times a second (about 60 calls in 10/50 s)', counted(54, 66))], {ram: [evtCode]}),
+    s([['KL_NEW_FAST_TICKER', {hl: 0x5500, b: 0x81, c: 0, de: EVT}], ['WAIT', 10]], [o('routine runs 300 times a second (about 60 calls in 10/50 s)', counted(54, 72))], {ram: [evtCode]}),
 ]);
 add(0xBCE3, 'KL_ADD_FAST_TICKER', 'KL', [
-    s([['KL_INIT_EVENT', {hl: 0x5502, b: 0x81, c: 0, de: EVT}], ['KL_ADD_FAST_TICKER', {hl: 0x5500}], ['WAIT', 10]], [o('about 60 calls in 10/50 s', counted(54, 66))], {ram: [evtCode]}),
+    s([['KL_INIT_EVENT', {hl: 0x5502, b: 0x81, c: 0, de: EVT}], ['KL_ADD_FAST_TICKER', {hl: 0x5500}], ['WAIT', 10]], [o('about 60 calls in 10/50 s', counted(54, 72))], {ram: [evtCode]}),
 ]);
 add(0xBCE6, 'KL_DEL_FAST_TICKER', 'KL', [
     s([['KL_NEW_FAST_TICKER', {hl: 0x5500, b: 0x81, c: 0, de: EVT}], ['KL_DEL_FAST_TICKER', {hl: 0x5500}], ['WAIT', 10]], [o('no calls after the removal', m => m.peek16(COUNT) <= 1)], {ram: [evtCode]}),
@@ -1078,13 +1080,13 @@ add(0xB903, 'KL_U_ROM_DISABLE', 'HK', [hs(0x5300, 'screen RAM visible at &C006 w
 add(0xB906, 'KL_L_ROM_ENABLE', 'HK', [hs(0x5340, 'lower ROM visible at &3FFF (not the RAM marker)', m => m.peek(ROMV) !== 0x5A)]);
 add(0xB909, 'KL_L_ROM_DISABLE', 'HK', [hs(0x5360, 'RAM marker visible at &3FFF after enable + disable', m => m.peek(ROMV) === 0x5A)]);
 add(0xB90C, 'KL_ROM_RESTORE', 'HK', [hs(0x5380, 'restoring the state KL L ROM ENABLE returned hides the lower ROM again', m => m.peek(ROMV) === 0x5A)]);
-add(0xB90F, 'KL_ROM_SELECT', 'HK', [s([M1, [0x53A0, {c: 7}, 'x']], [
+add(0xB90F, 'KL_ROM_SELECT', 'HK', [s([M1, [0x53A0, {c: 6}, 'x']], [
     o('C = previous ROM select (0)', m => m.t.x.c),
-    o('ROM 7 (blank here) visible at &C006', m => m.peek(ROMV)),
+    o('ROM 6 (blank here; slot 7 holds this firmware\'s extension ROM) visible at &C006', m => m.peek(ROMV)),
 ], {ram: hk})]);
 add(0xB912, 'KL_CURR_SELECTION', 'HK', [s([['KL_CURR_SELECTION', {}, 'c']], [o('A = ROM select of this ROM', reg('c', 'a'))])]);
 add(0xB915, 'KL_PROBE_ROM', 'HK', [s([['KL_PROBE_ROM', {c: 0}, 'p']], [o('A (class), L (mark), H (version) of ROM 0', reg('p', 'a', 'l', 'h'))])]);
-add(0xB918, 'KL_ROM_DESELECT', 'HK', [s([M1, [0x53A0, {c: 7}, 's']], [o('C = the ROM that was selected (7)', m => m.peek(0x5190))], {ram: hk})]);
+add(0xB918, 'KL_ROM_DESELECT', 'HK', [s([M1, [0x53A0, {c: 6}, 's']], [o('C = the ROM that was selected (6)', m => m.peek(0x5190))], {ram: hk})]);
 add(0xB91B, 'KL_LDIR', 'HK', [s([['KL_LDIR', {hl: 0x5D00, de: 0x5E00, bc: 6}, 'l']], [
     o('bytes copied', m => Array.from({length: 6}, (_, i) => m.peek(0x5E00 + i))),
     o('HL, DE, BC as after LDIR', reg('l', 'hl', 'de', 'bc')),

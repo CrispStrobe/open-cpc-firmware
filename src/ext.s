@@ -74,3 +74,4 @@ ext_init:
         .include "src/maths.s"
         .include "src/maths_run.s"
         .include "src/ext_keys.s"
+        .include "src/ext_screen.s"

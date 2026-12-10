@@ -31,5 +31,10 @@
         .dw     KM_SET_EXPAND, km_set_expand
         .dw     KM_GET_EXPAND, km_get_expand
         .dw     KM_EXP_BUFFER, km_exp_buffer
-        .dw     KM_READ_CHAR, km_read_char_x
-        .dw     KM_WAIT_CHAR, km_wait_char_x
+        .dw     SCR_FILL_BOX, scr_fill_box
+        .dw     SCR_FLOOD_BOX, scr_flood_box
+        .dw     SCR_UNPACK, scr_unpack
+        .dw     SCR_REPACK, scr_repack
+        .dw     SCR_PIXELS, scr_pixels
+        .dw     SCR_HORIZONTAL, scr_horizontal
+        .dw     SCR_VERTICAL, scr_vertical

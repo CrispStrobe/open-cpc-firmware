@@ -15,7 +15,7 @@ for (const mode of [0, 1, 2]) {
     test(`mode ${mode}: text, control codes, window and graphics`, async () => {
         const upper0 = await fixture('mode-rom');
         const gpen = 9;
-        const s = await boot({upper0, ram: {0x4000: mode, 0x4001: gpen}, frames: 50});
+        const s = await boot({upper0, ram: {0x4000: mode, 0x4001: gpen}, frames: 60});
         const mask = [15, 3, 1][mode];
         const cols = 20 << mode, width = 160 << mode;
         assert.equal(s.peek(0x4020), cols, 'columns');
@@ -62,7 +62,7 @@ for (const mode of [0, 1, 2]) {
 
     test(`mode ${mode}: SCR SET MODE resets the window and homes the cursor`, async () => {
         const upper0 = await fixture('mode-rom');
-        const s = await boot({upper0, ram: {0x4000: mode, 0x4001: 1, 0x4002: 1}, frames: 50});
+        const s = await boot({upper0, ram: {0x4000: mode, 0x4001: 1, 0x4002: 1}, frames: 60});
         assert.deepEqual(s.cellBits(mode, 0, 0), glyph('Q'), 'Q at the top left of the screen');
         assert.deepEqual(s.cellBits(mode, 1, 2), glyph(' '), 'screen cleared');
         assert.equal(s.peek(0x4015), 0, 'TXT GET WINDOW: carry clear, whole screen');

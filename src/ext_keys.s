@@ -1,38 +1,26 @@
 ; ext_keys.s -- expansion tokens (extension ROM): KM SET EXPAND, KM GET
-; EXPAND, KM EXP BUFFER, and KM READ CHAR / KM WAIT CHAR that pass the
-; characters of an expansion string out one at a time (SOFT 968 section 3.7).
-; The lower ROM's KM READ CHAR / WAIT CHAR (or whatever the jumpblock held
-; when this ROM started) are kept in RAM and called for the keys themselves.
+; EXPAND and KM EXP BUFFER (SOFT 968 section 3.7). The lower ROM's KM READ
+; CHAR / KM WAIT CHAR pass an expansion's characters out one at a time
+; (src/expand.s), so that reading keys stays a LOW JUMP: a FAR CALL would
+; put back the upper ROM selection the firmware knows of, not one a program
+; made by writing the ROM select port itself.
 ;
 ; The buffer holds the 32 strings in token order, each as its length and its
 ; characters. The default buffer is at EXP_DEF (122 bytes, in the area this
-; ROM uses, 111 bytes); the defaults (Appendix IV) take 49 bytes.
+; ROM uses, 107 bytes); the defaults (Appendix IV) take 49 bytes.
 
 exp_buf         = 0xBE00        ; 2: the buffer
 exp_size        = 0xBE02        ; 2: its length
 exp_tok         = 0xBE04        ; the token being expanded (0: none)
 exp_pos         = 0xBE05        ; the next character of it
-orig_read       = 0xBE06        ; 3: the jumpblock's KM READ CHAR before ours
-orig_wait       = 0xBE09        ; 3: and KM WAIT CHAR
 exp_new         = 0xBE0C        ; KM SET EXPAND: the new length
 exp_old         = 0xBE0D        ; 2: the old string
 exp_src         = 0xBE0F        ; 2: the rest of the buffer
 EXP_DEF         = 0xBE11        ; the default buffer, to &BE7F
-EXP_DEF_SIZE    = 0xBE80 - EXP_DEF
-KM_WAIT_CHAR    = 0xBB06
-KM_READ_CHAR    = 0xBB09
+EXP_DEF_SIZE    = 0xBE7C - EXP_DEF   ; (then ext_screen's sw_stub)
 
-; at initialisation, before the jumpblock is patched: keep the old entries,
-; set the default buffer
+; at initialisation: the default buffer
 exp_init:
-        ld      hl, #KM_WAIT_CHAR
-        ld      de, #orig_wait
-        ld      bc, #3
-        ldir
-        ld      hl, #KM_READ_CHAR
-        ld      de, #orig_read
-        ld      c, #3
-        ldir
         ld      de, #EXP_DEF
         ld      hl, #EXP_DEF_SIZE
         ; on into km_exp_buffer
@@ -197,63 +185,3 @@ km_set_expand:
         or      a
         ret
 
-; the next character of the expansion being read: carry and A, or carry
-; false when there is none (or it has ended)
-exp_next:
-        ld      a, (exp_tok)
-        or      a
-        ret     z
-        push    bc
-        push    de
-        push    hl
-        call    exp_find
-        ld      a, (exp_pos)
-        cp      b
-        jr      nc, 1$
-        inc     a
-        ld      (exp_pos), a
-        add     a, l
-        ld      l, a
-        jr      nc, 2$
-        inc     h
-2$:     ld      a, (hl)
-        scf
-        jr      3$
-1$:     xor     a               ; ended
-        ld      (exp_tok), a
-3$:     pop     hl
-        pop     de
-        pop     bc
-        ret
-
-; A = a key's character: an expansion token starts its string (carry and the
-; first character; an empty string: carry false, read the next key)
-exp_start:
-        cp      #0x80
-        jr      c, 1$           ; a character
-        cp      #0xA0
-        jr      c, 2$
-1$:     scf
-        ret
-2$:     ld      (exp_tok), a
-        xor     a
-        ld      (exp_pos), a
-        jr      exp_next
-
-; KM READ CHAR: carry and A = a character from an expansion or the keys.
-km_read_char_x:
-        call    exp_next
-        ret     c
-        call    orig_read
-        ret     nc
-        call    exp_start
-        ret     c
-        jr      km_read_char_x
-; KM WAIT CHAR: the same, waiting for a key.
-km_wait_char_x:
-        call    exp_next
-        ret     c
-        call    orig_wait
-        call    exp_start
-        ret     c
-        jr      km_wait_char_x

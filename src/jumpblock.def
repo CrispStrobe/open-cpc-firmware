@@ -3,7 +3,7 @@
 ; per three-byte entry from &BB00 to &BDFF (the rest: unimplemented), which
 ; install_jumpblock writes as LOW JUMPs (and JPs for the indirections).
         .dw     KM_WAIT_CHAR, km_wait_char
-        .dw     KM_READ_CHAR, km_read_char
+        .dw     KM_READ_CHAR, km_read_char_x
         .dw     KM_TEST_KEY, km_test_key
         .dw     TXT_OUTPUT, txt_output
         .dw     TXT_WR_CHAR, txt_wr_char
@@ -186,3 +186,11 @@
         .dw     GRA_SET_FIRST, gra_set_first
         .dw     GRA_SET_LINE_MASK, gra_set_line_mask
         .dw     GRA_DEFAULT, gra_default
+        .dw     SCR_SET_OFFSET, scr_set_offset
+        .dw     SCR_SET_BASE, scr_set_base
+        .dw     SCR_SET_POSITION, scr_set_position
+        .dw     SCR_CHAR_INVERT, scr_char_invert
+        .dw     SCR_HW_ROLL, scr_hw_roll
+        .dw     SCR_SW_ROLL, scr_sw_roll
+        .dw     SCR_READ, scr_read
+        .dw     SCR_WRITE, scr_write
