@@ -114,7 +114,7 @@ Milestone 3:
   INITIALISE (every stream back to its start-up state), GRA RESET / GRA
   INITIALISE (origin, window, pen, paper), KM RESET / KM INITIALISE (no keys
   waiting), MC JUMP RESTORE (the jumpblock put back); TXT INVERSE; KM WAIT
-  KEY / KM READ KEY (the same as WAIT / READ CHAR: there are no expansions);
+  KEY / KM READ KEY (WAIT / READ CHAR without the expansions);
   KM ARM BREAK / DISARM BREAK (remembered; no break events yet); MC SET MODE
   (gate array only) and MC SET INKS (17 hardware colours, border first);
   the cassette entries CAS INITIALISE, CAS NOISY, CAS START / STOP MOTOR
@@ -133,9 +133,10 @@ Milestone 3:
   (`tools/gen_tables.py`). Results agree with the original to a few units in
   the last place (`docs/CONFORMANCE.md`)
 - in the extension ROM: key expansions (KM SET / GET EXPAND, KM EXP BUFFER
-  with the default strings of Appendix IV in a 107-byte buffer; KM READ CHAR
-  and KM WAIT CHAR give an expansion token's string a character at a time; a
-  character KM CHAR RETURN put back is not expanded) and the rest of the
+  with the default strings of Appendix IV in a 107-byte buffer; the lower
+  ROM's KM READ CHAR and KM WAIT CHAR then give an expansion token's string a
+  character at a time; a character KM CHAR RETURN put back is not expanded;
+  without the extension ROM tokens come through as they are) and the rest of the
   Screen Pack (SCR FILL BOX, FLOOD BOX, UNPACK, REPACK, PIXELS, HORIZONTAL,
   VERTICAL, on the documented entries)
 - hardware scrolling: SCR SET OFFSET, SCR SET BASE, SCR GET LOCATION, SCR
