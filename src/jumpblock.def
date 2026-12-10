@@ -145,34 +145,6 @@
         .dw     TXT_UNDRAW_CURSOR, txt_remove_cursor
         .dw     TXT_OUT_ACTION, txt_output
         .dw     KM_TEST_KEY_IND, km_test_key
-        .dw     REAL_MOVE, real_move
-        .dw     REAL_RND, real_rnd
-        .dw     REAL_RND0, real_rnd0
-        .dw     REAL_NEG, real_neg
-        .dw     REAL_SGN, real_sgn
-        .dw     REAL_PI, real_pi
-        .dw     INTEGER_TO_REAL, real_integer_to_real
-        .dw     BINARY_TO_REAL, real_binary_to_real
-        .dw     REAL_TO_INTEGER, real_to_integer
-        .dw     REAL_TO_BINARY, real_to_binary
-        .dw     REAL_FIX, real_fix
-        .dw     REAL_INT, real_int
-        .dw     REAL_TIMES_10_A, real_times_10_a
-        .dw     REAL_ADD, real_add
-        .dw     REAL_REV_SUB, real_reverse_sub
-        .dw     REAL_MULT, real_mult
-        .dw     REAL_DIV, real_div
-        .dw     REAL_COMPARE, real_compare
-        .dw     SET_ANGLE_MODE, set_angle_mode
-        .dw     REAL_SQR, real_sqr
-        .dw     REAL_POWER, real_power
-        .dw     REAL_LOG, real_log
-        .dw     REAL_LOG10, real_log10
-        .dw     REAL_EXP, real_exp
-        .dw     REAL_SIN, real_sin
-        .dw     REAL_COS, real_cos
-        .dw     REAL_TAN, real_tan
-        .dw     REAL_ARCTAN, real_arctan
         .dw     KL_CHOKE_OFF, kl_choke_off
         .dw     KL_ROM_WALK, kl_rom_walk
         .dw     KL_INIT_BACK, kl_init_back

@@ -53,7 +53,7 @@ const resolve = (sc, gate) => {
 
 const show = v => JSON.stringify(v);
 
-export async function compareAll ({real, ours, filter = only}) {
+export async function compareAll ({real, ours, oursExt, filter = only}) {
     const results = [];
     for (const entry of entries) {
         if (filter && !filter.includes(entry.name)) continue;
@@ -65,7 +65,7 @@ export async function compareAll ({real, ours, filter = only}) {
         for (const [i, sc0] of entry.scenarios.entries()) {
             const sc = resolve(sc0, true);
             const a = await runScenario(real, resolve(sc0, true));
-            const b = await runScenario(ours, sc);
+            const b = await runScenario(ours, {...sc, ext: oursExt});
             const outs = sc.out.map(([label, fn]) => {
                 let ra, rb;
                 try { ra = a.timeout ? 'timeout' : fn(a); } catch (e) { ra = 'error: ' + e.message; }
@@ -152,7 +152,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const real = await realLowerRom();
     if (!real) { console.log('CPC_REAL_ROMS not set: nothing to compare against.'); process.exit(0); }
     const ours = new Uint8Array(await readFile(new URL('build/cpc-firmware.rom', root)));
-    const results = await compareAll({real: real.bytes, ours});
+    const oursExt = new Uint8Array(await readFile(new URL('build/cpc-ext.rom', root)));
+    const results = await compareAll({real: real.bytes, ours, oursExt});
     const sc = score(results);
     console.log(`score ${(sc.score * 100).toFixed(1)}%: ${sc.pass} pass, ${sc.partial} partial, ${sc.fail} fail, ${sc.untestable} not testable, ${sc.harness} harness (${sc.entries} entries)`);
     if (args.includes('--report')) {

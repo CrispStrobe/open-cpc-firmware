@@ -138,7 +138,7 @@ FW_RAM_END      = 0xB900
 HK              = 0xB900        ; high kernel jumpblock and its RAM routines
 HK_END          = 0xBB00
 HK2             = 0xB600        ; more kernel RAM routines (up to &B8FF)
-HK2_END         = 0xB900
+HK2_END         = 0xB89A        ; (prn_table follows)
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
 ; channel block layout (IX offsets)
@@ -476,7 +476,6 @@ hw_colours:
         .db     0x16, 0x06, 0x17, 0x1E, 0x00, 0x1F, 0x0E, 0x07, 0x0F
         .db     0x12, 0x02, 0x13, 0x1A, 0x19, 0x1B, 0x0A, 0x03, 0x0B
 
-        .include "src/maths_run.s"
 ; CAS START MOTOR / CAS STOP MOTOR / CAS RESTORE MOTOR (A = a state from
 ; them): A = the previous state (bit 4: on), carry true.
 cas_restore_motor:
@@ -5024,163 +5023,6 @@ mc_sound_register:
         pop     af
         ret
 
-; ---- maths (reals: 4 mantissa bytes, least significant first, the top bit
-; of the fourth replaced by the sign; then the exponent, &80 + n for
-; 0.1mmm.. x 2^n; exponent 0 is zero) -------------------------------------------
-; REAL MOVE: copy the real at DE to HL. Carry set.
-real_move:
-        push    bc
-        push    de
-        push    hl
-        ex      de, hl
-        ld      bc, #5
-        ldir
-        pop     hl
-        pop     de
-        pop     bc
-        scf
-        ret
-; REAL RND: HL = where to put a random real, 0 <= x < 1. A = its top mantissa
-; byte (a random byte), carry set; HL kept. The generator is a 32-bit
-; xorshift (shifts 13, 17, 5).
-real_rnd:
-        push    bc
-        push    de
-        push    hl
-        call    rnd_step
-        ld      hl, (rnd_seed)
-        ld      de, (rnd_seed + 2)
-        ld      c, #0x80
-        ld      a, d
-        or      e
-        or      h
-        or      l
-        jr      nz, 1$
-        ld      c, a            ; zero
-        jr      3$
-1$:     bit     7, d            ; normalise: top bit set, exponent down
-        jr      nz, 2$
-        add     hl, hl
-        rl      e
-        rl      d
-        dec     c
-        jr      1$
-2$:     res     7, d            ; positive
-3$:     ld      (rnd_last), hl
-        ld      (rnd_last + 2), de
-        ld      a, c
-        ld      (rnd_last + 4), a
-        pop     hl
-        push    hl
-        jr      rnd_out
-; REAL RND(0): HL = where to put the last random real again.
-real_rnd0:
-        push    bc
-        push    de
-        push    hl
-rnd_out:
-        ex      de, hl
-        ld      hl, #rnd_last
-        ld      bc, #5
-        ldir
-        pop     hl
-        pop     de
-        pop     bc
-        ld      a, (rnd_last + 3)
-        scf
-        ret
-rnd_step:
-        ld      a, (rnd_seed + 2)       ; x ^= x << 13
-        ld      d, a
-        ld      a, (rnd_seed + 1)
-        ld      e, a
-        ld      a, (rnd_seed)
-        ld      h, a
-        ld      l, #0
-        call    shl32_5
-        call    xor_seed
-        ld      hl, (rnd_seed + 2)      ; x ^= x >> 17
-        srl     h
-        rr      l
-        ld      de, #0
-        call    xor_seed
-        ld      hl, (rnd_seed)          ; x ^= x << 5
-        ld      de, (rnd_seed + 2)
-        call    shl32_5
-; XOR DEHL (D most significant) into the generator state.
-xor_seed:
-        ld      a, (rnd_seed)
-        xor     l
-        ld      (rnd_seed), a
-        ld      a, (rnd_seed + 1)
-        xor     h
-        ld      (rnd_seed + 1), a
-        ld      a, (rnd_seed + 2)
-        xor     e
-        ld      (rnd_seed + 2), a
-        ld      a, (rnd_seed + 3)
-        xor     d
-        ld      (rnd_seed + 3), a
-        ret
-shl32_5:
-        ld      b, #5
-1$:     add     hl, hl
-        rl      e
-        rl      d
-        djnz    1$
-        ret
-; REAL UNARY MINUS: negate the real at HL (zero stays zero). A = its fourth
-; byte.
-real_neg:
-        push    hl
-        inc     hl
-        inc     hl
-        inc     hl
-        inc     hl
-        ld      a, (hl)
-        dec     hl
-        or      a
-        ld      a, (hl)
-        jr      z, 1$
-        xor     #0x80
-        ld      (hl), a
-1$:     pop     hl
-        or      a
-        ret
-; REAL SIGNUM: A = 1, 0 or -1 for the real at HL.
-real_sgn:
-        push    hl
-        inc     hl
-        inc     hl
-        inc     hl
-        inc     hl
-        ld      a, (hl)
-        or      a
-        jr      z, 2$
-        dec     hl
-        ld      a, (hl)
-        rla
-        ld      a, #1
-        jr      nc, 2$
-        ld      a, #0xFF
-2$:     pop     hl
-        ret
-; REAL PI: HL = where to put pi.
-real_pi:
-        push    bc
-        push    de
-        push    hl
-        ex      de, hl
-        ld      hl, #pi_real
-        ld      bc, #5
-        ldir
-        pop     hl
-        pop     de
-        pop     bc
-        scf
-        ret
-pi_real:        .db     0xA2, 0xDA, 0x0F, 0x49, 0x82
-
 ; ---- miscellaneous -------------------------------------------------------------------
 ; MC WAIT FLYBACK: wait for the frame flyback (PPI port B bit 0).
 mc_wait_flyback:
@@ -5942,14 +5784,18 @@ hk_far_icall:                   ; HL -> a 3-byte far address
         pop     af
         jr      hk_far_core
 hk_far_call:                    ; RST 3: inline pointer to a far address
-        di
-        ex      (sp), hl        ; HL -> the inline word, (sp) = HL
-        push    af
+        di                      ; (in the jumpblock, &BB00-&BDFF, as an
+        ex      (sp), hl        ;   extension ROM puts it there, it jumps:
+        push    af              ;   the routine returns to the caller)
         push    de
         ld      e, (hl)
         inc     hl
         ld      d, (hl)
         inc     hl
+        ld      a, h
+        sub     #0xBB
+        cp      #3
+        jr      c, hk_far_jb
         push    hl              ; the return address, after the inline word
         ex      de, hl
         ld      e, (hl)
@@ -5964,6 +5810,19 @@ hk_far_tail:                    ; stack: return, DE, AF, HL
         pop     de
         pop     af
         ex      (sp), hl        ; (sp) = the return address, HL back
+        jr      hk_far_core
+hk_far_jb:                      ; the jumpblock form: stack DE, AF, HL, return
+        ex      de, hl
+        ld      e, (hl)
+        inc     hl
+        ld      d, (hl)
+        inc     hl
+        ld      a, (hl)
+        ld      (fc_tgt), de
+        ld      (fc_rom), a
+        pop     de
+        pop     af
+        pop     hl
         jr      hk_far_core
 hk_side_pchl:                   ; HL = a side address
         di
@@ -6096,7 +5955,6 @@ hk_enter:
         jp      0xC006
 hk2_end:
 
-        .include "src/maths.s"
         .include "src/events.s"
         .include "src/keytables.s"
         .include "src/printer.s"

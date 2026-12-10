@@ -15,6 +15,9 @@ sv_ix   = 0x40F2
 sv_iy   = 0x40F4
 start:
         ld      sp, #0xB000
+        ld      de, #0x0040     ; start the background ROMs (the extension
+        ld      hl, #0xABFF     ;   ROM in slot 7), as a BASIC does
+        call    0xBCCB          ; KL ROM WALK
         ld      ix, #0x4100
         ld      iy, #0x4800
 next:
