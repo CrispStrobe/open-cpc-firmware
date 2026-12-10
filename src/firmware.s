@@ -5969,13 +5969,6 @@ hk2_end:
 
         .include "build/keymap.inc"
 
-; Brickwright extension: an emulator host may trap this address to serve a
-; request block (files and the like). Without a host it simply returns, and
-; the caller sees the status byte it preset.
-        .org    0x3FF0
-bw_host_call:
-        ret
-
         .org    0x3800
 font:
         .include "build/font.inc"

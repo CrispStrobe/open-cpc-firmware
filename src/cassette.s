@@ -189,10 +189,12 @@ cas_in_open:
         call    fh_call
         or      a
         jr      z, 1$
-        cp      #1
-        jp      nz, cas_failz
-        ld      a, #E_HOST      ; no such file: carry false, zero false
-        or      a
+        cp      #2
+        jr      c, 0$           ; 1: no such file
+        cp      #0xFF
+        jp      nz, cas_failz   ; the host failed: zero true
+0$:     ld      a, #E_HOST      ; no such file, or no host: carry false,
+        or      a               ;   zero false
         ret
 1$:     xor     a
         ld      (in_mode), a

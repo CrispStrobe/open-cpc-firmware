@@ -285,10 +285,6 @@ address (at most length bytes). READ copies up to length bytes from offset to
 the address; WRITE stores length bytes from the address at offset (a gap reads
 as zeros). `test/hostfiles.mjs` is a complete host for tests.
 
-Brickwright extension: `&3FF0` is a host-call stub (a single `RET`). An
-emulator host may trap it to serve a request block (files and the like);
-without a host it just returns, and the caller sees the status it preset.
-
 Next: break events (KM ARM BREAKS), key auto-repeat, sound events, hardware scrolling, more of the jumpblock.
 
 ## Build and test
