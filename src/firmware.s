@@ -14,6 +14,17 @@
 ; entries implemented so far; the rest return immediately.
 
         .module cpcfw
+
+; LD A,I with P/V = IFF2 that survives the NMOS Z80 quirk: when an interrupt
+; is accepted right after LD A,I, P/V reads 0 although interrupts were
+; enabled (the handler's EI has set IFF2 again by the time we read it twice).
+; (From open-cpc-firmware PR #8.)
+        .macro  ld_a_iff2 ?iff_ok
+        ld      a, i
+        jp      pe, iff_ok
+        ld      a, i
+iff_ok:
+        .endm
         .area   _ROM (ABS)
 
 ; ---- RAM ---------------------------------------------------------------------
@@ -948,7 +959,7 @@ kid_mask:
         ld      b, a            ; B <> 0 while it is down
         ld      hl, #key_hit
         add     hl, de
-        ld      a, i            ; P/V = interrupts enabled
+        ld_a_iff2               ; P/V = interrupts enabled
         push    af
         di                      ; the scan sets key_hit bits
         ld      a, (hl)
@@ -4883,7 +4894,7 @@ set_ink_n:
         call    add_hl_a
         ld      (hl), c
         ld      c, a
-        ld      a, i            ; P/V = interrupts enabled
+        ld_a_iff2               ; P/V = interrupts enabled
         di
         push    af
         ld      a, c
@@ -5419,7 +5430,7 @@ km_flush:
         push    af
         push    bc
         push    hl
-        ld      a, i            ; P/V = interrupts enabled
+        ld_a_iff2               ; P/V = interrupts enabled
         push    af
         di
         ld      a, (kb_tail)
@@ -5438,7 +5449,7 @@ hit_clear:
         push    af
         push    bc
         push    hl
-        ld      a, i            ; P/V = interrupts enabled
+        ld_a_iff2               ; P/V = interrupts enabled
         push    af
         di
         ld      hl, #key_hit
@@ -5654,7 +5665,7 @@ mc_set_inks:
         push    de
         push    hl
         ex      de, hl
-        ld      a, i
+        ld_a_iff2
         di
         push    af
         ld      c, #0x10
