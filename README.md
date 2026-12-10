@@ -111,6 +111,26 @@ Milestone 3:
   nothing, and long lines are drawn in halves, so far-off coordinates never
   wrap; every entry returns whatever registers a BASIC CALL leaves (except
   the ones that wait for a key)
+- the maths table of the 664/6128 (`&BD61-&BDB5`): conversions between reals
+  and integers, REAL ADD / REVERSE SUB / MULT / DIV / COMPARE, REAL TIMES 10 A,
+  SET ANGLE MODE and REAL SQR / POWER / LOG / LOG10 / EXP / SIN / COS / TAN /
+  ARCTAN, on the 5-byte real; errors return carry false. The arithmetic core
+  comes from CrispBASIC Compact (same author, BSD-3); the functions use
+  argument reduction and short series with constants generated from exact
+  values (`tools/gen_tables.py`). Results agree with the original to a few
+  units in the last place (`docs/CONFORMANCE.md`)
+- events: event blocks (KL INIT EVENT, KL EVENT, KL DISARM EVENT), the frame
+  flyback, fast ticker and ticker lists, asynchronous events (express ones in
+  the interrupt, normal ones as it ends) and the synchronous event queue by
+  priority (KL NEXT SYNC / DO SYNC / DONE SYNC, KL POLL SYNCHRONOUS, KL EVENT
+  DISABLE / ENABLE, KL DEL SYNCHRONOUS, KL SYNC RESET), KL CHOKE OFF; far and
+  side calls (FAR CALL, KL FAR PCHL, KL FAR ICALL, SIDE CALL, KL SIDE PCHL);
+  RSXs (KL LOG EXT, KL FIND COMMAND; background ROMs are not walked yet)
+- the key translation tables in RAM (KM SET / GET TRANSLATE, SHIFT,
+  CONTROL; Control with a letter gives codes 1-26) and repeat flags (KM SET
+  / GET REPEAT; no auto-repeat yet); TXT SWAP STREAMS; the printer (MC PRINT
+  CHAR with MC PRINT TRANSLATION, MC BUSY / SEND / RESET PRINTER, the MC WAIT
+  PRINTER indirection)
 - jumpblock at the documented addresses for the implemented entries; every
   other entry returns immediately (data blocks passed to an entry must lie in
   the central 32K of RAM, as documented: the jumpblock turns the upper ROM off)
@@ -221,7 +241,7 @@ Memory map (the CPC 6128's published one):
 | `&0000-&003F` | low kernel jumpblock (a copy of the ROM's) |
 | `&0040-&ABFF` | memory pool, handed to the foreground program |
 | `&AC00-&B0FF` | the foreground program's static variables |
-| `&B100-&B8FF` | firmware variables (`&B100-&B502` used) |
+| `&B100-&B8FF` | firmware variables, the key tables, and more kernel RAM routines at `&B600` |
 | `&B900-&BAFF` | high kernel jumpblock and its RAM routines |
 | `&BB00-&BDCC` | main jumpblock (LOW JUMPs) |
 | `&BDCD-&BDF6` | indirections (JPs) |

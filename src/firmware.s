@@ -137,6 +137,8 @@ FW_RAM          = 0xB100        ; firmware variables: &B100-&B8FF, zeroed at boo
 FW_RAM_END      = 0xB900
 HK              = 0xB900        ; high kernel jumpblock and its RAM routines
 HK_END          = 0xBB00
+HK2             = 0xB600        ; more kernel RAM routines (up to &B8FF)
+HK2_END         = 0xB900
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
 ; channel block layout (IX offsets)
@@ -311,6 +313,64 @@ REAL_RND0       = 0xBD8B
 REAL_NEG        = 0xBD91
 REAL_SGN        = 0xBD94
 REAL_PI         = 0xBD9A
+INTEGER_TO_REAL = 0xBD64
+BINARY_TO_REAL  = 0xBD67
+REAL_TO_INTEGER = 0xBD6A
+REAL_TO_BINARY  = 0xBD6D
+REAL_FIX        = 0xBD70
+REAL_INT        = 0xBD73
+REAL_TIMES_10_A = 0xBD79
+REAL_ADD        = 0xBD7C
+REAL_REV_SUB    = 0xBD82
+REAL_MULT       = 0xBD85
+REAL_DIV        = 0xBD88
+REAL_COMPARE    = 0xBD8E
+SET_ANGLE_MODE  = 0xBD97
+REAL_SQR        = 0xBD9D
+REAL_POWER      = 0xBDA0
+REAL_LOG        = 0xBDA3
+REAL_LOG10      = 0xBDA6
+REAL_EXP        = 0xBDA9
+REAL_SIN        = 0xBDAC
+REAL_COS        = 0xBDAF
+REAL_TAN        = 0xBDB2
+REAL_ARCTAN     = 0xBDB5
+KL_CHOKE_OFF    = 0xBCC8
+TXT_SWAP_STREAMS = 0xBBB7
+MC_RESET_PRINTER = 0xBD28
+MC_PRINT_CHAR   = 0xBD2B
+MC_BUSY_PRINTER = 0xBD2E
+MC_SEND_PRINTER = 0xBD31
+MC_PRINT_TRANSLATION = 0xBD58
+MC_WAIT_PRINTER = 0xBDF1        ; indirection
+KM_SET_TRANSLATE = 0xBB27
+KM_GET_TRANSLATE = 0xBB2A
+KM_SET_SHIFT    = 0xBB2D
+KM_GET_SHIFT    = 0xBB30
+KM_SET_CONTROL  = 0xBB33
+KM_GET_CONTROL  = 0xBB36
+KM_SET_REPEAT   = 0xBB39
+KM_GET_REPEAT   = 0xBB3C
+KL_LOG_EXT      = 0xBCD1
+KL_FIND_COMMAND = 0xBCD4
+KL_NEW_FRAME_FLY = 0xBCD7
+KL_ADD_FRAME_FLY = 0xBCDA
+KL_DEL_FRAME_FLY = 0xBCDD
+KL_NEW_FAST_TICKER = 0xBCE0
+KL_ADD_FAST_TICKER = 0xBCE3
+KL_DEL_FAST_TICKER = 0xBCE6
+KL_ADD_TICKER   = 0xBCE9
+KL_DEL_TICKER   = 0xBCEC
+KL_INIT_EVENT   = 0xBCEF
+KL_EVENT        = 0xBCF2
+KL_SYNC_RESET   = 0xBCF5
+KL_DEL_SYNCHRONOUS = 0xBCF8
+KL_NEXT_SYNC    = 0xBCFB
+KL_DO_SYNC      = 0xBCFE
+KL_DONE_SYNC    = 0xBD01
+KL_EVENT_DISABLE = 0xBD04
+KL_EVENT_ENABLE = 0xBD07
+KL_DISARM_EVENT = 0xBD0A
 TXT_DRAW_CURSOR = 0xBDCD
 TXT_UNDRAW_CURSOR = 0xBDD0
 TXT_OUT_ACTION  = 0xBDD9
@@ -325,33 +385,29 @@ KM_TEST_KEY_IND = 0xBDEE
         out     (c), c
         jp      boot
         .org    0x0008          ; RST 1 LOW JUMP
-        jp      hk_low_jump - hk_rom + HK
-        jp      hk_low_pchl - hk_rom + HK ; &000B KL LOW PCHL
+        jp      hk_low_jump - hk2_rom + HK2
+        jp      hk_low_pchl - hk2_rom + HK2 ; &000B KL LOW PCHL
         push    bc              ; &000E PCBC INSTRUCTION
         ret
-        .org    0x0010          ; RST 2 SIDE CALL: not provided (skips its
-        jp      hk_skip2 - hk_rom + HK  ;   inline address and returns)
-        ret                     ; &0013 KL SIDE PCHL: not provided
-        nop
-        nop
+        .org    0x0010          ; RST 2 SIDE CALL
+        jp      hk_side_call - hk2_rom + HK2
+        jp      hk_side_pchl - hk2_rom + HK2 ; &0013 KL SIDE PCHL
         push    de              ; &0016 PCDE INSTRUCTION
         ret
-        .org    0x0018          ; RST 3 FAR CALL: not provided
-        jp      hk_skip2 - hk_rom + HK
-        ret                     ; &001B KL FAR PCHL: not provided
-        nop
-        nop
+        .org    0x0018          ; RST 3 FAR CALL
+        jp      hk_far_call - hk2_rom + HK2
+        jp      hk_far_pchl - hk2_rom + HK2 ; &001B KL FAR PCHL
         jp      (hl)            ; &001E PCHL INSTRUCTION
         nop
         .org    0x0020          ; RST 4 RAM LAM: A = the RAM byte at HL
-        jp      hk_ram_lam - hk_rom + HK
-        ret                     ; &0023 KL FAR ICALL: not provided
+        jp      hk_ram_lam - hk2_rom + HK2
+        jp      hk_far_icall - hk2_rom + HK2 ; &0023 KL FAR ICALL
         .org    0x0028          ; RST 5 FIRM JUMP: not provided
-        jp      hk_skip2 - hk_rom + HK
+        jp      hk_skip2 - hk2_rom + HK2
         .org    0x0030          ; RST 6 USER RESTART: free for the user
         ret
         .org    0x0038          ; RST 7 INTERRUPT ENTRY
-        jp      hk_irq - hk_rom + HK
+        jp      hk_irq - hk2_rom + HK2
         ret                     ; &003B EXT INTERRUPT: free for the user
 
 ; The interrupt, 300 times a second, called by hk_irq with the lower ROM
@@ -372,6 +428,7 @@ irq_rom:
 irq_done:
         push    bc
         push    de
+        call    ev_irq_enter    ; the fast ticker list
         ld      hl, #kb_div     ; every sixth tick (50 Hz): scan the keyboard
         dec     (hl)
         jr      nz, irq_sound
@@ -379,6 +436,7 @@ irq_done:
         call    scan_raw
         call    key_scan
         call    flash_tick
+        call    ev_tick         ; frame flyback and ticker lists
 irq_sound:
         ld      hl, #snd_div    ; every third tick (100 Hz): the sound queues
         dec     (hl)
@@ -388,6 +446,7 @@ irq_sound:
         call    sound_tick
         pop     ix
 irq_out:
+        call    ev_irq_exit     ; asynchronous events kicked meanwhile
         pop     de
         pop     bc
         pop     hl
@@ -415,6 +474,10 @@ boot:
         ld      hl, #hk_rom     ; the high kernel jumpblock and routines
         ld      de, #HK
         ld      bc, #hk_end - hk_rom
+        ldir
+        ld      hl, #hk2_rom    ; the restarts' routines
+        ld      de, #HK2
+        ld      bc, #hk2_end - hk2_rom
         ldir
         ld      a, #1
         ld      (gra_pen), a
@@ -466,6 +529,7 @@ init_now:
         inc     hl
         djnz    init_now
         call    install_jumpblock
+        call    km_tables_init
         ei
         ; A foreground ROM in upper slot 0 (type byte 0 at &C000, entry JP at
         ; &C006) takes over as documented: upper ROM selected and enabled,
@@ -487,7 +551,7 @@ init_now:
         ld      bc, #0xB0FF
         ld      de, #0x0040
         ld      hl, #0xABFF
-        jp      hk_enter - hk_rom + HK
+        jp      hk_enter - hk2_rom + HK2
 no_upper:
         ld      a, #0x89
         call    set_config
@@ -728,6 +792,64 @@ jb_table:
         .dw     REAL_NEG, real_neg
         .dw     REAL_SGN, real_sgn
         .dw     REAL_PI, real_pi
+        .dw     INTEGER_TO_REAL, real_integer_to_real
+        .dw     BINARY_TO_REAL, real_binary_to_real
+        .dw     REAL_TO_INTEGER, real_to_integer
+        .dw     REAL_TO_BINARY, real_to_binary
+        .dw     REAL_FIX, real_fix
+        .dw     REAL_INT, real_int
+        .dw     REAL_TIMES_10_A, real_times_10_a
+        .dw     REAL_ADD, real_add
+        .dw     REAL_REV_SUB, real_reverse_sub
+        .dw     REAL_MULT, real_mult
+        .dw     REAL_DIV, real_div
+        .dw     REAL_COMPARE, real_compare
+        .dw     SET_ANGLE_MODE, set_angle_mode
+        .dw     REAL_SQR, real_sqr
+        .dw     REAL_POWER, real_power
+        .dw     REAL_LOG, real_log
+        .dw     REAL_LOG10, real_log10
+        .dw     REAL_EXP, real_exp
+        .dw     REAL_SIN, real_sin
+        .dw     REAL_COS, real_cos
+        .dw     REAL_TAN, real_tan
+        .dw     REAL_ARCTAN, real_arctan
+        .dw     KL_CHOKE_OFF, kl_choke_off
+        .dw     TXT_SWAP_STREAMS, txt_swap_streams
+        .dw     MC_RESET_PRINTER, mc_reset_printer
+        .dw     MC_PRINT_CHAR, mc_print_char
+        .dw     MC_BUSY_PRINTER, mc_busy_printer
+        .dw     MC_SEND_PRINTER, mc_send_printer
+        .dw     MC_PRINT_TRANSLATION, mc_print_translation
+        .dw     MC_WAIT_PRINTER, mc_wait_printer
+        .dw     KM_SET_TRANSLATE, km_set_translate
+        .dw     KM_GET_TRANSLATE, km_get_translate
+        .dw     KM_SET_SHIFT, km_set_shift
+        .dw     KM_GET_SHIFT, km_get_shift
+        .dw     KM_SET_CONTROL, km_set_control
+        .dw     KM_GET_CONTROL, km_get_control
+        .dw     KM_SET_REPEAT, km_set_repeat
+        .dw     KM_GET_REPEAT, km_get_repeat
+        .dw     KL_LOG_EXT, kl_log_ext
+        .dw     KL_FIND_COMMAND, kl_find_command
+        .dw     KL_NEW_FRAME_FLY, kl_new_frame_fly
+        .dw     KL_ADD_FRAME_FLY, kl_add_frame_fly
+        .dw     KL_DEL_FRAME_FLY, kl_del_frame_fly
+        .dw     KL_NEW_FAST_TICKER, kl_new_fast_ticker
+        .dw     KL_ADD_FAST_TICKER, kl_add_fast_ticker
+        .dw     KL_DEL_FAST_TICKER, kl_del_fast_ticker
+        .dw     KL_ADD_TICKER, kl_add_ticker
+        .dw     KL_DEL_TICKER, kl_del_ticker
+        .dw     KL_INIT_EVENT, kl_init_event
+        .dw     KL_EVENT, kl_event
+        .dw     KL_SYNC_RESET, kl_sync_reset
+        .dw     KL_DEL_SYNCHRONOUS, kl_del_synchronous
+        .dw     KL_NEXT_SYNC, kl_next_sync
+        .dw     KL_DO_SYNC, kl_do_sync
+        .dw     KL_DONE_SYNC, kl_done_sync
+        .dw     KL_EVENT_DISABLE, kl_event_disable
+        .dw     KL_EVENT_ENABLE, kl_event_enable
+        .dw     KL_DISARM_EVENT, kl_disarm_event
         .dw     0
 unimplemented:
         ret
@@ -857,25 +979,37 @@ key_defer:
         call    shift_now
         ld      (kpend_sh), a
         ret
-shift_now:                      ; A = 1 if Shift is down in key_now, else 0
+shift_now:                      ; A bit 0 = Shift, bit 1 = Control down in key_now
+        push    bc
         ld      a, (key_now + SHIFT_COL)
         cpl
-        and     #(1 << SHIFT_BIT)
-        ret     z
-        ld      a, #1
+        ld      b, a
+        ld      a, (key_now + CTRL_COL)
+        cpl
+        ld      c, a
+        xor     a
+        bit     SHIFT_BIT, b
+        jr      z, 1$
+        inc     a
+1$:     bit     CTRL_BIT, c
+        jr      z, 2$
+        or      #2
+2$:     pop     bc
         ret
-key_queue:                      ; A = key index, B = 1 with Shift
+key_queue:                      ; A = key number, B = bit 0 Shift, bit 1 Control
         ld      e, a
         ld      d, #0
-        ld      hl, #keymap_plain
-        ld      a, b
-        or      a
+        ld      hl, #km_tab_ctrl
+        bit     1, b            ; Control: the control table
+        jr      nz, 1$
+        ld      hl, #km_tab_plain
+        bit     0, b
         jr      z, 1$
-        ld      hl, #keymap_shift
+        ld      hl, #km_tab_shift
 1$:     add     hl, de
         ld      a, (hl)
-        or      a
-        ret     z               ; a modifier or unmapped position
+        cp      #0xFF
+        ret     z               ; the ignore token (modifiers, unmapped keys)
         ld      e, a
         ld      a, (kb_tail)
         ld      c, a
@@ -4342,6 +4476,44 @@ tss_out:
         pop     de
         pop     bc
         ret
+; TXT SWAP STREAMS: B, C = two streams whose states (pens, windows, cursors,
+; flags) change places; the selected stream stays selected. AF, BC, DE, HL
+; corrupt.
+txt_swap_streams:
+        call    cur_hide
+        push    bc
+        ld      a, (str_cur)    ; the live state into its save area
+        call    str_slot
+        ex      de, hl
+        ld      hl, #cur_x
+        ld      bc, #STR_SIZE
+        ldir
+        pop     bc
+        ld      a, b
+        and     #7
+        call    str_slot
+        ex      de, hl          ; DE = stream B's area
+        ld      a, c
+        and     #7
+        call    str_slot        ; HL = stream C's area
+        ld      b, #STR_SIZE
+1$:     ld      a, (de)
+        ld      c, (hl)
+        ld      (hl), a
+        ld      a, c
+        ld      (de), a
+        inc     hl
+        inc     de
+        djnz    1$
+        ld      a, (str_cur)    ; and back from the selected one's
+        call    str_slot
+        ld      de, #cur_x
+        ld      bc, #STR_SIZE
+        ldir
+        call    txt_colours
+        call    win_derive
+        jp      cur_show
+
 str_slot:                       ; A = stream -> HL = its save area
         push    de
         ld      l, a
@@ -4526,6 +4698,7 @@ pen_masks:      .db     15, 3, 1
 ; KM INITIALISE: empty the buffers, default repeat delays, locks off.
 km_initialise:
         call    km_flush
+        call    km_tables_init
         push    hl
         ld      hl, #0x1E02     ; start-up delay 30, repeat every 2 scans
         ld      (km_delay), hl
@@ -5646,10 +5819,29 @@ hk_ld_end:
         pop     hl
         ret
 
-; KL POLL SYNCHRONOUS: carry set if a synchronous event of higher priority is
-; pending. This firmware has no synchronous event queue: carry false.
+; KL POLL SYNCHRONOUS: carry set if the synchronous event queue's first
+; event has a higher priority than the event being processed (if any).
+; A, flags corrupt.
 hk_poll_sync:
-        or      a
+        push    hl
+        ld      hl, (sync_q)
+        ld      a, h
+        or      l
+        jr      z, 2$           ; empty: carry false
+        inc     hl
+        inc     hl
+        inc     hl
+        ld      a, (hl)         ; class -> priority: bits 1-4, +16 if express
+        ld      h, a
+        rra
+        and     #0x0F
+        bit     6, h
+        jr      z, 1$
+        add     a, #16
+1$:     ld      h, a
+        ld      a, (cur_pri)
+        cp      h               ; carry if the current priority is lower
+2$:     pop     hl
         ret
 
 ; KL SCAN NEEDED: the next ticker interrupt scans the keyboard (AF, HL corrupt).
@@ -5658,6 +5850,13 @@ hk_scan_needed:
         ld      (hl), #1
         ret
 
+hk_end:
+
+; ---- more kernel RAM routines (copied to HK2 at boot) ----------------------
+; The restarts' and far calls' routines: in the firmware's RAM area, as the
+; high kernel jumpblock's 512 bytes are full. Assembled at their ROM address,
+; run at HK2 (X - hk2_rom + HK2).
+hk2_rom:
 ; RST 1 LOW JUMP: jump to the inline low address (bit 15 set: upper ROM off,
 ; bit 14 set: lower ROM off, bits 13-0 the address); the ROM state is
 ; restored when the routine returns (4 bytes on the stack). KL LOW PCHL: the
@@ -5690,9 +5889,9 @@ hk_lj:                          ; stack: pointer to the low address, return
         dec     hl
         ld      (hl), a         ; the state to restore
         dec     hl
-        ld      (hl), #>(hk_lj_ret - hk_rom + HK)
+        ld      (hl), #>(hk_lj_ret - hk2_rom + HK2)
         dec     hl
-        ld      (hl), #<(hk_lj_ret - hk_rom + HK)
+        ld      (hl), #<(hk_lj_ret - hk2_rom + HK2)
         ex      de, hl
         ld      c, (hl)
         inc     hl
@@ -5791,6 +5990,176 @@ hk_irq:
         ei
         ret
 
+; FAR CALL, KL FAR PCHL, KL FAR ICALL, SIDE CALL, KL SIDE PCHL: call
+; fc_tgt in the ROM state and selection fc_rom names (0-251: select that
+; upper ROM, upper ROM on, lower off; 252-255: no new selection, upper and
+; lower ROM on/on, on/off, off/on, off/off); both are put back when it
+; returns (4 bytes on the stack). Registers pass through both ways.
+hk_far_pchl:                    ; HL = address, C = ROM byte
+        di
+        ld      (fc_tgt), hl
+        push    af
+        ld      a, c
+        ld      (fc_rom), a
+        pop     af
+        jr      hk_far_core
+hk_far_icall:                   ; HL -> a 3-byte far address
+        di
+        push    af
+        push    de
+        ld      e, (hl)
+        inc     hl
+        ld      d, (hl)
+        inc     hl
+        ld      a, (hl)
+        ld      (fc_tgt), de
+        ld      (fc_rom), a
+        pop     de
+        pop     af
+        jr      hk_far_core
+hk_far_call:                    ; RST 3: inline pointer to a far address
+        di
+        ex      (sp), hl        ; HL -> the inline word, (sp) = HL
+        push    af
+        push    de
+        ld      e, (hl)
+        inc     hl
+        ld      d, (hl)
+        inc     hl
+        push    hl              ; the return address, after the inline word
+        ex      de, hl
+        ld      e, (hl)
+        inc     hl
+        ld      d, (hl)
+        inc     hl
+        ld      a, (hl)
+        ld      (fc_tgt), de
+        ld      (fc_rom), a
+hk_far_tail:                    ; stack: return, DE, AF, HL
+        pop     hl
+        pop     de
+        pop     af
+        ex      (sp), hl        ; (sp) = the return address, HL back
+        jr      hk_far_core
+hk_side_pchl:                   ; HL = a side address
+        di
+        push    hl
+        push    af
+        push    de
+        ld      de, #0          ; no inline word to step over
+        push    de
+        jr      hk_side
+hk_side_call:                   ; RST 2: inline side address
+        di
+        ex      (sp), hl
+        push    af
+        push    de
+        ld      e, (hl)
+        inc     hl
+        ld      d, (hl)
+        inc     hl
+        push    hl              ; the return address
+        ex      de, hl
+hk_side:                        ; HL = side address: ROM fg_rom + bits 15-14
+        ld      a, h
+        rlca
+        rlca
+        and     #3
+        ld      e, a
+        ld      a, (fg_rom)
+        add     a, e
+        ld      (fc_rom), a
+        ld      a, h
+        or      #0xC0
+        ld      h, a
+        ld      (fc_tgt), hl
+        pop     hl              ; 0 from KL SIDE PCHL: it was called, so
+        ld      a, h            ;   its own return address is already there
+        or      l
+        jr      nz, 1$
+        pop     de
+        pop     af
+        pop     hl
+        jr      hk_far_core
+1$:     push    hl
+        jr      hk_far_tail
+hk_far_core:                    ; interrupts off; stack: return
+        dec     sp
+        dec     sp
+        dec     sp
+        dec     sp
+        dec     sp
+        dec     sp
+        push    hl
+        push    de
+        push    bc
+        push    af              ; AF BC DE HL, target, restore, state, return
+        ld      hl, #8
+        add     hl, sp
+        ld      de, (fc_tgt)
+        ld      (hl), e
+        inc     hl
+        ld      (hl), d
+        inc     hl
+        ld      (hl), #<(hk_far_ret - hk2_rom + HK2)
+        inc     hl
+        ld      (hl), #>(hk_far_ret - hk2_rom + HK2)
+        inc     hl
+        ld      a, (ga_config)
+        ld      (hl), a
+        inc     hl
+        ld      a, (rom_sel)
+        ld      (hl), a
+        ld      a, (fc_rom)
+        ld      c, a
+        cp      #252
+        jr      nc, 1$
+        ld      (rom_sel), a
+        ld      b, #0xDF
+        out     (c), c
+        ld      b, #0x04        ; upper ROM on, lower off
+        jr      2$
+1$:     sub     #252            ; 252..255 -> 0, 4, 8, 12
+        add     a, a
+        add     a, a
+        ld      b, a
+2$:     ld      a, (ga_config)
+        and     #0xF3
+        or      b
+        ld      (ga_config), a
+        ld      b, #0x7F
+        out     (c), a
+        pop     af
+        pop     bc
+        pop     de
+        pop     hl
+        ei
+        ret                     ; to the target
+hk_far_ret:                     ; stack: state (gate array, ROM), return
+        di
+        ex      (sp), hl        ; L = the gate array byte, H = the ROM
+        push    bc
+        push    af
+        ld      a, h
+        ld      (rom_sel), a
+        ld      c, a
+        ld      b, #0xDF
+        out     (c), c
+        ld      a, l
+        and     #0x0C
+        ld      b, a
+        ld      a, (ga_config)
+        and     #0xF3
+        or      b
+        ld      (ga_config), a
+        ld      b, #0x7F
+        out     (c), a
+        pop     af
+        pop     bc
+        pop     hl
+        ei
+        ret
+
 ; Boot: enter the foreground ROM at &C006 in the ROM state set in ga_config
 ; (BC, DE, HL pass through).
 hk_enter:
@@ -5801,7 +6170,12 @@ hk_enter:
         pop     bc
         ei
         jp      0xC006
-hk_end:
+hk2_end:
+
+        .include "src/maths.s"
+        .include "src/events.s"
+        .include "src/keytables.s"
+        .include "src/printer.s"
 
 ; Firmware colour numbers 0..26 to gate-array hardware colour numbers, as
 ; listed in the published colour table.
