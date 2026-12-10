@@ -39,18 +39,9 @@ M_G             = 0xB54E
 M_H             = 0xB553
 M_I             = 0xB558        ; .. &B55C
 
-        .macro  FOP fn, dst, src        ; dst = dst <fn> src
-        ld      hl, #dst
-        ld      de, #src
-        call    fn
-        .endm
-        .macro  FCPY dst, src           ; dst = src
-        ld      hl, #dst
-        ld      de, #src
-        call    mcopy
-        .endm
 
         .include "src/maths_core.s"
+
 
 ; (HL) = (DE), 5 bytes; BC, DE, HL kept.
 mcopy:
@@ -464,7 +455,9 @@ m_times10:
         jp      p, 1$
         neg
 1$:     ld      (m_q), a        ; |A|
-        FCPY    M_C, c_one
+        call    m_run
+        .db     1, 2, 0x80 + (c_one - c_one) / 5
+        .db     0
         ld      hl, #c_pow10    ; 10^(bits 0-4 of |A|) in M_C
         ld      b, #5
 2$:     push    bc
@@ -487,7 +480,9 @@ m_times10:
         ret     z
         ld      b, a
 4$:     push    bc
-        FCPY    M_C, c_pow10+25
+        call    m_run
+        .db     1, 2, 0x80 + (c_pow10+25 - c_one) / 5
+        .db     0
         call    m_scale
         pop     bc
         djnz    4$
@@ -508,8 +503,10 @@ m_sqr:
         ld      a, (M_A + 3)
         or      a
         jp      m, m_err
-        FCPY    M_B, M_A
-        FCPY    M_C, M_A
+        call    m_run
+        .db     1, 1, 0
+        .db     1, 2, 0
+        .db     0
         ld      a, (M_A + 4)
         sub     #128
         sra     a
@@ -517,21 +514,27 @@ m_sqr:
         ld      (M_C + 4), a
         ld      b, #5
 1$:     push    bc
-        FCPY    M_D, M_B
-        FOP     f_div, M_D, M_C
-        FOP     f_add, M_C, M_D
+        call    m_run
+        .db     1, 3, 1
+        .db     5, 3, 2
+        .db     2, 2, 3
+        .db     0
         ld      hl, #M_C + 4
         dec     (hl)
         pop     bc
         djnz    1$
-        FCPY    M_A, M_C
+        call    m_run
+        .db     1, 0, 2
+        .db     0
         ret
 
 ; M_A minus the nearest multiple k of a constant: HL -> 3 reals (1/c, c's
 ; high part, the rest). A = k AND 3, m_k = k.
 m_reduce:
         ld      (m_ptr), hl
-        FCPY    M_E, M_A
+        call    m_run
+        .db     1, 4, 0
+        .db     0
         ld      hl, #M_E
         ld      de, (m_ptr)
         call    f_mul
@@ -557,11 +560,15 @@ m_reduce:
         ld      de, #5
         add     hl, de
         ld      (m_ptr), hl
-        FCPY    M_F, M_E
+        call    m_run
+        .db     1, 5, 4
+        .db     0
         ld      hl, #M_F
         ld      de, (m_ptr)
         call    f_mul
-        FOP     f_sub, M_A, M_F
+        call    m_run
+        .db     3, 0, 5
+        .db     0
         pop     bc
         djnz    2$
         ld      a, (m_k)
@@ -598,7 +605,9 @@ m_to_radians:
         ld      a, (ang_mode)
         or      a
         ret     z
-        FOP     f_mul, M_A, c_pi180
+        call    m_run
+        .db     4, 0, 0x80 + (c_pi180 - c_one) / 5
+        .db     0
         ret
 
 m_sin:
@@ -621,8 +630,10 @@ m_sincos:                       ; A = 1 for the cosine
         add     a, b
         and     #3
         ld      (m_q), a
-        FCPY    M_B, M_A
-        FOP     f_mul, M_B, M_A ; r^2
+        call    m_run
+        .db     1, 1, 0
+        .db     4, 1, 0  ; r^2
+        .db     0
         ld      a, (m_q)
         rrca
         jr      nc, 2$
@@ -630,16 +641,20 @@ m_sincos:                       ; A = 1 for the cosine
         ld      de, #M_B
         ld      b, #6
         call    m_horner
-        FOP     f_mul, M_C, M_B
-        FOP     f_add, M_C, c_one
+        call    m_run
+        .db     4, 2, 1
+        .db     2, 2, 0x80 + (c_one - c_one) / 5
+        .db     0
         jr      3$
 2$:     ld      hl, #c_sin      ; sin r = r + r r^2 (-1/3! + ...)
         ld      de, #M_B
         ld      b, #5
         call    m_horner
-        FOP     f_mul, M_C, M_B
-        FOP     f_mul, M_C, M_A
-        FOP     f_add, M_C, M_A
+        call    m_run
+        .db     4, 2, 1
+        .db     4, 2, 0
+        .db     2, 2, 0
+        .db     0
 3$:     ld      a, (m_q)
         and     #2
         jr      z, 4$
@@ -649,18 +664,27 @@ m_sincos:                       ; A = 1 for the cosine
         ld      a, (M_C + 3)
         xor     #0x80
         ld      (M_C + 3), a
-4$:     FCPY    M_A, M_C
+4$:
+        call    m_run
+        .db     1, 0, 2
+        .db     0
         ret
 
 m_tan:
-        FCPY    M_G, M_A
+        call    m_run
+        .db     1, 6, 0
+        .db     0
         call    m_sin
-        FCPY    M_H, M_A
-        FCPY    M_A, M_G
+        call    m_run
+        .db     1, 7, 0
+        .db     1, 0, 6
+        .db     0
         call    m_cos
-        FCPY    M_B, M_A
-        FCPY    M_A, M_H
-        FOP     f_div, M_A, M_B
+        call    m_run
+        .db     1, 1, 0
+        .db     1, 0, 7
+        .db     5, 0, 1
+        .db     0
         ret
 
 ; EXP: x = k ln 2 + r, e^x = 2^k e^r.
@@ -680,10 +704,12 @@ m_exp:
         ld      de, #M_A
         ld      b, #9
         call    m_horner        ; 1/10! .. 1/2!
-        FOP     f_mul, M_C, M_A
-        FOP     f_add, M_C, c_one
-        FOP     f_mul, M_C, M_A
-        FOP     f_add, M_C, c_one
+        call    m_run
+        .db     4, 2, 0
+        .db     2, 2, 0x80 + (c_one - c_one) / 5
+        .db     4, 2, 0
+        .db     2, 2, 0x80 + (c_one - c_one) / 5
+        .db     0
         ld      hl, (m_k)       ; the exponent plus k
         ld      a, (M_C + 4)
         ld      e, a
@@ -697,7 +723,9 @@ m_exp:
         or      a
         jr      z, 2$
         ld      (M_C + 4), a
-        FCPY    M_A, M_C
+        call    m_run
+        .db     1, 0, 2
+        .db     0
         ret
 2$:     xor     a
         ld      (M_A + 4), a
@@ -743,32 +771,41 @@ m_log:
         ld      hl, (m_k)
         dec     hl
         ld      (m_k), hl
-1$:     FCPY    M_B, M_A
-        FOP     f_sub, M_B, c_one
-        FCPY    M_D, M_A
-        FOP     f_add, M_D, c_one
-        FOP     f_div, M_B, M_D ; z
-        FCPY    M_D, M_B
-        FOP     f_mul, M_D, M_B ; z^2
+1$:
+        call    m_run
+        .db     1, 1, 0
+        .db     3, 1, 0x80 + (c_one - c_one) / 5
+        .db     1, 3, 0
+        .db     2, 3, 0x80 + (c_one - c_one) / 5
+        .db     5, 1, 3  ; z
+        .db     1, 3, 1
+        .db     4, 3, 1  ; z^2
+        .db     0
         ld      hl, #c_log
         ld      de, #M_D
         ld      b, #6
         call    m_horner        ; 2/13 .. 2/3
-        FOP     f_mul, M_C, M_D
-        FOP     f_add, M_C, c_one
-        FOP     f_add, M_C, c_one
-        FOP     f_mul, M_C, M_B
+        call    m_run
+        .db     4, 2, 3
+        .db     2, 2, 0x80 + (c_one - c_one) / 5
+        .db     2, 2, 0x80 + (c_one - c_one) / 5
+        .db     4, 2, 1
+        .db     0
         ld      de, (m_k)
         ld      hl, #M_D
         call    m_froms16
-        FOP     f_mul, M_D, c_ln2
-        FOP     f_add, M_C, M_D
-        FCPY    M_A, M_C
+        call    m_run
+        .db     4, 3, 0x80 + (c_ln2 - c_one) / 5
+        .db     2, 2, 3
+        .db     1, 0, 2
+        .db     0
         ret
 
 m_log10:
         call    m_log
-        FOP     f_mul, M_A, c_log10e
+        call    m_run
+        .db     4, 0, 0x80 + (c_log10e - c_one) / 5
+        .db     0
         ret
 
 ; POWER: M_A ^ M_I. A whole exponent below 32768 by repeated squaring,
@@ -788,8 +825,10 @@ m_pow:
         bit     7, d
         jr      nz, 3$
         ld      (m_k), de       ; n
-        FCPY    M_C, c_one
-        FCPY    M_D, M_A
+        call    m_run
+        .db     1, 2, 0x80 + (c_one - c_one) / 5
+        .db     1, 3, 0
+        .db     0
 1$:     ld      hl, (m_k)
         ld      a, h
         or      l
@@ -798,26 +837,37 @@ m_pow:
         rr      l
         ld      (m_k), hl
         jr      nc, 4$
-        FOP     f_mul, M_C, M_D
+        call    m_run
+        .db     4, 2, 3
+        .db     0
 4$:     ld      hl, (m_k)
         ld      a, h
         or      l
         jr      z, 2$
-        FOP     f_mul, M_D, M_D
+        call    m_run
+        .db     4, 3, 3
+        .db     0
         jr      1$
 2$:     ld      a, (m_q)
         or      a
         jr      z, 5$
-        FCPY    M_D, c_one
-        FOP     f_div, M_D, M_C
-        FCPY    M_C, M_D
-5$:     FCPY    M_A, M_C
+        call    m_run
+        .db     1, 3, 0x80 + (c_one - c_one) / 5
+        .db     5, 3, 2
+        .db     1, 2, 3
+        .db     0
+5$:
+        call    m_run
+        .db     1, 0, 2
+        .db     0
         ret
 3$:     ld      a, (M_A + 4)    ; 0 ^ y = 0
         or      a
         ret     z
         call    m_log           ; (a negative x: error)
-        FOP     f_mul, M_A, M_I
+        call    m_run
+        .db     4, 0, 8
+        .db     0
         jp      m_exp
 
 ; ARCTAN: |x| > 1 -> pi/2 - atn(1/|x|); two halvings atn x = 2 atn(x / (1 +
@@ -837,42 +887,56 @@ m_atn:
         call    f_cmp
         dec     a
         jr      nz, 1$
-        FCPY    M_B, c_one
-        FOP     f_div, M_B, M_A
-        FCPY    M_A, M_B
+        call    m_run
+        .db     1, 1, 0x80 + (c_one - c_one) / 5
+        .db     5, 1, 0
+        .db     1, 0, 1
+        .db     0
         ld      a, #1
         ld      (m_q), a
 1$:     ld      b, #2
 2$:     push    bc
-        FCPY    M_H, M_A
-        FOP     f_mul, M_A, M_H
-        FOP     f_add, M_A, c_one
+        call    m_run
+        .db     1, 7, 0
+        .db     4, 0, 7
+        .db     2, 0, 0x80 + (c_one - c_one) / 5
+        .db     0
         call    m_sqr
-        FOP     f_add, M_A, c_one
-        FCPY    M_G, M_A
-        FCPY    M_A, M_H
-        FOP     f_div, M_A, M_G
+        call    m_run
+        .db     2, 0, 0x80 + (c_one - c_one) / 5
+        .db     1, 6, 0
+        .db     1, 0, 7
+        .db     5, 0, 6
+        .db     0
         pop     bc
         djnz    2$
-        FCPY    M_E, M_A        ; the sum
-        FCPY    M_F, M_A
-        FOP     f_mul, M_F, M_A ; x^2
-        FCPY    M_G, M_A        ; the power
+        call    m_run
+        .db     1, 4, 0  ; the sum
+        .db     1, 5, 0
+        .db     4, 5, 0  ; x^2
+        .db     1, 6, 0  ; the power
+        .db     0
         ld      a, #3
 3$:     push    af
-        FOP     f_mul, M_G, M_F
+        call    m_run
+        .db     4, 6, 5
+        .db     0
         ld      a, (M_G + 3)
         xor     #0x80
         ld      (M_G + 3), a
-        FCPY    M_H, M_G
+        call    m_run
+        .db     1, 7, 6
+        .db     0
         pop     af
         push    af
         ld      e, a
         ld      d, #0
         ld      hl, #M_D
         call    m_froms16
-        FOP     f_div, M_H, M_D
-        FOP     f_add, M_E, M_H
+        call    m_run
+        .db     5, 7, 3
+        .db     2, 4, 7
+        .db     0
         pop     af
         add     a, #2
         cp      #15
@@ -885,10 +949,12 @@ m_atn:
 4$:     ld      a, (m_q)
         or      a
         jr      z, 5$
-        FCPY    M_B, c_trigred+5
-        FOP     f_sub, M_B, M_E
-        FOP     f_add, M_B, c_trigred+10
-        FCPY    M_E, M_B
+        call    m_run
+        .db     1, 1, 0x80 + (c_trigred+5 - c_one) / 5
+        .db     3, 1, 4
+        .db     2, 1, 0x80 + (c_trigred+10 - c_one) / 5
+        .db     1, 4, 1
+        .db     0
 5$:     pop     af              ; the sign
         or      a
         jr      z, 6$
@@ -898,11 +964,16 @@ m_atn:
         ld      a, (M_E + 3)
         or      #0x80
         ld      (M_E + 3), a
-6$:     FCPY    M_A, M_E
+6$:
+        call    m_run
+        .db     1, 0, 4
+        .db     0
         ld      a, (ang_mode)
         or      a
         ret     z
-        FOP     f_mul, M_A, c_180pi
+        call    m_run
+        .db     4, 0, 0x80 + (c_180pi - c_one) / 5
+        .db     0
         ret
 
         .include "build/mconsts.inc"

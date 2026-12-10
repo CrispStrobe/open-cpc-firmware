@@ -15,7 +15,7 @@ through font pixels. The original ROM is read from `CPC_REAL_ROMS` on the
 maintainer's machine; it is not part of this repository and nothing here is
 derived from its contents, only from the behaviour observed at the interface.
 
-- Firmware: `build/cpc-firmware.rom` sha256 `f8e5c6c603d78fed829d5aac0097aea3a7ce96a8f5994120f09abf1ebce2252f`
+- Firmware: `build/cpc-firmware.rom` sha256 `428e6256ea6790fd5c51e6b2675ee963ac2e736c6fda57628a3d873e7fe5671c`
 - Reference: original 6128 firmware image, sha256 `ce133ea170940147f6c73d6c9f9e7a05be81fc8ff9aae8386011c47e593852bf` (not distributed)
 - Emulator: bw-chips wasm sha256 ef48f0e02a47
 

@@ -293,6 +293,10 @@ SCR_PREV_LINE   = 0xBC29
 SCR_INK_ENCODE  = 0xBC2C
 SCR_INK_DECODE  = 0xBC2F
 SCR_MODE_CLEAR  = 0xBDEB
+CAS_IN_OPEN     = 0xBC77
+CAS_RETURN      = 0xBC86
+CAS_OUT_OPEN    = 0xBC8C
+CAS_CATALOG     = 0xBC9B
 CAS_IN_CLOSE    = 0xBC7A
 CAS_IN_ABANDON  = 0xBC7D
 CAS_IN_CHAR     = 0xBC80
@@ -453,6 +457,16 @@ irq_out:
         pop     af
         ret
 
+; (the room up to &0100)
+; Firmware colour numbers 0..26 to gate-array hardware colour numbers, as
+; listed in the published colour table.
+hw_colours:
+        .db     0x14, 0x04, 0x15, 0x1C, 0x18, 0x1D, 0x0C, 0x05, 0x0D
+        .db     0x16, 0x06, 0x17, 0x1E, 0x00, 0x1F, 0x0E, 0x07, 0x0F
+        .db     0x12, 0x02, 0x13, 0x1A, 0x19, 0x1B, 0x0A, 0x03, 0x0B
+
+        .include "src/maths_run.s"
+
         .org    0x0100
 boot:
         di
@@ -594,52 +608,30 @@ banner:
 JB_INDIR        = 0xBDCD
 install_jumpblock:
         ld      hl, #JUMPBLOCK
-        ld      b, #(JB_INDIR - JUMPBLOCK) / 3
-jb_fill:
-        ld      (hl), #0xCF     ; RST 1 unimplemented
+        ld      de, #jb_targets
+        ld      bc, #0          ; B: 256 entries, C: the entry number
+jb_loop:
+        ld      a, c
+        cp      #(JB_INDIR - JUMPBLOCK) / 3
+        ld      a, #0xCF        ; RST 1 (a LOW JUMP) ...
+        jr      c, 1$
+        ld      a, #0xC3        ; ... or JP for the indirections
+1$:     ld      (hl), a
         inc     hl
-        ld      (hl), #<unimplemented
-        inc     hl
-        ld      (hl), #>(unimplemented + 0x8000)
-        inc     hl
-        djnz    jb_fill
-        ld      b, #(0xBE00 - JB_INDIR) / 3
-jb_fill2:
-        ld      (hl), #0xC3     ; JP unimplemented
-        inc     hl
-        ld      (hl), #<unimplemented
-        inc     hl
-        ld      (hl), #>unimplemented
-        inc     hl
-        djnz    jb_fill2
-        ld      hl, #jb_table
-jb_set:
-        ld      e, (hl)
-        inc     hl
-        ld      d, (hl)
-        inc     hl
-        ld      a, e
-        or      d
-        jr      z, jb_done
-        push    hl              ; carry set: an indirection, else a LOW JUMP
-        ld      hl, #-JB_INDIR
-        add     hl, de          ; no carry if DE < JB_INDIR
-        pop     hl
-        ld      c, #0x80
-        jr      nc, jb_low
-        ld      c, #0
-jb_low:
-        inc     de              ; skip the RST 1 / JP opcode
-        ld      a, (hl)
-        ld      (de), a
-        inc     hl
+        ld      a, (de)
         inc     de
-        ld      a, (hl)
-        or      c
-        ld      (de), a
+        ld      (hl), a
         inc     hl
-        jr      jb_set
-jb_done:
+        ld      a, c
+        cp      #(JB_INDIR - JUMPBLOCK) / 3
+        ld      a, (de)
+        inc     de
+        jr      nc, 2$
+        or      #0x80           ; upper ROM off, lower ROM on
+2$:     ld      (hl), a
+        inc     hl
+        inc     c
+        djnz    jb_loop
         ; The envelope data blocks may lie in ROM: these two keep the upper ROM
         ; as the caller has it.
         ld      hl, #SOUND_AMPL_ENV + 2
@@ -647,210 +639,7 @@ jb_done:
         ld      hl, #SOUND_TONE_ENV + 2
         res     7, (hl)
         ret
-jb_table:
-        .dw     KM_WAIT_CHAR, km_wait_char
-        .dw     KM_READ_CHAR, km_read_char
-        .dw     KM_TEST_KEY, km_test_key
-        .dw     TXT_OUTPUT, txt_output
-        .dw     TXT_WR_CHAR, txt_wr_char
-        .dw     TXT_WIN_ENABLE, txt_win_enable
-        .dw     TXT_GET_WINDOW, txt_get_window
-        .dw     TXT_CLEAR_WIN, txt_clear_window
-        .dw     TXT_SET_COLUMN, txt_set_column
-        .dw     TXT_SET_ROW, txt_set_row
-        .dw     TXT_SET_CURSOR, txt_set_cursor
-        .dw     TXT_GET_CURSOR, txt_get_cursor
-        .dw     TXT_CUR_ENABLE, txt_cur_enable
-        .dw     TXT_CUR_DISABLE, txt_cur_disable
-        .dw     TXT_CUR_ON, txt_cur_on
-        .dw     TXT_CUR_OFF, txt_cur_off
-        .dw     TXT_PLACE_CUR, txt_place_cursor
-        .dw     TXT_REMOVE_CUR, txt_remove_cursor
-        .dw     TXT_SET_PEN, txt_set_pen
-        .dw     TXT_GET_PEN, txt_get_pen
-        .dw     TXT_SET_PAPER, txt_set_paper
-        .dw     TXT_GET_PAPER, txt_get_paper
-        .dw     SCR_SET_MODE, scr_set_mode
-        .dw     SCR_GET_MODE, scr_get_mode
-        .dw     SCR_SET_INK, scr_set_ink
-        .dw     SCR_SET_BORDER, scr_set_border
-        .dw     GRA_MOVE_ABS, gra_move_abs
-        .dw     GRA_MOVE_REL, gra_move_rel
-        .dw     GRA_ASK_CURSOR, gra_ask_cursor
-        .dw     GRA_SET_PEN, gra_set_pen
-        .dw     GRA_GET_PEN, gra_get_pen
-        .dw     GRA_PLOT_ABS, gra_plot_abs
-        .dw     GRA_PLOT_REL, gra_plot_rel
-        .dw     GRA_TEST_ABS, gra_test_abs
-        .dw     GRA_TEST_REL, gra_test_rel
-        .dw     GRA_LINE_ABS, gra_line_abs
-        .dw     GRA_LINE_REL, gra_line_rel
-        .dw     KL_TIME_PLEASE, kl_time_please
-        .dw     SOUND_RESET, sound_reset
-        .dw     SOUND_QUEUE, sound_queue
-        .dw     SOUND_CHECK, sound_check
-        .dw     SOUND_RELEASE, sound_release
-        .dw     SOUND_AMPL_ENV, sound_ampl_env
-        .dw     SOUND_TONE_ENV, sound_tone_env
-        .dw     SOUND_A_ADDRESS, sound_a_address
-        .dw     SOUND_T_ADDRESS, sound_t_address
-        .dw     KM_GET_JOYSTICK, km_get_joystick
-        .dw     TXT_SET_GRAPHIC, txt_set_graphic
-        .dw     TXT_SET_BACK, txt_set_back
-        .dw     TXT_GET_MATRIX, txt_get_matrix
-        .dw     TXT_SET_MATRIX, txt_set_matrix
-        .dw     TXT_SET_M_TABLE, txt_set_m_table
-        .dw     TXT_GET_M_TABLE, txt_get_m_table
-        .dw     TXT_STR_SELECT, txt_str_select
-        .dw     GRA_SET_ORIGIN, gra_set_origin
-        .dw     GRA_GET_ORIGIN, gra_get_origin
-        .dw     GRA_WIN_WIDTH, gra_win_width
-        .dw     GRA_WIN_HEIGHT, gra_win_height
-        .dw     GRA_GET_W_WIDTH, gra_get_w_width
-        .dw     GRA_GET_W_HEIGHT, gra_get_w_height
-        .dw     GRA_CLEAR_WINDOW, gra_clear_window
-        .dw     GRA_SET_PAPER, gra_set_paper
-        .dw     GRA_GET_PAPER, gra_get_paper
-        .dw     GRA_WR_CHAR, gra_wr_char
-        .dw     SCR_GET_INK, scr_get_ink
-        .dw     SCR_GET_BORDER, scr_get_border
-        .dw     SCR_SET_FLASHING, scr_set_flashing
-        .dw     SCR_GET_FLASHING, scr_get_flashing
-        .dw     SCR_ACCESS, scr_access
-        .dw     SOUND_HOLD, sound_hold
-        .dw     SOUND_CONTINUE, sound_continue
-        .dw     MC_WAIT_FLYBACK, mc_wait_flyback
-        .dw     KM_FLUSH, km_flush
-        .dw     GRA_SET_BACK, gra_set_back
-        .dw     GRA_FILL, gra_fill
-        .dw     KM_INITIALISE, km_initialise
-        .dw     KM_RESET, km_flush
-        .dw     KM_WAIT_KEY, km_wait_key
-        .dw     KM_READ_KEY, krc_buf
-        .dw     KM_ARM_BREAK, km_arm_break
-        .dw     KM_DISARM_BREAK, km_disarm_break
-        .dw     TXT_INITIALISE, txt_initialise
-        .dw     TXT_RESET, txt_reset
-        .dw     TXT_INVERSE, txt_inverse
-        .dw     GRA_INITIALISE, gra_initialise
-        .dw     GRA_RESET, gra_reset
-        .dw     SCR_INITIALISE, scr_initialise
-        .dw     SCR_RESET, scr_reset
-        .dw     CAS_INITIALISE, cas_none
-        .dw     CAS_NOISY, cas_none
-        .dw     CAS_START_MOTOR, cas_motor
-        .dw     CAS_STOP_MOTOR, cas_motor
-        .dw     MC_JUMP_RESTORE, mc_jump_restore
-        .dw     MC_SET_MODE, mc_set_mode
-        .dw     MC_SET_INKS, mc_set_inks
-        .dw     TXT_RD_CHAR, txt_rd_char
-        .dw     KM_CHAR_RETURN, km_char_return
-        .dw     KM_GET_STATE, km_get_state
-        .dw     KM_SET_DELAY, km_set_delay
-        .dw     KM_GET_DELAY, km_get_delay
-        .dw     KM_SET_LOCKS, km_set_locks
-        .dw     TXT_VDU_ENABLE, txt_vdu_enable
-        .dw     TXT_VDU_DISABLE, txt_vdu_disable
-        .dw     TXT_VALIDATE, txt_validate
-        .dw     TXT_GET_BACK, txt_get_back
-        .dw     TXT_ASK_STATE, txt_ask_state
-        .dw     GRA_FROM_USER, user_px
-        .dw     SCR_GET_LOCATION, scr_get_location
-        .dw     SCR_CLEAR, scr_clear
-        .dw     SCR_MODE_CLEAR, scr_clear
-        .dw     SCR_CHAR_LIMITS, scr_char_limits
-        .dw     SCR_CHAR_POSITION, scr_char_position
-        .dw     SCR_DOT_POSITION, scr_dot_position
-        .dw     SCR_NEXT_BYTE, scr_next_byte
-        .dw     SCR_PREV_BYTE, scr_prev_byte
-        .dw     SCR_NEXT_LINE, scr_next_line
-        .dw     SCR_PREV_LINE, scr_prev_line
-        .dw     SCR_INK_ENCODE, pen_byte
-        .dw     SCR_INK_DECODE, scr_ink_decode
-        .dw     CAS_IN_CLOSE, cas_not_open
-        .dw     CAS_IN_ABANDON, cas_none
-        .dw     CAS_IN_CHAR, cas_not_open
-        .dw     CAS_IN_DIRECT, cas_not_open
-        .dw     CAS_TEST_EOF, cas_not_open
-        .dw     CAS_OUT_CLOSE, cas_not_open
-        .dw     CAS_OUT_ABANDON, cas_none
-        .dw     CAS_OUT_CHAR, cas_not_open
-        .dw     CAS_OUT_DIRECT, cas_not_open
-        .dw     KL_TIME_SET, kl_time_set
-        .dw     KL_BANK_SWITCH, kl_bank_switch
-        .dw     MC_SCREEN_OFFSET, mc_screen_offset
-        .dw     MC_CLEAR_INKS, mc_clear_inks
-        .dw     MC_SOUND_REGISTER, mc_sound_register
-        ; indirections: the firmware's own routines for the same job
-        .dw     TXT_DRAW_CURSOR, txt_place_cursor
-        .dw     TXT_UNDRAW_CURSOR, txt_remove_cursor
-        .dw     TXT_OUT_ACTION, txt_output
-        .dw     KM_TEST_KEY_IND, km_test_key
-        .dw     REAL_MOVE, real_move
-        .dw     REAL_RND, real_rnd
-        .dw     REAL_RND0, real_rnd0
-        .dw     REAL_NEG, real_neg
-        .dw     REAL_SGN, real_sgn
-        .dw     REAL_PI, real_pi
-        .dw     INTEGER_TO_REAL, real_integer_to_real
-        .dw     BINARY_TO_REAL, real_binary_to_real
-        .dw     REAL_TO_INTEGER, real_to_integer
-        .dw     REAL_TO_BINARY, real_to_binary
-        .dw     REAL_FIX, real_fix
-        .dw     REAL_INT, real_int
-        .dw     REAL_TIMES_10_A, real_times_10_a
-        .dw     REAL_ADD, real_add
-        .dw     REAL_REV_SUB, real_reverse_sub
-        .dw     REAL_MULT, real_mult
-        .dw     REAL_DIV, real_div
-        .dw     REAL_COMPARE, real_compare
-        .dw     SET_ANGLE_MODE, set_angle_mode
-        .dw     REAL_SQR, real_sqr
-        .dw     REAL_POWER, real_power
-        .dw     REAL_LOG, real_log
-        .dw     REAL_LOG10, real_log10
-        .dw     REAL_EXP, real_exp
-        .dw     REAL_SIN, real_sin
-        .dw     REAL_COS, real_cos
-        .dw     REAL_TAN, real_tan
-        .dw     REAL_ARCTAN, real_arctan
-        .dw     KL_CHOKE_OFF, kl_choke_off
-        .dw     TXT_SWAP_STREAMS, txt_swap_streams
-        .dw     MC_RESET_PRINTER, mc_reset_printer
-        .dw     MC_PRINT_CHAR, mc_print_char
-        .dw     MC_BUSY_PRINTER, mc_busy_printer
-        .dw     MC_SEND_PRINTER, mc_send_printer
-        .dw     MC_PRINT_TRANSLATION, mc_print_translation
-        .dw     MC_WAIT_PRINTER, mc_wait_printer
-        .dw     KM_SET_TRANSLATE, km_set_translate
-        .dw     KM_GET_TRANSLATE, km_get_translate
-        .dw     KM_SET_SHIFT, km_set_shift
-        .dw     KM_GET_SHIFT, km_get_shift
-        .dw     KM_SET_CONTROL, km_set_control
-        .dw     KM_GET_CONTROL, km_get_control
-        .dw     KM_SET_REPEAT, km_set_repeat
-        .dw     KM_GET_REPEAT, km_get_repeat
-        .dw     KL_LOG_EXT, kl_log_ext
-        .dw     KL_FIND_COMMAND, kl_find_command
-        .dw     KL_NEW_FRAME_FLY, kl_new_frame_fly
-        .dw     KL_ADD_FRAME_FLY, kl_add_frame_fly
-        .dw     KL_DEL_FRAME_FLY, kl_del_frame_fly
-        .dw     KL_NEW_FAST_TICKER, kl_new_fast_ticker
-        .dw     KL_ADD_FAST_TICKER, kl_add_fast_ticker
-        .dw     KL_DEL_FAST_TICKER, kl_del_fast_ticker
-        .dw     KL_ADD_TICKER, kl_add_ticker
-        .dw     KL_DEL_TICKER, kl_del_ticker
-        .dw     KL_INIT_EVENT, kl_init_event
-        .dw     KL_EVENT, kl_event
-        .dw     KL_SYNC_RESET, kl_sync_reset
-        .dw     KL_DEL_SYNCHRONOUS, kl_del_synchronous
-        .dw     KL_NEXT_SYNC, kl_next_sync
-        .dw     KL_DO_SYNC, kl_do_sync
-        .dw     KL_DONE_SYNC, kl_done_sync
-        .dw     KL_EVENT_DISABLE, kl_event_disable
-        .dw     KL_EVENT_ENABLE, kl_event_enable
-        .dw     KL_DISARM_EVENT, kl_disarm_event
-        .dw     0
+        .include "build/jumpblock.inc"
 unimplemented:
         ret
 
@@ -6176,13 +5965,7 @@ hk2_end:
         .include "src/events.s"
         .include "src/keytables.s"
         .include "src/printer.s"
-
-; Firmware colour numbers 0..26 to gate-array hardware colour numbers, as
-; listed in the published colour table.
-hw_colours:
-        .db     0x14, 0x04, 0x15, 0x1C, 0x18, 0x1D, 0x0C, 0x05, 0x0D
-        .db     0x16, 0x06, 0x17, 0x1E, 0x00, 0x1F, 0x0E, 0x07, 0x0F
-        .db     0x12, 0x02, 0x13, 0x1A, 0x19, 0x1B, 0x0A, 0x03, 0x0B
+        .include "src/cassette.s"
 
         .include "build/keymap.inc"
 
