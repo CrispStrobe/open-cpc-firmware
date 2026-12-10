@@ -36,6 +36,7 @@ ext_init:
         push    de
         push    hl
         push    ix
+        call    exp_init        ; (keeps the jumpblock's key entries first)
         call    KL_CURR_SELECTION       ; A = this ROM's select
         ld      c, a
         ld      ix, #ext_table
@@ -72,3 +73,4 @@ ext_init:
         .include "src/ext_real.s"
         .include "src/maths.s"
         .include "src/maths_run.s"
+        .include "src/ext_keys.s"

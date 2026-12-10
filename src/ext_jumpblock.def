@@ -28,3 +28,8 @@
         .dw     REAL_COS, real_cos
         .dw     REAL_TAN, real_tan
         .dw     REAL_ARCTAN, real_arctan
+        .dw     KM_SET_EXPAND, km_set_expand
+        .dw     KM_GET_EXPAND, km_get_expand
+        .dw     KM_EXP_BUFFER, km_exp_buffer
+        .dw     KM_READ_CHAR, km_read_char_x
+        .dw     KM_WAIT_CHAR, km_wait_char_x

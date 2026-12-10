@@ -83,3 +83,25 @@ test('GRA SET LINE MASK draws dashed lines; GRA SET FIRST leaves out the first p
     assert.equal(row(0), '1111000011110000', 'mask &F0: four on, four off');
     assert.equal(row(10), '0111111111111111', 'the first point left out');
 });
+
+test('the extension ROM: key expansions (KM SET / GET EXPAND, EXP BUFFER, expanded keys)', async () => {
+    const str = {0x5F00: 0x48, 0x5F01: 0x49};                         // "HI"
+    const {results: r} = await calls([
+        [0xBB12, {a: 0x8C, l: 0}],                                     // KM GET EXPAND: "RUN"..
+        [0xBB12, {a: 0x8C, l: 4}],
+        [0xBB12, {a: 0x8C, l: 5}],
+        [0xBB0F, {b: 0x80, c: 2, hl: 0x5F00}],                         // token 0 = "HI"
+        [0xBB12, {a: 0x80, l: 1}],
+        [0xBB12, {a: 0x81, l: 0}],                                     // token 1 still "1"
+        [0xBB0C, {a: 0x80}],                                           // KM CHAR RETURN: token 0
+        [0xBB09], [0xBB09], [0xBB09],                                  // KM READ CHAR: H, I, none
+        [0xBB15, {de: 0x5000, hl: 20}],                                // too short
+        [0xBB15, {de: 0x5000, hl: 100}],
+        [0xBB12, {a: 0x80, l: 0}],                                     // back to the default
+    ], {ram: str});
+    assert.deepEqual([r[0].a, r[1].a, r[1].carry, r[2].carry], [0x52, 13, 1, 0], 'default 12: RUN" and RETURN');
+    assert.equal(r[3].carry, 1, 'KM SET EXPAND');
+    assert.deepEqual([r[4].a, r[5].a], [0x49, 0x31], 'HI; token 1 unchanged');
+    assert.deepEqual([r[7].a, r[7].carry, r[8].a, r[9].carry], [0x48, 1, 0x49, 0], 'the token read gives H, then I, then nothing');
+    assert.deepEqual([r[10].carry, r[11].carry, r[12].a], [0, 1, 0x30], 'KM EXP BUFFER: too short; a new buffer with the defaults');
+});
