@@ -3,7 +3,7 @@
 //   const r = await calls([['GRA_SET_ORIGIN', {de: 100, hl: 50}], ...], {ram, frames})
 // Each call is [entry name or address, registers {a, bc, de, hl, b, c, d, e,
 // h, l}]; ['WAIT', n] waits n/50 s; [address, regs] calls any address. Returns the machine (lib.mjs boot()) and
-// results[i] = {a, f, carry, zero, bc, de, hl, b, c, d, e, h, l}.
+// results[i] = {a, f, carry, zero, bc, de, hl, b, c, d, e, h, l}. every(s) runs after each frame.
 import assert from 'node:assert/strict';
 import {boot, fixture} from './lib.mjs';
 
@@ -52,10 +52,10 @@ export function script (list) {
 
 // before(s) runs after the machine is created, before the first frame; the
 // machine then runs until the script ends (at most maxFrames 1/50 s).
-export async function calls (list, {ram = {}, maxFrames = 1000, before} = {}) {
+export async function calls (list, {ram = {}, maxFrames = 1000, before, every} = {}) {
     const s = await boot({upper0: await fixture('call-rom'), ram: {...script(list), ...ram}, frames: 0});
     if (before) await before(s);
-    for (let i = 0; i < maxFrames && s.peek(0x40FF) !== 0xAA; i++) s.run(1);
+    for (let i = 0; i < maxFrames && s.peek(0x40FF) !== 0xAA; i++) { s.run(1); every?.(s); }
     assert.equal(s.peek(0x40FF), 0xAA, 'the script ran to its end');
     const results = list.map((_, i) => {
         const b = k => s.peek(0x4800 + 8 * i + k);

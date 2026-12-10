@@ -254,9 +254,36 @@ firmware has no disc ROM, so a BASIC on it has the `&AB7F` of a 6128 without
 one. A user character table (TXT SET M TABLE) and the GRA FILL buffer are the
 caller's RAM.
 
-Brickwright extension: `&3FF0` is a host-call stub (a single `RET`). An
-emulator host may trap it to serve a request block (files and the like);
-without a host it just returns, and the caller sees the status it preset.
+Files: CAS IN OPEN / CLOSE / ABANDON / CHAR / DIRECT, CAS RETURN, CAS TEST
+EOF, CAS OUT OPEN / CLOSE / ABANDON / CHAR / DIRECT and CAS CATALOG work on
+files an emulator host keeps, with the documented entry and exit conditions
+(the disc versions where they differ: `&1A` ends a text file read with CAS IN
+CHAR, a file is read and written whole rather than in tape blocks). Files are
+kept as on an AMSDOS disc: anything but unprotected ASCII starts with the
+128-byte header record (type, data location, logical length, entry, 24-bit
+length, checksum), so `.BIN` files from disc images load as they are.
+
+The host is reached through a request block at `&B580`, the same doorbell
+CrispBASIC CPC uses for its files (`rom/cpc/src/os.s` `host_call`, served by
+Brickwright between frames): the firmware fills the block, sets the status to
+`&FE` and waits about two seconds at most for the host to set it.
+
+| Offset | Field |
+|---|---|
+| +0 | op: 1 LOAD, 2 SAVE, 3 CAT (as CrispBASIC CPC), 4 READ, 5 WRITE |
+| +1 | status: `&FE` pending; 0 done, 1 not found, 2 no room, 3 failed (`&FF`: no host) |
+| +2, +3 | the file name, CR-terminated |
+| +4, +5 | address |
+| +6, +7 | length |
+| +8, +9 | result: bytes transferred (set by the host) |
+| +10, +11 | offset in the file (READ, WRITE) |
+| +12, +13 | the file's size (set by READ) |
+| +14 | flags: bit 0 = empty the file before a WRITE |
+
+CAT writes the file names, separated by two spaces and ended by CR, to the
+address (at most length bytes). READ copies up to length bytes from offset to
+the address; WRITE stores length bytes from the address at offset (a gap reads
+as zeros). `test/hostfiles.mjs` is a complete host for tests.
 
 Next: break events (KM ARM BREAKS), key auto-repeat, sound events, hardware scrolling, more of the jumpblock.
 
