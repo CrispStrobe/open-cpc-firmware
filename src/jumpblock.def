@@ -5,7 +5,7 @@
         .dw     KM_WAIT_CHAR, km_wait_char
         .dw     KM_READ_CHAR, km_read_char_x
         .dw     KM_TEST_KEY, km_test_key
-        .dw     TXT_OUTPUT, txt_output
+        .dw     TXT_OUTPUT, txt_output_jb
         .dw     TXT_WR_CHAR, txt_wr_char
         .dw     TXT_WIN_ENABLE, txt_win_enable
         .dw     TXT_GET_WINDOW, txt_get_window
@@ -43,6 +43,7 @@
         .dw     SOUND_RESET, sound_reset
         .dw     SOUND_QUEUE, sound_queue
         .dw     SOUND_CHECK, sound_check
+        .dw     SOUND_ARM_EVENT, sound_arm_event
         .dw     SOUND_RELEASE, sound_release
         .dw     SOUND_AMPL_ENV, sound_ampl_env
         .dw     SOUND_TONE_ENV, sound_tone_env
@@ -83,8 +84,10 @@
         .dw     KM_READ_KEY, krc_buf
         .dw     KM_ARM_BREAK, km_arm_break
         .dw     KM_DISARM_BREAK, km_disarm_break
+        .dw     KM_BREAK_EVENT, km_break_event
         .dw     TXT_INITIALISE, txt_initialise
         .dw     TXT_RESET, txt_reset
+        .dw     TXT_GET_CONTROLS, txt_get_controls
         .dw     TXT_INVERSE, txt_inverse
         .dw     GRA_INITIALISE, gra_initialise
         .dw     GRA_RESET, gra_reset
@@ -126,6 +129,9 @@
         .dw     CAS_RETURN, cas_return
         .dw     CAS_OUT_OPEN, cas_out_open
         .dw     CAS_CATALOG, cas_catalog
+        .dw     CAS_WRITE, cas_write
+        .dw     CAS_READ, cas_read
+        .dw     CAS_CHECK, cas_check
         .dw     CAS_IN_CLOSE, cas_in_close
         .dw     CAS_IN_ABANDON, cas_in_abandon
         .dw     CAS_IN_CHAR, cas_in_char
@@ -141,9 +147,14 @@
         .dw     MC_CLEAR_INKS, mc_clear_inks
         .dw     MC_SOUND_REGISTER, mc_sound_register
         ; indirections: the firmware's own routines for the same job
-        .dw     TXT_DRAW_CURSOR, txt_place_cursor
-        .dw     TXT_UNDRAW_CURSOR, txt_remove_cursor
+        .dw     TXT_DRAW_CURSOR, cur_toggle
+        .dw     TXT_UNDRAW_CURSOR, cur_toggle
+        .dw     TXT_WRITE_CHAR, txt_write_char_ind
+        .dw     TXT_UNWRITE, txt_unwrite
         .dw     TXT_OUT_ACTION, txt_output
+        .dw     GRA_PLOT, gra_plot_abs
+        .dw     GRA_TEST, gra_test_abs
+        .dw     GRA_LINE, gra_line_abs
         .dw     KM_TEST_KEY_IND, km_test_key
         .dw     KL_CHOKE_OFF, kl_choke_off
         .dw     KL_ROM_WALK, kl_rom_walk

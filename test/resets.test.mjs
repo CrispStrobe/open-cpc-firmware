@@ -28,7 +28,7 @@ test('SCR RESET and SCR INITIALISE', async () => {
         ['SCR_GET_MODE'],
     ]);
     assert.deepEqual([r[5].b, r[5].c], [1, 1], 'ink 0 back to colour 1');
-    assert.deepEqual([r[6].b, r[6].c], [1, 24], 'ink 14 flashes 1/24');
+    assert.deepEqual([r[6].b, r[6].c], [24, 1], 'ink 14 flashes 24/1 (B, C as the original firmware gives them)');
     assert.deepEqual([r[7].b, r[7].c], [1, 1], 'border colour 1');
     assert.deepEqual([r[8].h, r[8].l], [10, 10], 'flashing periods 10, 10');
     assert.equal(s.peek(0xB159), 0, 'graphics write mode back to fill');

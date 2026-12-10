@@ -27,7 +27,10 @@ for (const mode of [0, 1, 2]) {
         assert.deepEqual(cell(cols - 1, 4), glyph('X'), 'X in the last column');
         assert.deepEqual(cell(0, 5), glyph('Y'), 'Y wrapped to the next row');
         for (const c of [0, cols >> 1, cols - 1]) assert.deepEqual(cell(c, 7), glyph('Z'), `Z at ${c}`);
-        assert.deepEqual(cell(0, 8), glyph('W'), 'a full row then CR LF leaves no empty row');
+        // as the original firmware: the cursor is left one past the full row,
+        // and CR brings it back in (to the next row) before it acts
+        assert.deepEqual(cell(0, 9), glyph('W'), 'a full row then CR LF: W two rows down');
+        assert.deepEqual(cell(0, 8), glyph(' '), 'with an empty row between');
         assert.deepEqual(cell(4, 6), glyph('C'), 'control code 31 moves the cursor');
         if (2 & mask) assert.deepEqual(cell(5, 6), glyph('D'), 'control code 15 sets the pen');
         assert.deepEqual([...pens(5, 6)].sort(), [...new Set([0, 2 & mask])].sort(), 'D in pen 2');

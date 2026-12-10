@@ -8,6 +8,8 @@ import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import path from 'node:path';
 import {script} from '../calls.mjs';
+import {fileHost} from '../hostfiles.mjs';
+import {dataDisc} from './disc.mjs';
 
 let module;
 async function chips () {
@@ -25,7 +27,9 @@ let callRomBytes;
 
 // scenario: {calls: [[entry|address, regs]...], ram: {addr: byte} or
 // [[addr, bytes[]]...], keys: [[frame, chipsKey, down]], joystick: [[frame, mask]],
-// maxFrames}
+// maxFrames, files: [[name, bytes]...]}. With files, the original firmware
+// gets AMSDOS (sc.amsdos) in upper ROM 7 and the files on a disc in drive A;
+// this firmware gets them from a host serving its file doorbell.
 export async function runScenario (lowerRom, sc) {
     const M = await chips();
     const ptrs = [];
@@ -38,6 +42,14 @@ export async function runScenario (lowerRom, sc) {
     // this firmware's extension ROM in slot 7 (the original gets none there);
     // call-rom.s starts it with KL ROM WALK
     if (sc.ext) M._bw_cpc_set_upper_rom(h, 7, put(sc.ext), sc.ext.length);
+    let host = null;
+    if (sc.files && sc.amsdos) {
+        M._bw_cpc_set_upper_rom(h, 7, put(sc.amsdos), sc.amsdos.length);
+        const dsk = dataDisc(new Map(sc.files));
+        if (!M._bw_cpc_insert_disc(h, put(dsk), dsk.length)) throw new Error('the disc image was refused');
+    } else if (sc.files) {
+        host = fileHost(a => M._bw_mem_read(h, a), (a, v) => M._bw_mem_write(h, a, v), new Map(sc.files.map(([n, b]) => [n, Uint8Array.from(b)])));
+    }
     const list = sc.calls.map(([e, r]) => [e, r]);
     for (const [a, v] of Object.entries(script(list))) M._bw_mem_write(h, +a, v);
     for (const [a, bytes] of ramList(sc.ram)) bytes.forEach((v, i) => M._bw_mem_write(h, a + i, v));
@@ -48,6 +60,7 @@ export async function runScenario (lowerRom, sc) {
         for (const [f, key, down] of sc.keys ?? []) if (f === frame) (down ? M._bw_key_down : M._bw_key_up)(h, key);
         for (const [f, mask] of sc.joystick ?? []) if (f === frame) M._bw_joystick(h, mask, 0);
         M._bw_exec(h, 20000);
+        host?.serve();
     }
     // let the machine settle a frame (sound chip writes happen in the interrupt)
     for (let i = 0; i < (sc.settle ?? 1); i++) M._bw_exec(h, 20000);
@@ -68,7 +81,7 @@ export async function runScenario (lowerRom, sc) {
     for (const p of ptrs) M._free(p);
     const t = {};
     sc.calls.forEach(([, , tag], i) => { if (tag) t[tag] = r[i]; });
-    return {timeout, frames: frame, r, t, ram, dev, ...view(ram, dev)};
+    return {timeout, frames: frame, r, t, ram, dev, files: host?.files, ...view(ram, dev)};
 }
 
 function ramList (ram = []) {

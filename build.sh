@@ -27,7 +27,7 @@ import re, sys
 t = open(sys.argv[1]).read()
 v = lambda n: int(re.search(n + r'\s+([0-9A-F]{8})', t).group(1), 16)
 assert v('hk_end') - v('hk_rom') <= 0xBA06 - 0xB900, 'the high kernel routines reach the key tables'
-assert v('hk2_end') - v('hk2_rom') <= 0xB89A - 0xB600, 'the restarts\' routines reach prn_table'
+assert v('hk2_end') - v('hk2_rom') <= 0xB7C0 - 0xB600, 'the restarts\' routines reach the control code table'
 PY
 size=$(wc -c < build/cpc-firmware.rom | tr -d ' ')
 [ "$size" = 16384 ] || { echo "unexpected ROM size $size" >&2; exit 1; }
