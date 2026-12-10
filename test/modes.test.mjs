@@ -15,7 +15,7 @@ for (const mode of [0, 1, 2]) {
     test(`mode ${mode}: text, control codes, window and graphics`, async () => {
         const upper0 = await fixture('mode-rom');
         const gpen = 9;
-        const s = await boot({upper0, ram: {0x4000: mode, 0x4001: gpen}, frames: 40});
+        const s = await boot({upper0, ram: {0x4000: mode, 0x4001: gpen}, frames: 50});
         const mask = [15, 3, 1][mode];
         const cols = 20 << mode, width = 160 << mode;
         assert.equal(s.peek(0x4020), cols, 'columns');

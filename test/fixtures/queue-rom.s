@@ -86,11 +86,11 @@ idle:
         cp      #QFREE
         jr      nz, idle
         ld      hl, #s_bc
-        call    0xBCAA
+        call    ramq
         ld      b, #15
         call    pause
         ld      hl, #s_flush
-        call    0xBCAA
+        call    ramq
         ld      b, #9
         call    pause
         ld      a, #2
@@ -105,7 +105,7 @@ wait:
         jr      wait
 QFREE = 4
 queue:                          ; SOUND QUEUE (HL), carry -> (IX), IX + 1
-        call    0xBCAA
+        call    ramq
         call    carry
         ld      0(ix), a
         inc     ix
@@ -118,3 +118,11 @@ pause:                          ; B / 300 s
         halt
         djnz    pause
         ret
+; SOUND QUEUE's block must lie in the central 32K of RAM (the jumpblock
+; turns the upper ROM off): copy it to &8000 first. BC corrupt.
+ramq:
+        ld      de, #0x8000
+        ld      bc, #9
+        ldir
+        ld      hl, #0x8000
+        jp      0xBCAA

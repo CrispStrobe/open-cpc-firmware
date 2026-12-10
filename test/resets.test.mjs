@@ -31,7 +31,7 @@ test('SCR RESET and SCR INITIALISE', async () => {
     assert.deepEqual([r[6].b, r[6].c], [1, 24], 'ink 14 flashes 1/24');
     assert.deepEqual([r[7].b, r[7].c], [1, 1], 'border colour 1');
     assert.deepEqual([r[8].h, r[8].l], [10, 10], 'flashing periods 10, 10');
-    assert.equal(s.peek(0xB859), 0, 'graphics write mode back to fill');
+    assert.equal(s.peek(0xB159), 0, 'graphics write mode back to fill');
     assert.equal(r[14].a, 1, 'SCR INITIALISE: mode 1');
     assert.deepEqual(s.cellBits(1, 0, 0), Array(8).fill(0), 'and a clear screen');
 });
@@ -95,10 +95,10 @@ test('KM WAIT KEY, KM RESET, the breaks, the cassette, MC SET MODE, MC SET INKS'
     ], {ram, before: m => m.M._bw_key_down(m.h, 'a'.charCodeAt(0))});
     assert.equal(r[0].a, 'a'.charCodeAt(0), 'KM WAIT KEY: the character');
     assert.equal(r[3].carry, 0, 'KM RESET: nothing waiting');
-    assert.equal(s.peek(0xB87F), 0, 'break disarmed');
+    assert.equal(s.peek(0xB17F), 0, 'break disarmed');
     assert.deepEqual([r[8].carry, r[8].a, r[9].carry, r[9].a], [1, 0, 1, 0], 'CAS START / STOP MOTOR: carry, motor was off');
     assert.equal(r[12].a, 1, 'MC SET MODE leaves the firmware\'s mode');
-    assert.equal(s.peek(0xB802) & 3, 2, 'but sets the gate array mode');
+    assert.equal(s.peek(0xB102) & 3, 2, 'but sets the gate array mode');
     s.run(2);
     const {M, h} = s;
     assert.equal(M.HEAPU8[M._bw_fb_ptr(h) + (M._bw_screen_y(h) + 2) * M._bw_fb_width(h) + M._bw_screen_x(h) + 2], 0x0C,

@@ -29,10 +29,9 @@ export async function realLowerRom () {
 
 // The indirections (&BDCD-&BDF6) jump into the lower ROM, which the firmware
 // enables before it calls them; a program calling one directly must do the
-// same. On the original firmware (which runs a foreground ROM with the lower
-// ROM off) each is reached through a RAM routine that switches the lower ROM
-// on (mode 1, upper ROM on) with interrupts off, calls it, and switches it off
-// again. This firmware keeps its lower ROM on, so it is called directly.
+// same. Both firmwares run a foreground ROM with the lower ROM off, so each is
+// reached through a RAM routine that switches the lower ROM on (mode 1, upper
+// ROM on) with interrupts off, calls it, and switches it off again.
 const isIndirection = a => a >= 0xBDCD && a <= 0xBDF6;
 const trampoline = (at, target) => [at, [0xF3, 0xF5, 0xC5, 0x01, 0x81, 0x7F, 0xED, 0x49, 0xC1, 0xF1,
     0xCD, target & 0xFF, target >> 8, 0xF5, 0xC5, 0x01, 0x85, 0x7F, 0xED, 0x49, 0xC1, 0xF1, 0xFB, 0xC9]];
@@ -64,7 +63,7 @@ export async function compareAll ({real, ours, filter = only}) {
         }
         const scs = [];
         for (const [i, sc0] of entry.scenarios.entries()) {
-            const sc = resolve(sc0, false);
+            const sc = resolve(sc0, true);
             const a = await runScenario(real, resolve(sc0, true));
             const b = await runScenario(ours, sc);
             const outs = sc.out.map(([label, fn]) => {

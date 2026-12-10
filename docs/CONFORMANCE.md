@@ -15,30 +15,30 @@ through font pixels. The original ROM is read from `CPC_REAL_ROMS` on the
 maintainer's machine; it is not part of this repository and nothing here is
 derived from its contents, only from the behaviour observed at the interface.
 
-- Firmware: `build/cpc-firmware.rom` sha256 `18264763f95674d2e91f5818f7730af22a87f3930717a8ffd491d0077449d5b1`
+- Firmware: `build/cpc-firmware.rom` sha256 `d9b94dbf27632ea257776837b545fd8898015b05b9043c0558532e2727cba536`
 - Reference: original 6128 firmware image, sha256 `ce133ea170940147f6c73d6c9f9e7a05be81fc8ff9aae8386011c47e593852bf` (not distributed)
-- Emulator: bw-chips wasm sha256 8b1d975f83b1
+- Emulator: bw-chips wasm sha256 ef48f0e02a47
 
 ## Score
 
-**66.4%** over 244 testable entries (pass = 1, partial = 0.5, fail = 0).
+**70.3%** over 244 testable entries (pass = 1, partial = 0.5, fail = 0).
 
 | Entries | Pass | Partial | Fail | Not testable | Harness |
 |---:|---:|---:|---:|---:|---:|
-| 261 | 149 | 26 | 69 | 16 | 1 |
+| 261 | 159 | 25 | 60 | 16 | 1 |
 
 | Group | Pass | Partial | Fail | Not testable |
 |---|---:|---:|---:|---:|
 | Key Manager | 15 | 6 | 7 | 0 |
 | Text VDU | 33 | 2 | 2 | 0 |
 | Graphics VDU | 25 | 2 | 2 | 0 |
-| Screen pack | 17 | 6 | 12 | 0 |
+| Screen pack | 18 | 5 | 12 | 0 |
 | Cassette manager | 11 | 1 | 1 | 9 |
 | Sound manager | 10 | 0 | 1 | 0 |
 | Kernel | 16 | 3 | 7 | 0 |
 | Machine pack | 10 | 0 | 2 | 2 |
 | Indirections | 4 | 1 | 8 | 0 |
-| High kernel jumpblock | 2 | 0 | 10 | 1 |
+| High kernel jumpblock | 11 | 0 | 1 | 1 |
 | Maths (664/6128 table) | 6 | 5 | 17 | 4 |
 
 ## Key Manager
@@ -79,7 +79,7 @@ derived from its contents, only from the behaviour observed at the interface.
 | Entry | Address | Result | Compared | Differences |
 |---|---|---|---|---|
 | TXT INITIALISE | &BB4E | pass | pen, paper back to 1, 0; cursor home (H, L); window is the whole screen (H, L, D, E, carry); no user matrix table (carry false) |  |
-| TXT RESET | &BB51 | partial | control code table: parameter counts of codes 0-31; printing still works (cursor moved, H, L) | control code table: parameter counts of codes 0-31: original [0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,9,4,0,..., this [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,... |
+| TXT RESET | &BB51 | partial | control code table: parameter counts of codes 0-31; printing still works (cursor moved, H, L) | control code table: parameter counts of codes 0-31: original [0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,9,4,0,..., this [1,13,0,2,7,9,10,0,3,9,9,0,15,15,10,15,9,15,15,10,15,15,0... |
 | TXT VDU ENABLE | &BB54 | pass | characters print again (cursor H, L); TXT ASK STATE bit 7 clear |  |
 | TXT VDU DISABLE | &BB57 | pass | characters are not printed (cursor H, L); TXT ASK STATE bit 7 set; the cell stays blank (TXT RD CHAR A) |  |
 | TXT OUTPUT | &BB5A | partial | cursor after one character (H, L); character read back (A, carry); control code 31 (LOCATE 7,4); wrap to the next line (cursor H, L); second character on the next line; LF on the last line scrolls: cursor H, L; the text moved up a line; screen memory &C000-&FFFF (published layout): user character, then inverse (code 24); code 12 clears the window and homes the cursor | LF on the last line scrolls: cursor H, L: original [1,26], this [1,25]<br>the text moved up a line: original 32, this 65 |
@@ -111,7 +111,7 @@ derived from its contents, only from the behaviour observed at the interface.
 | TXT SET MATRIX | &BBA8 | pass | not user-definable: carry false; user-definable: carry true; screen memory &C000-&FFFF (published layout) |  |
 | TXT SET M TABLE | &BBAB | pass | first table: carry false (no previous table); second: carry true, A = previous first character, HL = previous table; TXT GET M TABLE: carry, A, HL |  |
 | TXT GET M TABLE | &BBAE | pass | no table: carry false; table: carry true, A first character, HL address |  |
-| TXT GET CONTROLS | &BBB1 | fail | table of 32 three-byte entries: parameter counts | table of 32 three-byte entries: parameter counts: original [0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,9,4,0,..., this [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,... |
+| TXT GET CONTROLS | &BBB1 | fail | table of 32 three-byte entries: parameter counts | table of 32 three-byte entries: parameter counts: original [0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,9,4,0,..., this [1,13,0,2,7,9,10,0,3,9,9,0,15,15,10,15,9,15,15,10,15,15,0... |
 | TXT STR SELECT | &BBB4 | pass | previous stream in A; each stream keeps its pen |  |
 | TXT SWAP STREAMS | &BBB7 | fail | pens of streams 0 and 1 swapped | pens of streams 0 and 1 swapped: original [3,2], this [2,3] |
 | TXT ASK STATE | &BD40 | pass | after SCR SET MODE: A |  |
@@ -161,7 +161,7 @@ derived from its contents, only from the behaviour observed at the interface.
 | SCR GET LOCATION | &BC0B | pass | A (base), HL (offset) |  |
 | SCR SET MODE | &BC0E | pass | SCR GET MODE A; gate array mode bits; screen cleared; text window (H, L, D, E); text cursor home (H, L); graphics window width (DE, HL) |  |
 | SCR GET MODE | &BC11 | pass | mode 0: A, carry, zero; mode 1: A, carry, zero; mode 2: A, carry, zero |  |
-| SCR CLEAR | &BC14 | partial | screen cleared; offset reset (HL) | screen cleared: original 0, this 63759 |
+| SCR CLEAR | &BC14 | pass | screen cleared; offset reset (HL) |  |
 | SCR CHAR LIMITS | &BC17 | pass | mode 0: B (last column), C (last row); mode 1: B (last column), C (last row); mode 2: B (last column), C (last row) |  |
 | SCR CHAR POSITION | &BC1A | partial | mode 0: HL (address), B (bytes across a character); with a screen offset: HL; mode 1: HL (address), B (bytes across a character); mode 2: HL (address), B (bytes across a character) | with a screen offset: HL: original 49356, this 49324<br>with a screen offset: HL: original 49350, this 49318<br>with a screen offset: HL: original 49347, this 49315 |
 | SCR DOT POSITION | &BC1D | pass | mode 0: HL (address), C (pixel mask), B (pixels in a byte - 1); mode 1: HL (address), C (pixel mask), B (pixels in a byte - 1); mode 2: HL (address), C (pixel mask), B (pixels in a byte - 1) |  |
@@ -307,17 +307,17 @@ derived from its contents, only from the behaviour observed at the interface.
 | Entry | Address | Result | Compared | Differences |
 |---|---|---|---|---|
 | KL U ROM ENABLE | &B900 | pass | upper ROM visible again at &C006 after disable + enable |  |
-| KL U ROM DISABLE | &B903 | fail | screen RAM visible at &C006 while disabled | screen RAM visible at &C006 while disabled: original 0, this 195 |
+| KL U ROM DISABLE | &B903 | pass | screen RAM visible at &C006 while disabled |  |
 | KL L ROM ENABLE | &B906 | pass | lower ROM visible at &3FFF (not the RAM marker) |  |
-| KL L ROM DISABLE | &B909 | fail | RAM marker visible at &3FFF after enable + disable | RAM marker visible at &3FFF after enable + disable: original true, this false |
-| KL ROM RESTORE | &B90C | fail | restoring the state KL L ROM ENABLE returned hides the lower ROM again | restoring the state KL L ROM ENABLE returned hides the lower ROM again: original true, this false |
-| KL ROM SELECT | &B90F | fail | C = previous ROM select (0); ROM 7 (blank here) visible at &C006 | C = previous ROM select (0): original 0, this 16<br>ROM 7 (blank here) visible at &C006: original 0, this 195 |
-| KL CURR SELECTION | &B912 | fail | A = ROM select of this ROM | A = ROM select of this ROM: original 0, this 209 |
-| KL PROBE ROM | &B915 | fail | A (class), L (mark), H (version) of ROM 0 | A (class), L (mark), H (version) of ROM 0: original [0,1,0], this [209,0,0] |
-| KL ROM DESELECT | &B918 | fail | C = the ROM that was selected (7) | C = the ROM that was selected (7): original 7, this 16 |
-| KL LDIR | &B91B | fail | bytes copied; HL, DE, BC as after LDIR | bytes copied: original [1,2,3,4,5,6], this [209,0,0,0,0,0]<br>HL, DE, BC as after LDIR: original [23814,24070,0], this [23808,256,6416] |
-| KL LDDR | &B91E | fail | bytes copied; HL, DE, BC as after LDDR | bytes copied: original [1,2,3,4,5,6], this [0,0,0,0,0,209]<br>HL, DE, BC as after LDDR: original [23807,24063,0], this [23813,256,6416] |
-| KL POLL SYNCHRONOUS | &B921 | fail | carry false with none pending, true with one | carry false with none pending, true with one: original [0,1], this [1,0] |
+| KL L ROM DISABLE | &B909 | pass | RAM marker visible at &3FFF after enable + disable |  |
+| KL ROM RESTORE | &B90C | pass | restoring the state KL L ROM ENABLE returned hides the lower ROM again |  |
+| KL ROM SELECT | &B90F | pass | C = previous ROM select (0); ROM 7 (blank here) visible at &C006 |  |
+| KL CURR SELECTION | &B912 | pass | A = ROM select of this ROM |  |
+| KL PROBE ROM | &B915 | pass | A (class), L (mark), H (version) of ROM 0 |  |
+| KL ROM DESELECT | &B918 | pass | C = the ROM that was selected (7) |  |
+| KL LDIR | &B91B | pass | bytes copied; HL, DE, BC as after LDIR |  |
+| KL LDDR | &B91E | pass | bytes copied; HL, DE, BC as after LDDR |  |
+| KL POLL SYNCHRONOUS | &B921 | fail | carry false with none pending, true with one | carry false with none pending, true with one: original [0,1], this [0,0] |
 | KL SCAN NEEDED | &B92A | untestable | no documented exit state; only makes the next interrupt scan the keyboard |  |
 
 ## Maths (664/6128 table)
