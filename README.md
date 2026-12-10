@@ -224,6 +224,23 @@ CPC 6128 core as built in
 [CrispStrobe/chips](https://github.com/CrispStrobe/chips/tree/bw-web)
 (`dist/web`). No Amstrad ROM is involved.
 
+### Conformance against the original firmware
+
+`test/conformance/` drives every documented entry (main jumpblock, the
+indirections and the high kernel jumpblock) with the same inputs on this
+firmware and on the original 6128 firmware, in the same emulator, and compares
+only what the published interface documents for that entry (listed per entry
+in the report). The original ROM is read from a directory the maintainer
+provides and is never stored here; only the observed behaviour is recorded.
+
+```sh
+CPC_REAL_ROMS=/dir/with/os6128.rom BW_CHIPS=/path/to/chips/dist/web \
+  node test/conformance/run.mjs --report   # docs/CONFORMANCE.md, docs/conformance.json
+```
+
+Needs a chips build with `bw_dev_state` (CrispStrobe/chips#1 or later). The
+generated report holds the current score and every difference.
+
 ## Clean-room rules
 
 See [PROVENANCE.md](PROVENANCE.md).

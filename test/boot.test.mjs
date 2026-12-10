@@ -80,10 +80,11 @@ test('the documented jumpblock entries are installed, the rest return', async ()
         assert.equal(M._bw_mem_read(h, address), 0xC3, `JP at ${address.toString(16)}`);
     }
     const target = a => M._bw_mem_read(h, a + 1) | M._bw_mem_read(h, a + 2) << 8;
-    assert.notEqual(target(0xBB5A), target(0xBB00), 'TXT OUTPUT is implemented');
-    assert.notEqual(target(0xBB90), target(0xBB00), 'TXT SET PEN is implemented');
-    assert.notEqual(target(0xBB96), target(0xBB00), 'TXT SET PAPER is implemented');
-    assert.equal(target(0xBB03), target(0xBB00), 'unimplemented entries share the stub');
+    const stub = target(0xBB0F);    // KM SET EXPAND: not implemented
+    assert.notEqual(target(0xBB5A), stub, 'TXT OUTPUT is implemented');
+    assert.notEqual(target(0xBB90), stub, 'TXT SET PEN is implemented');
+    assert.notEqual(target(0xBB96), stub, 'TXT SET PAPER is implemented');
+    assert.equal(target(0xBB12), stub, 'unimplemented entries share the stub');
 });
 
 test('a foreground ROM in slot 0 starts and drives text, graphics and time', async () => {

@@ -114,6 +114,12 @@ kbuf            = 0xBAE0        ; key buffer, 16 characters
 rd_buf          = 0xBAF0        ; TXT RD CHAR: the cell as 8 matrix rows
 kpend           = 0xBAF8        ; key seen going down at the last scan + 1 (0: none)
 kpend_sh        = 0xBAF9        ;   1 if Shift was down at that scan
+kret            = 0xBAFA        ; KM CHAR RETURN: 1 if a character waits
+kret_c          = 0xBAFB        ;   the character
+km_delay        = 0xBAFC        ; KM SET DELAY: repeat period, start-up delay
+km_locks        = 0xBAFE        ; KM SET LOCKS: shift lock, caps lock
+vdu_off         = 0xB800        ; TXT VDU DISABLE: 1 = characters not printed
+bank_cfg        = 0xB801        ; KL BANK SWITCH: the RAM configuration
 tenv_tab        = 0xBE00        ; 15 tone envelopes x 16 bytes
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
@@ -246,6 +252,47 @@ MC_JUMP_RESTORE = 0xBD37
 MC_SET_MODE     = 0xBD1C
 MC_SET_INKS     = 0xBD25
 TXT_RD_CHAR     = 0xBB60
+KM_CHAR_RETURN  = 0xBB0C
+KM_GET_STATE    = 0xBB21
+KM_SET_DELAY    = 0xBB3F
+KM_GET_DELAY    = 0xBB42
+KM_SET_LOCKS    = 0xBD3A
+TXT_VDU_ENABLE  = 0xBB54
+TXT_VDU_DISABLE = 0xBB57
+TXT_VALIDATE    = 0xBB87
+TXT_GET_BACK    = 0xBBA2
+TXT_ASK_STATE   = 0xBD40
+GRA_FROM_USER   = 0xBD4F
+SCR_GET_LOCATION = 0xBC0B
+SCR_CLEAR       = 0xBC14
+SCR_CHAR_LIMITS = 0xBC17
+SCR_CHAR_POSITION = 0xBC1A
+SCR_DOT_POSITION = 0xBC1D
+SCR_NEXT_BYTE   = 0xBC20
+SCR_PREV_BYTE   = 0xBC23
+SCR_NEXT_LINE   = 0xBC26
+SCR_PREV_LINE   = 0xBC29
+SCR_INK_ENCODE  = 0xBC2C
+SCR_INK_DECODE  = 0xBC2F
+SCR_MODE_CLEAR  = 0xBDEB
+CAS_IN_CLOSE    = 0xBC7A
+CAS_IN_ABANDON  = 0xBC7D
+CAS_IN_CHAR     = 0xBC80
+CAS_IN_DIRECT   = 0xBC83
+CAS_TEST_EOF    = 0xBC89
+CAS_OUT_CLOSE   = 0xBC8F
+CAS_OUT_ABANDON = 0xBC92
+CAS_OUT_CHAR    = 0xBC95
+CAS_OUT_DIRECT  = 0xBC98
+KL_TIME_SET     = 0xBD10
+KL_BANK_SWITCH  = 0xBD5B
+MC_SCREEN_OFFSET = 0xBD1F
+MC_CLEAR_INKS   = 0xBD22
+MC_SOUND_REGISTER = 0xBD34
+TXT_DRAW_CURSOR = 0xBDCD
+TXT_UNDRAW_CURSOR = 0xBDD0
+TXT_OUT_ACTION  = 0xBDD9
+KM_TEST_KEY_IND = 0xBDEE
 
         .org    0x0000
         di
@@ -315,6 +362,8 @@ boot:
         ld      (scr_mode), a
         ld      a, #6
         ld      (kb_div), a
+        ld      hl, #0x1E02     ; KM GET DELAY: start-up delay 30, repeat 2
+        ld      (km_delay), hl
         call    mode_params
         call    win_full
         call    txt_colours
@@ -504,10 +553,10 @@ jb_table:
         .dw     KM_FLUSH, km_flush
         .dw     GRA_SET_BACK, gra_set_back
         .dw     GRA_FILL, gra_fill
-        .dw     KM_INITIALISE, km_flush
+        .dw     KM_INITIALISE, km_initialise
         .dw     KM_RESET, km_flush
-        .dw     KM_WAIT_KEY, km_wait_char
-        .dw     KM_READ_KEY, km_read_char
+        .dw     KM_WAIT_KEY, km_wait_key
+        .dw     KM_READ_KEY, krc_buf
         .dw     KM_ARM_BREAK, km_arm_break
         .dw     KM_DISARM_BREAK, km_disarm_break
         .dw     TXT_INITIALISE, txt_initialise
@@ -525,6 +574,48 @@ jb_table:
         .dw     MC_SET_MODE, mc_set_mode
         .dw     MC_SET_INKS, mc_set_inks
         .dw     TXT_RD_CHAR, txt_rd_char
+        .dw     KM_CHAR_RETURN, km_char_return
+        .dw     KM_GET_STATE, km_get_state
+        .dw     KM_SET_DELAY, km_set_delay
+        .dw     KM_GET_DELAY, km_get_delay
+        .dw     KM_SET_LOCKS, km_set_locks
+        .dw     TXT_VDU_ENABLE, txt_vdu_enable
+        .dw     TXT_VDU_DISABLE, txt_vdu_disable
+        .dw     TXT_VALIDATE, txt_validate
+        .dw     TXT_GET_BACK, txt_get_back
+        .dw     TXT_ASK_STATE, txt_ask_state
+        .dw     GRA_FROM_USER, user_px
+        .dw     SCR_GET_LOCATION, scr_get_location
+        .dw     SCR_CLEAR, scr_clear
+        .dw     SCR_MODE_CLEAR, scr_clear
+        .dw     SCR_CHAR_LIMITS, scr_char_limits
+        .dw     SCR_CHAR_POSITION, scr_char_position
+        .dw     SCR_DOT_POSITION, scr_dot_position
+        .dw     SCR_NEXT_BYTE, scr_next_byte
+        .dw     SCR_PREV_BYTE, scr_prev_byte
+        .dw     SCR_NEXT_LINE, scr_next_line
+        .dw     SCR_PREV_LINE, scr_prev_line
+        .dw     SCR_INK_ENCODE, pen_byte
+        .dw     SCR_INK_DECODE, scr_ink_decode
+        .dw     CAS_IN_CLOSE, cas_not_open
+        .dw     CAS_IN_ABANDON, cas_none
+        .dw     CAS_IN_CHAR, cas_not_open
+        .dw     CAS_IN_DIRECT, cas_not_open
+        .dw     CAS_TEST_EOF, cas_not_open
+        .dw     CAS_OUT_CLOSE, cas_not_open
+        .dw     CAS_OUT_ABANDON, cas_none
+        .dw     CAS_OUT_CHAR, cas_not_open
+        .dw     CAS_OUT_DIRECT, cas_not_open
+        .dw     KL_TIME_SET, kl_time_set
+        .dw     KL_BANK_SWITCH, kl_bank_switch
+        .dw     MC_SCREEN_OFFSET, mc_screen_offset
+        .dw     MC_CLEAR_INKS, mc_clear_inks
+        .dw     MC_SOUND_REGISTER, mc_sound_register
+        ; indirections: the firmware's own routines for the same job
+        .dw     TXT_DRAW_CURSOR, txt_place_cursor
+        .dw     TXT_UNDRAW_CURSOR, txt_remove_cursor
+        .dw     TXT_OUT_ACTION, txt_output
+        .dw     KM_TEST_KEY_IND, km_test_key
         .dw     0
 unimplemented:
         ret
@@ -692,6 +783,15 @@ key_queue:                      ; A = key index, B = 1 with Shift
 ; the key buffer; carry clear if it is empty. The interrupt fills the buffer,
 ; so keys typed while the caller is busy are kept.
 km_read_char:
+        ld      a, (kret)
+        or      a
+        jr      z, krc_buf
+        xor     a
+        ld      (kret), a
+        ld      a, (kret_c)
+        scf
+        ret
+krc_buf:
         push    bc
         push    hl
         ld      a, (kb_head)
@@ -945,6 +1045,9 @@ out_char:
         cp      #0x20
         jr      c, oc_control
 oc_print:                       ; C = character
+        ld      a, (vdu_off)
+        or      a
+        ret     nz
         push    bc
         call    validate
         pop     bc
@@ -1721,14 +1824,14 @@ dp_tr:
 txt_set_pen:
         push    af
         push    bc
-        and     #15
+        call    pen_mask
         call    cur_hide
         ld      (txt_pen), a
         jr      txt_set_done
 txt_set_paper:
         push    af
         push    bc
-        and     #15
+        call    pen_mask
         call    cur_hide
         ld      (txt_paper), a
 txt_set_done:
@@ -2243,6 +2346,7 @@ env_addr:
         add     hl, de
         pop     af
         pop     de
+        ld      bc, #16         ; the length of an envelope
         scf
         ret
 
@@ -2747,8 +2851,8 @@ gra_rel:                        ; DE += x, HL += y
         pop     bc
         add     hl, bc
         ret
-gra_set_pen:                    ; A = pen
-        and     #15
+gra_set_pen:                    ; A = pen, masked to the mode
+        call    pen_mask
         ld      (gra_pen), a
         ret
 gra_get_pen:
@@ -3406,20 +3510,22 @@ gra_get_w_width:
         dec     hl
         pop     af
         ret
-; GRA GET W HEIGHT: DE = top, HL = bottom edge (standard y coordinates).
+; GRA GET W HEIGHT: DE = top, HL = bottom edge (standard y coordinates):
+; the even coordinate of the top line and the odd one of the bottom line,
+; both inside the window.
 gra_get_w_height:
         ld      hl, (gw_t)
         add     hl, hl
-        inc     hl
         ex      de, hl
         ld      hl, (gw_b)
         add     hl, hl
+        inc     hl
         ret
 ; GRA SET PAPER / GRA GET PAPER: A = pen. GRA SET BACK: A <> 0 = characters
 ; written by GRA WR CHAR leave their background alone. SCR ACCESS: A = write
 ; mode of graphics plotting: 0 fill, 1 XOR, 2 AND, 3 OR.
 gra_set_paper:
-        and     #15
+        call    pen_mask
         ld      (gra_paper), a
         ret
 gra_get_paper:
@@ -4286,6 +4392,421 @@ default_inks:                   ; documented start-up colours of inks 0-15
         .db     1, 1, 24, 24, 20, 20, 6, 6, 26, 26, 0, 0, 2, 2, 8, 8
         .db     10, 10, 12, 12, 14, 14, 16, 16, 18, 18, 22, 22, 1, 24, 16, 11
 
+; ---- documented entries with simple state ---------------------------------------
+; A = pen -> A masked to the pens of the current mode. Keeps BC, DE, HL.
+pen_mask:
+        push    hl
+        push    bc
+        ld      c, a
+        ld      a, (scr_mode)
+        ld      hl, #pen_masks
+        call    add_hl_a
+        ld      a, c
+        and     (hl)
+        pop     bc
+        pop     hl
+        ret
+pen_masks:      .db     15, 3, 1
+; KM INITIALISE: empty the buffers, default repeat delays, locks off.
+km_initialise:
+        call    km_flush
+        push    hl
+        ld      hl, #0x1E02     ; start-up delay 30, repeat every 2 scans
+        ld      (km_delay), hl
+        ld      hl, #0
+        ld      (km_locks), hl
+        pop     hl
+        ret
+; KM WAIT KEY: like KM WAIT CHAR, but (as KM READ KEY) a character put back
+; by KM CHAR RETURN is left for KM READ CHAR.
+km_wait_key:
+        call    krc_buf
+        jr      nc, km_wait_key
+        jp      hit_clear
+; KM CHAR RETURN: A = character for the next KM READ CHAR / WAIT CHAR.
+km_char_return:
+        ld      (kret_c), a
+        push    af
+        ld      a, #1
+        ld      (kret), a
+        pop     af
+        ret
+; KM SET DELAY: H = start-up delay, L = repeat period. KM GET DELAY.
+km_set_delay:
+        ld      (km_delay), hl
+        ret
+km_get_delay:
+        ld      hl, (km_delay)
+        ret
+; KM SET LOCKS: H = caps lock, L = shift lock. KM GET STATE returns them.
+km_set_locks:
+        ld      (km_locks), hl
+        ret
+km_get_state:
+        ld      hl, (km_locks)
+        ret
+; TXT VDU ENABLE / DISABLE: whether TXT OUTPUT prints characters (control
+; codes are obeyed either way).
+txt_vdu_enable:
+        xor     a
+        ld      (vdu_off), a
+        ret
+txt_vdu_disable:
+        ld      a, #1
+        ld      (vdu_off), a
+        ret
+; TXT GET BACK: A = 0 opaque, else transparent.
+txt_get_back:
+        ld      a, (txt_back)
+        ret
+; TXT ASK STATE: A bit 0 = cursor disabled, bit 1 = cursor off, bit 7 = VDU
+; disabled.
+txt_ask_state:
+        push    bc
+        ld      a, (cur_flags)
+        ld      c, #0
+        bit     1, a
+        jr      z, 1$
+        set     0, c
+1$:     bit     0, a
+        jr      z, 2$
+        set     1, c
+2$:     ld      a, (vdu_off)
+        or      a
+        jr      z, 3$
+        set     7, c
+3$:     ld      a, c
+        pop     bc
+        ret
+; TXT VALIDATE: H, L = logical column, row -> moved into the window as
+; printing a character there would; carry set if no scroll is needed, else
+; carry clear and B = &FF (roll up) or 0 (roll down).
+txt_validate:
+        push    de
+        ld      a, (win_l)
+        ld      e, a
+        ld      a, (win_r)
+        sub     e
+        inc     a
+        ld      d, a            ; D = width
+        ld      a, (win_t)
+        ld      b, a
+        ld      a, (win_b)
+        sub     b
+        inc     a
+        ld      e, a            ; E = height
+        ld      a, h
+        dec     a
+        cp      d
+        jr      c, 3$           ; 1 <= column <= width
+        ld      a, h
+        or      a
+        jp      m, 2$
+        jr      z, 2$
+        ld      h, #1           ; past the right edge: next line
+        inc     l
+        jr      3$
+2$:     ld      h, d            ; past the left edge: end of the line above
+        dec     l
+3$:     ld      a, l
+        dec     a
+        cp      e
+        jr      c, 5$
+        ld      a, l
+        or      a
+        jp      m, 4$
+        jr      z, 4$
+        ld      l, e            ; below the window
+        ld      b, #0xFF
+        pop     de
+        or      a
+        ret
+4$:     ld      l, #1           ; above the window
+        ld      b, #0
+        pop     de
+        or      a
+        ret
+5$:     pop     de
+        scf
+        ret
+; SCR GET LOCATION: A = screen base, HL = offset (the screen is fixed).
+scr_get_location:
+        ld      a, #0xC0
+        ld      hl, #0
+        ret
+; SCR CLEAR / SCR MODE CLEAR: the whole screen in ink 0.
+scr_clear:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        call    cur_hide
+        ld      hl, #0xC000
+        ld      de, #0xC001
+        ld      bc, #0x3FFF
+        ld      (hl), #0
+        ldir
+        call    cur_show
+        jp      txt_pop
+; SCR CHAR LIMITS: B = last column, C = last row (physical).
+scr_char_limits:
+        ld      a, (scr_cols)
+        dec     a
+        ld      b, a
+        ld      c, #24
+        ret
+; SCR CHAR POSITION: H = column, L = row (physical) -> HL = screen address
+; of the cell's top-left byte, B = bytes across a character.
+scr_char_position:
+        push    de
+        ld      a, (scr_bpc)
+        ld      b, a
+        ld      a, h
+        push    af
+        call    row_x80
+        pop     af
+        ld      d, b
+1$:     srl     d
+        jr      z, 2$
+        add     a, a
+        jr      1$
+2$:     ld      e, a
+        ld      d, #0xC0
+        add     hl, de
+        pop     de
+        ret
+; HL = L * 80 (L < 32). Uses DE.
+row_x80:
+        ld      h, #0
+        add     hl, hl
+        add     hl, hl
+        add     hl, hl
+        add     hl, hl
+        push    hl
+        add     hl, hl
+        add     hl, hl
+        pop     de
+        add     hl, de
+        ret
+; SCR DOT POSITION: DE = pixel x, HL = pixel line from the bottom (0..199)
+; -> HL = screen address, C = the pixel's bit mask, B = pixels a byte - 1.
+scr_dot_position:
+        ld      a, #199
+        sub     l
+        ld      c, a            ; line from the top
+        and     #7
+        add     a, a
+        add     a, a
+        add     a, a
+        add     a, #0xC0
+        ld      b, a            ; high byte of the pixel line's start
+        ld      a, c
+        rrca
+        rrca
+        rrca
+        and     #0x1F
+        ld      l, a
+        push    de
+        call    row_x80
+        ld      a, h
+        add     a, b
+        ld      h, a
+        pop     de
+        ld      a, (scr_mode)
+        push    hl
+        ld      hl, #dot_last
+        call    add_hl_a
+        ld      b, (hl)         ; pixels a byte - 1
+        ld      hl, #dot_first
+        call    add_hl_a
+        ld      c, (hl)         ; mask of the left pixel
+        pop     hl
+        ld      a, e
+        and     b
+        jr      z, 2$
+1$:     srl     c
+        dec     a
+        jr      nz, 1$
+2$:     ld      a, (scr_mode)
+        inc     a
+3$:     srl     d
+        rr      e
+        dec     a
+        jr      nz, 3$
+        add     hl, de
+        ret
+dot_last:       .db     1, 3, 7
+dot_first:      .db     0xAA, 0x88, 0x80
+; SCR NEXT BYTE / PREV BYTE: the byte to the right / left on the same pixel
+; line (wrapping within the line's 2 KiB block).
+scr_next_byte:
+        inc     hl
+        ld      a, h
+        and     #7
+        or      l
+        ret     nz
+        ld      a, h
+        sub     #8
+        ld      h, a
+        ret
+scr_prev_byte:
+        ld      a, h
+        and     #7
+        or      l
+        jr      nz, 1$
+        ld      a, h
+        add     a, #8
+        ld      h, a
+1$:     dec     hl
+        ret
+; SCR NEXT LINE / PREV LINE: the byte below / above.
+scr_next_line:
+        ld      a, h
+        add     a, #8
+        ld      h, a
+        ret     nc
+        ld      a, l
+        add     a, #0x50
+        ld      l, a
+        ld      a, h
+        adc     a, #0
+        and     #7
+        or      #0xC0
+        ld      h, a
+        ret
+scr_prev_line:
+        ld      a, h
+        sub     #8
+        ld      h, a
+        cp      #0xC0
+        ret     nc
+        ld      a, l
+        sub     #0x50
+        ld      l, a
+        ld      a, h
+        sbc     a, #0
+        and     #7
+        or      #0xF8
+        ld      h, a
+        ret
+; SCR INK DECODE: A = screen byte -> A = pen of its leftmost pixel.
+scr_ink_decode:
+        push    bc
+        ld      c, a
+        ld      b, #0
+        bit     7, c
+        jr      z, 1$
+        set     0, b
+1$:     ld      a, (scr_mode)
+        cp      #2
+        jr      z, 9$
+        bit     3, c
+        jr      z, 2$
+        set     1, b
+2$:     or      a
+        jr      nz, 9$
+        bit     5, c
+        jr      z, 3$
+        set     2, b
+3$:     bit     1, c
+        jr      z, 9$
+        set     3, b
+9$:     ld      a, b
+        pop     bc
+        ret
+; Cassette entries without a cassette: no file is ever open, so they report
+; error &0E (not open) with carry and Z clear.
+cas_not_open:
+        ld      a, #0x0E
+        or      a
+        ret
+; KL TIME SET: DEHL = the new time.
+kl_time_set:
+        di
+        ld      (time), hl
+        ld      (time + 2), de
+        ei
+        ret
+; KL BANK SWITCH: A = RAM configuration (0-7) -> A = the previous one.
+kl_bank_switch:
+        push    bc
+        and     #7
+        ld      c, a
+        ld      a, (bank_cfg)
+        push    af
+        ld      a, c
+        ld      (bank_cfg), a
+        or      #0xC0
+        ld      b, #0x7F
+        out     (c), a
+        pop     af
+        pop     bc
+        ret
+; MC SCREEN OFFSET: A = base, HL = offset, to the CRTC only.
+mc_screen_offset:
+        push    af
+        push    bc
+        push    hl
+        rrca
+        rrca
+        and     #0x30
+        ld      c, a
+        ld      a, h
+        rrca
+        and     #0x03
+        or      c
+        ld      bc, #0xBC0C
+        out     (c), c
+        inc     b
+        out     (c), a
+        srl     h
+        rr      l
+        ld      bc, #0xBC0D
+        out     (c), c
+        inc     b
+        out     (c), l
+        pop     hl
+        pop     bc
+        pop     af
+        ret
+; MC CLEAR INKS: DE = border colour, then one colour for every ink (hardware
+; colour numbers), straight to the gate array.
+mc_clear_inks:
+        push    af
+        push    bc
+        push    de
+        ld      b, #0x7F
+        ld      a, #0x10        ; border
+        out     (c), a
+        ld      a, (de)
+        or      #0x40
+        out     (c), a
+        inc     de
+        ld      a, (de)
+        or      #0x40
+        ld      e, a
+        ld      d, #0
+1$:     out     (c), d
+        out     (c), e
+        inc     d
+        bit     4, d
+        jr      z, 1$
+        pop     de
+        pop     bc
+        pop     af
+        ret
+; MC SOUND REGISTER: A = register, C = value.
+mc_sound_register:
+        push    af
+        push    bc
+        ld      b, c
+        ld      c, a
+        ld      a, b
+        call    psg_write
+        pop     bc
+        pop     af
+        ret
+
 ; ---- miscellaneous -------------------------------------------------------------------
 ; MC WAIT FLYBACK: wait for the frame flyback (PPI port B bit 0).
 mc_wait_flyback:
@@ -4323,6 +4844,7 @@ km_flush:
         ld      (kb_head), a
         xor     a
         ld      (kpend), a
+        ld      (kret), a
         pop     af
         jp      po, 1$
         ei
