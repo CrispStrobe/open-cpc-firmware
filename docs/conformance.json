@@ -2,15 +2,15 @@
  "score": {
   "entries": 261,
   "testable": 244,
-  "pass": 159,
-  "partial": 25,
-  "fail": 60,
+  "pass": 191,
+  "partial": 22,
+  "fail": 31,
   "untestable": 16,
   "harness": 1,
-  "score": 0.7028688524590164
+  "score": 0.8278688524590164
  },
  "meta": {
-  "ours": "d9b94dbf27632ea257776837b545fd8898015b05b9043c0558532e2727cba536",
+  "ours": "f8e5c6c603d78fed829d5aac0097aea3a7ce96a8f5994120f09abf1ebce2252f",
   "real": "ce133ea170940147f6c73d6c9f9e7a05be81fc8ff9aae8386011c47e593852bf",
   "chips": "wasm sha256 ef48f0e02a47"
  },
@@ -19,7 +19,7 @@
    "name": "KM_INITIALISE",
    "addr": 47872,
    "group": "KM",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "KM GET DELAY H,L back to the defaults",
     "key buffer empty (KM READ CHAR carry false)",
@@ -28,7 +28,7 @@
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "KM GET DELAY H,L back to the defaults",
@@ -50,9 +50,9 @@
       },
       {
        "label": "translation table default (key 69)",
-       "same": false,
+       "same": true,
        "original": 97,
-       "this": 69
+       "this": 97
       },
       {
        "label": "shift and caps lock off (KM GET STATE)",
@@ -523,20 +523,20 @@
    "name": "KM_SET_TRANSLATE",
    "addr": 47911,
    "group": "KM",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "KM GET TRANSLATE reads it back",
     "typing the key gives it"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "KM GET TRANSLATE reads it back",
-       "same": false,
+       "same": true,
        "original": 90,
-       "this": 69
+       "this": 90
       },
       {
        "label": "typing the key gives it",
@@ -578,12 +578,12 @@
         127
        ],
        "this": [
-        69,
-        66,
-        18,
-        47,
-        0,
-        79
+        97,
+        252,
+        13,
+        32,
+        11,
+        127
        ]
       }
      ]
@@ -594,19 +594,19 @@
    "name": "KM_SET_SHIFT",
    "addr": 47917,
    "group": "KM",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "KM GET SHIFT reads it back"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "KM GET SHIFT reads it back",
-       "same": false,
+       "same": true,
        "original": 35,
-       "this": 69
+       "this": 35
       }
      ]
     }
@@ -636,12 +636,12 @@
         127
        ],
        "this": [
-        69,
-        66,
-        18,
-        47,
-        0,
-        79
+        65,
+        252,
+        13,
+        32,
+        11,
+        127
        ]
       }
      ]
@@ -652,19 +652,19 @@
    "name": "KM_SET_CONTROL",
    "addr": 47923,
    "group": "KM",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "KM GET CONTROL reads it back"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "KM GET CONTROL reads it back",
-       "same": false,
+       "same": true,
        "original": 25,
-       "this": 69
+       "this": 25
       }
      ]
     }
@@ -694,12 +694,12 @@
         127
        ],
        "this": [
-        69,
-        66,
-        18,
-        47,
-        0,
-        79
+        1,
+        252,
+        13,
+        255,
+        255,
+        127
        ]
       }
      ]
@@ -710,20 +710,20 @@
    "name": "KM_SET_REPEAT",
    "addr": 47929,
    "group": "KM",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "repeat off: zero true",
     "repeat on: zero false"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "repeat off: zero true",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       },
       {
        "label": "repeat on: zero false",
@@ -760,7 +760,7 @@
        ],
        "this": [
         0,
-        0,
+        1,
         0,
         0,
         0,
@@ -1050,23 +1050,23 @@
         1,
         13,
         0,
-        2,
-        7,
-        9,
-        10,
+        11,
         0,
+        9,
+        6,
+        6,
+        3,
         3,
         9,
         9,
-        0,
+        13,
         15,
-        15,
-        10,
+        6,
         15,
         9,
         15,
         15,
-        10,
+        3,
         15,
         15,
         0,
@@ -2351,23 +2351,23 @@
         1,
         13,
         0,
-        2,
-        7,
-        9,
-        10,
+        11,
         0,
+        9,
+        6,
+        6,
+        3,
         3,
         9,
         9,
-        0,
+        13,
         15,
-        15,
-        10,
+        6,
         15,
         9,
         15,
         15,
-        10,
+        3,
         15,
         15,
         0,
@@ -2431,24 +2431,24 @@
    "name": "TXT_SWAP_STREAMS",
    "addr": 48055,
    "group": "TXT",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "pens of streams 0 and 1 swapped"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "pens of streams 0 and 1 swapped",
-       "same": false,
+       "same": true,
        "original": [
         3,
         2
        ],
        "this": [
-        2,
-        3
+        3,
+        2
        ]
       }
      ]
@@ -6482,26 +6482,26 @@
    "name": "KL_LOG_EXT",
    "addr": 48337,
    "group": "KL",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "the command is found: carry, HL (routine), C (ROM select)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "the command is found: carry, HL (routine), C (ROM select)",
-       "same": false,
+       "same": true,
        "original": [
         1,
         21506,
         255
        ],
        "this": [
-        0,
-        21552,
-        0
+        1,
+        21506,
+        255
        ]
       }
      ]
@@ -6512,26 +6512,26 @@
    "name": "KL_FIND_COMMAND",
    "addr": 48340,
    "group": "KL",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "a logged command: carry true, HL (its jumpblock entry), C (&FF: RAM)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "a logged command: carry true, HL (its jumpblock entry), C (&FF: RAM)",
-       "same": false,
+       "same": true,
        "original": [
         1,
         21506,
         255
        ],
        "this": [
-        0,
-        21552,
-        0
+        1,
+        21506,
+        255
        ]
       }
      ]
@@ -6542,19 +6542,19 @@
    "name": "KL_NEW_FRAME_FLY",
    "addr": 48343,
    "group": "KL",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "routine runs every frame (about 10 calls in 10/50 s)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "routine runs every frame (about 10 calls in 10/50 s)",
-       "same": false,
+       "same": true,
        "original": true,
-       "this": false
+       "this": true
       }
      ]
     }
@@ -6564,19 +6564,19 @@
    "name": "KL_ADD_FRAME_FLY",
    "addr": 48346,
    "group": "KL",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "about 10 calls in 10/50 s"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "about 10 calls in 10/50 s",
-       "same": false,
+       "same": true,
        "original": true,
-       "this": false
+       "this": true
       }
      ]
     }
@@ -6674,19 +6674,19 @@
    "name": "KL_ADD_TICKER",
    "addr": 48361,
    "group": "KL",
-   "status": "pass",
+   "status": "fail",
    "compared": [
     "first after 5/50 s, then every 10/50 s: 5 calls in 1 s"
    ],
    "scenarios": [
     {
-     "status": "pass",
+     "status": "fail",
      "outs": [
       {
        "label": "first after 5/50 s, then every 10/50 s: 5 calls in 1 s",
-       "same": true,
+       "same": false,
        "original": false,
-       "this": false
+       "this": true
       }
      ]
     }
@@ -6713,8 +6713,8 @@
         false
        ],
        "this": [
-        0,
-        false
+        1,
+        true
        ]
       },
       {
@@ -6731,26 +6731,26 @@
    "name": "KL_INIT_EVENT",
    "addr": 48367,
    "group": "KL",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "HL = address after the 7-byte block",
     "the kicked event runs (one call)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "HL = address after the 7-byte block",
-       "same": false,
+       "same": true,
        "original": 7,
-       "this": 0
+       "this": 7
       },
       {
        "label": "the kicked event runs (one call)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -6760,25 +6760,25 @@
    "name": "KL_EVENT",
    "addr": 48370,
    "group": "KL",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "a synchronous event waits for KL NEXT SYNC: carry, HL",
     "and has not run on its own"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "a synchronous event waits for KL NEXT SYNC: carry, HL",
-       "same": false,
+       "same": true,
        "original": [
         1,
         21792
        ],
        "this": [
-        0,
-        0
+        1,
+        21792
        ]
       },
       {
@@ -6861,20 +6861,20 @@
    "name": "KL_DO_SYNC",
    "addr": 48382,
    "group": "KL",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "the routine ran once",
     "the queue is empty afterwards"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "the routine ran once",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       },
       {
        "label": "the queue is empty afterwards",
@@ -6890,24 +6890,24 @@
    "name": "KL_DONE_SYNC",
    "addr": 48385,
    "group": "KL",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "kicked twice: still pending after one run (carry, HL)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "kicked twice: still pending after one run (carry, HL)",
-       "same": false,
+       "same": true,
        "original": [
         1,
         21792
        ],
        "this": [
-        0,
-        0
+        1,
+        21792
        ]
       }
      ]
@@ -6940,24 +6940,24 @@
    "name": "KL_EVENT_ENABLE",
    "addr": 48391,
    "group": "KL",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "released: KL NEXT SYNC carry, HL"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "released: KL NEXT SYNC carry, HL",
-       "same": false,
+       "same": true,
        "original": [
         1,
         21792
        ],
        "this": [
-        0,
-        0
+        1,
+        21792
        ]
       }
      ]
@@ -7295,19 +7295,19 @@
    "name": "MC_PRINT_CHAR",
    "addr": 48427,
    "group": "MC",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "printer not busy: carry true"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "printer not busy: carry true",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -7711,19 +7711,19 @@
    "name": "MC_PRINT_TRANSLATION",
    "addr": 48472,
    "group": "MC",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "table accepted: carry true"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "table accepted: carry true",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -8109,19 +8109,19 @@
    "name": "MC_WAIT_PRINTER",
    "addr": 48625,
    "group": "IND",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "printer not busy: carry true"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "printer not busy: carry true",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -8468,24 +8468,24 @@
    "name": "KL_POLL_SYNCHRONOUS",
    "addr": 47393,
    "group": "HK",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "carry false with none pending, true with one"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "carry false with none pending, true with one",
-       "same": false,
+       "same": true,
        "original": [
         0,
         1
        ],
        "this": [
         0,
-        0
+        1
        ]
       }
      ]
@@ -8553,18 +8553,18 @@
    "name": "INTEGER_TO_REAL",
    "addr": 48484,
    "group": "MATH",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "-1234 as a real at DE",
     "HL = the real"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "-1234 as a real at DE",
-       "same": false,
+       "same": true,
        "original": [
         0,
         0,
@@ -8575,16 +8575,16 @@
        "this": [
         0,
         0,
-        0,
-        16,
-        130
+        64,
+        154,
+        139
        ]
       },
       {
        "label": "HL = the real",
-       "same": false,
+       "same": true,
        "original": 24072,
-       "this": 1234
+       "this": 24072
       }
      ]
     }
@@ -8594,17 +8594,17 @@
    "name": "BINARY_TO_REAL",
    "addr": 48487,
    "group": "MATH",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "the 4-byte binary at HL as a real"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "the 4-byte binary at HL as a real",
-       "same": false,
+       "same": true,
        "original": [
         0,
         0,
@@ -8613,11 +8613,11 @@
         142
        ],
        "this": [
-        57,
-        48,
         0,
         0,
-        0
+        228,
+        64,
+        142
        ]
       }
      ]
@@ -8628,7 +8628,7 @@
    "name": "REAL_TO_INTEGER",
    "addr": 48490,
    "group": "MATH",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "operand unchanged",
     "carry (true: no overflow / valid)",
@@ -8636,7 +8636,7 @@
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "operand unchanged",
@@ -8658,15 +8658,15 @@
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       },
       {
        "label": "HL = rounded integer",
-       "same": false,
+       "same": true,
        "original": 2,
-       "this": 24064
+       "this": 2
       }
      ]
     }
@@ -8676,7 +8676,7 @@
    "name": "REAL_TO_BINARY",
    "addr": 48493,
    "group": "MATH",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "the 4-byte binary at HL",
     "carry (true: no overflow / valid)",
@@ -8684,11 +8684,11 @@
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "the 4-byte binary at HL",
-       "same": false,
+       "same": true,
        "original": [
         2,
         0,
@@ -8697,18 +8697,18 @@
         129
        ],
        "this": [
+        2,
         0,
         0,
         0,
-        64,
         129
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       },
       {
        "label": "B = sign",
@@ -8724,18 +8724,18 @@
    "name": "REAL_FIX",
    "addr": 48496,
    "group": "MATH",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "the real truncated towards zero, as a binary at HL",
     "B = sign"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "the real truncated towards zero, as a binary at HL",
-       "same": false,
+       "same": true,
        "original": [
         1,
         0,
@@ -8744,10 +8744,10 @@
         129
        ],
        "this": [
+        1,
         0,
         0,
         0,
-        64,
         129
        ]
       },
@@ -8765,18 +8765,18 @@
    "name": "REAL_INT",
    "addr": 48499,
    "group": "MATH",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "the real rounded down, as a binary at HL",
     "B = sign"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "the real rounded down, as a binary at HL",
-       "same": false,
+       "same": true,
        "original": [
         1,
         0,
@@ -8785,10 +8785,10 @@
         129
        ],
        "this": [
+        1,
         0,
         0,
         0,
-        64,
         129
        ]
       },
@@ -8815,18 +8815,18 @@
    "name": "REAL_TIMES_10_A",
    "addr": 48505,
    "group": "MATH",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "the real times 10^A (A = 2)",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "the real times 10^A (A = 2)",
-       "same": false,
+       "same": true,
        "original": [
         0,
         0,
@@ -8838,15 +8838,15 @@
         0,
         0,
         0,
-        64,
-        129
+        22,
+        136
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -8856,18 +8856,18 @@
    "name": "REAL_ADD",
    "addr": 48508,
    "group": "MATH",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "1.5 + 2.25 at HL",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "1.5 + 2.25 at HL",
-       "same": false,
+       "same": true,
        "original": [
         0,
         0,
@@ -8879,15 +8879,15 @@
         0,
         0,
         0,
-        64,
-        129
+        112,
+        130
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -8973,18 +8973,18 @@
    "name": "REAL_REVERSE_SUB",
    "addr": 48514,
    "group": "MATH",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "2.25 - 1.5 at HL",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "2.25 - 1.5 at HL",
-       "same": false,
+       "same": true,
        "original": [
         0,
         0,
@@ -8997,14 +8997,14 @@
         0,
         0,
         64,
-        129
+        128
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -9014,18 +9014,18 @@
    "name": "REAL_MULT",
    "addr": 48517,
    "group": "MATH",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "1.5 x 2.25 at HL",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "1.5 x 2.25 at HL",
-       "same": false,
+       "same": true,
        "original": [
         0,
         0,
@@ -9037,15 +9037,15 @@
         0,
         0,
         0,
-        64,
-        129
+        88,
+        130
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -9055,18 +9055,18 @@
    "name": "REAL_DIV",
    "addr": 48520,
    "group": "MATH",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "1.5 / 2.25 at HL",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "1.5 / 2.25 at HL",
-       "same": false,
+       "same": true,
        "original": [
         171,
         170,
@@ -9075,18 +9075,18 @@
         128
        ],
        "this": [
-        0,
-        0,
-        0,
-        64,
-        129
+        171,
+        170,
+        170,
+        42,
+        128
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -9124,14 +9124,14 @@
    "name": "REAL_COMPARE",
    "addr": 48526,
    "group": "MATH",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "operands unchanged",
     "A = -1, 0, 1 (1.5 against 2.25)"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "operands unchanged",
@@ -9153,9 +9153,9 @@
       },
       {
        "label": "A = -1, 0, 1 (1.5 against 2.25)",
-       "same": false,
+       "same": true,
        "original": 255,
-       "this": 0
+       "this": 255
       }
      ]
     }
@@ -9259,11 +9259,11 @@
         123
        ],
        "this": [
-        0,
-        0,
-        0,
-        64,
-        129
+        29,
+        10,
+        113,
+        86,
+        123
        ]
       }
      ]
@@ -9315,18 +9315,18 @@
    "name": "REAL_SQR",
    "addr": 48541,
    "group": "MATH",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "sqr 1.5 at HL",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "sqr 1.5 at HL",
-       "same": false,
+       "same": true,
        "original": [
         161,
         112,
@@ -9335,18 +9335,18 @@
         129
        ],
        "this": [
-        0,
-        0,
-        0,
-        64,
+        161,
+        112,
+        196,
+        28,
         129
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -9356,14 +9356,14 @@
    "name": "REAL_POWER",
    "addr": 48544,
    "group": "MATH",
-   "status": "fail",
+   "status": "partial",
    "compared": [
     "1.5 ^ 2.25 at HL",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "partial",
      "outs": [
       {
        "label": "1.5 ^ 2.25 at HL",
@@ -9376,18 +9376,18 @@
         130
        ],
        "this": [
-        0,
-        0,
-        0,
-        64,
-        129
+        233,
+        184,
+        92,
+        31,
+        130
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -9397,18 +9397,18 @@
    "name": "REAL_LOG",
    "addr": 48547,
    "group": "MATH",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "log 1.5 at HL",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "log 1.5 at HL",
-       "same": false,
+       "same": true,
        "original": [
         104,
         31,
@@ -9417,18 +9417,18 @@
         127
        ],
        "this": [
-        0,
-        0,
-        0,
-        64,
-        129
+        104,
+        31,
+        153,
+        79,
+        127
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -9438,14 +9438,14 @@
    "name": "REAL_LOG10",
    "addr": 48550,
    "group": "MATH",
-   "status": "fail",
+   "status": "partial",
    "compared": [
     "log10 1.5 at HL",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "partial",
      "outs": [
       {
        "label": "log10 1.5 at HL",
@@ -9458,18 +9458,18 @@
         126
        ],
        "this": [
-        0,
-        0,
-        0,
-        64,
-        129
+        93,
+        68,
+        81,
+        52,
+        126
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -9479,14 +9479,14 @@
    "name": "REAL_EXP",
    "addr": 48553,
    "group": "MATH",
-   "status": "fail",
+   "status": "partial",
    "compared": [
     "exp 1.5 at HL",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "partial",
      "outs": [
       {
        "label": "exp 1.5 at HL",
@@ -9499,18 +9499,18 @@
         131
        ],
        "this": [
-        0,
-        0,
-        0,
-        64,
-        129
+        51,
+        255,
+        105,
+        15,
+        131
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -9520,14 +9520,14 @@
    "name": "REAL_SIN",
    "addr": 48556,
    "group": "MATH",
-   "status": "fail",
+   "status": "partial",
    "compared": [
     "sin 1.5 (radians) at HL",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "partial",
      "outs": [
       {
        "label": "sin 1.5 (radians) at HL",
@@ -9540,18 +9540,18 @@
         128
        ],
        "this": [
-        0,
-        0,
-        0,
-        64,
-        129
+        218,
+        212,
+        91,
+        127,
+        128
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -9561,14 +9561,14 @@
    "name": "REAL_COS",
    "addr": 48559,
    "group": "MATH",
-   "status": "fail",
+   "status": "partial",
    "compared": [
     "cos 1.5 at HL",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "partial",
      "outs": [
       {
        "label": "cos 1.5 at HL",
@@ -9581,18 +9581,18 @@
         125
        ],
        "this": [
-        0,
-        0,
-        0,
-        64,
-        129
+        128,
+        170,
+        222,
+        16,
+        125
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -9602,14 +9602,14 @@
    "name": "REAL_TAN",
    "addr": 48562,
    "group": "MATH",
-   "status": "fail",
+   "status": "partial",
    "compared": [
     "tan 1.5 at HL",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "partial",
      "outs": [
       {
        "label": "tan 1.5 at HL",
@@ -9622,18 +9622,18 @@
         132
        ],
        "this": [
-        0,
-        0,
-        0,
-        64,
-        129
+        131,
+        106,
+        159,
+        97,
+        132
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }
@@ -9643,14 +9643,14 @@
    "name": "REAL_ARCTAN",
    "addr": 48565,
    "group": "MATH",
-   "status": "fail",
+   "status": "partial",
    "compared": [
     "atn 1.5 at HL",
     "carry (true: no overflow / valid)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "partial",
      "outs": [
       {
        "label": "atn 1.5 at HL",
@@ -9663,18 +9663,18 @@
         128
        ],
        "this": [
-        0,
-        0,
-        0,
-        64,
-        129
+        149,
+        94,
+        152,
+        123,
+        128
        ]
       },
       {
        "label": "carry (true: no overflow / valid)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       }
      ]
     }

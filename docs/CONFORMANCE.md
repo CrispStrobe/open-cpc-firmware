@@ -15,37 +15,37 @@ through font pixels. The original ROM is read from `CPC_REAL_ROMS` on the
 maintainer's machine; it is not part of this repository and nothing here is
 derived from its contents, only from the behaviour observed at the interface.
 
-- Firmware: `build/cpc-firmware.rom` sha256 `d9b94dbf27632ea257776837b545fd8898015b05b9043c0558532e2727cba536`
+- Firmware: `build/cpc-firmware.rom` sha256 `f8e5c6c603d78fed829d5aac0097aea3a7ce96a8f5994120f09abf1ebce2252f`
 - Reference: original 6128 firmware image, sha256 `ce133ea170940147f6c73d6c9f9e7a05be81fc8ff9aae8386011c47e593852bf` (not distributed)
 - Emulator: bw-chips wasm sha256 ef48f0e02a47
 
 ## Score
 
-**70.3%** over 244 testable entries (pass = 1, partial = 0.5, fail = 0).
+**82.8%** over 244 testable entries (pass = 1, partial = 0.5, fail = 0).
 
 | Entries | Pass | Partial | Fail | Not testable | Harness |
 |---:|---:|---:|---:|---:|---:|
-| 261 | 159 | 25 | 60 | 16 | 1 |
+| 261 | 191 | 22 | 31 | 16 | 1 |
 
 | Group | Pass | Partial | Fail | Not testable |
 |---|---:|---:|---:|---:|
-| Key Manager | 15 | 6 | 7 | 0 |
-| Text VDU | 33 | 2 | 2 | 0 |
+| Key Manager | 20 | 3 | 5 | 0 |
+| Text VDU | 34 | 2 | 1 | 0 |
 | Graphics VDU | 25 | 2 | 2 | 0 |
 | Screen pack | 18 | 5 | 12 | 0 |
 | Cassette manager | 11 | 1 | 1 | 9 |
 | Sound manager | 10 | 0 | 1 | 0 |
-| Kernel | 16 | 3 | 7 | 0 |
-| Machine pack | 10 | 0 | 2 | 2 |
-| Indirections | 4 | 1 | 8 | 0 |
-| High kernel jumpblock | 11 | 0 | 1 | 1 |
-| Maths (664/6128 table) | 6 | 5 | 17 | 4 |
+| Kernel | 24 | 1 | 1 | 0 |
+| Machine pack | 12 | 0 | 0 | 2 |
+| Indirections | 5 | 1 | 7 | 0 |
+| High kernel jumpblock | 12 | 0 | 0 | 1 |
+| Maths (664/6128 table) | 20 | 7 | 1 | 4 |
 
 ## Key Manager
 
 | Entry | Address | Result | Compared | Differences |
 |---|---|---|---|---|
-| KM INITIALISE | &BB00 | partial | KM GET DELAY H,L back to the defaults; key buffer empty (KM READ CHAR carry false); translation table default (key 69); shift and caps lock off (KM GET STATE) | translation table default (key 69): original 97, this 69 |
+| KM INITIALISE | &BB00 | pass | KM GET DELAY H,L back to the defaults; key buffer empty (KM READ CHAR carry false); translation table default (key 69); shift and caps lock off (KM GET STATE) |  |
 | KM RESET | &BB03 | pass | key buffer emptied (KM READ CHAR carry false) |  |
 | KM WAIT CHAR | &BB06 | pass | returned character: A, carry true; typed key "a": A, carry true |  |
 | KM READ CHAR | &BB09 | pass | empty buffer: carry false; returned character: A, carry |  |
@@ -58,14 +58,14 @@ derived from its contents, only from the behaviour observed at the interface.
 | KM TEST KEY | &BB1E | pass | held key: zero false; C bits 5 and 7 (shift, control); key up: zero true |  |
 | KM GET STATE | &BB21 | pass | default H (caps lock), L (shift lock); after KM SET LOCKS |  |
 | KM GET JOYSTICK | &BB24 | pass | H (joystick 0), A (= H); nothing pressed: H, L |  |
-| KM SET TRANSLATE | &BB27 | partial | KM GET TRANSLATE reads it back; typing the key gives it | KM GET TRANSLATE reads it back: original 90, this 69 |
-| KM GET TRANSLATE | &BB2A | fail | default translations of keys 69, 66, 18, 47, 0, 79 | default translations of keys 69, 66, 18, 47, 0, 79: original [97,252,13,32,240,127], this [69,66,18,47,0,79] |
-| KM SET SHIFT | &BB2D | fail | KM GET SHIFT reads it back | KM GET SHIFT reads it back: original 35, this 69 |
-| KM GET SHIFT | &BB30 | fail | default shifted translations of keys 69, 66, 18, 47, 0, 79 | default shifted translations of keys 69, 66, 18, 47, 0, 79: original [65,252,13,32,244,127], this [69,66,18,47,0,79] |
-| KM SET CONTROL | &BB33 | fail | KM GET CONTROL reads it back | KM GET CONTROL reads it back: original 25, this 69 |
-| KM GET CONTROL | &BB36 | fail | default control translations of keys 69, 66, 18, 47, 0, 79 | default control translations of keys 69, 66, 18, 47, 0, 79: original [1,252,13,255,248,127], this [69,66,18,47,0,79] |
-| KM SET REPEAT | &BB39 | partial | repeat off: zero true; repeat on: zero false | repeat off: zero true: original 1, this 0 |
-| KM GET REPEAT | &BB3C | fail | default repeat flags (zero) of keys 69, 66, 18, 47, 0, 79 | default repeat flags (zero) of keys 69, 66, 18, 47, 0, 79: original [0,1,1,0,0,0], this [0,0,0,0,0,0] |
+| KM SET TRANSLATE | &BB27 | pass | KM GET TRANSLATE reads it back; typing the key gives it |  |
+| KM GET TRANSLATE | &BB2A | fail | default translations of keys 69, 66, 18, 47, 0, 79 | default translations of keys 69, 66, 18, 47, 0, 79: original [97,252,13,32,240,127], this [97,252,13,32,11,127] |
+| KM SET SHIFT | &BB2D | pass | KM GET SHIFT reads it back |  |
+| KM GET SHIFT | &BB30 | fail | default shifted translations of keys 69, 66, 18, 47, 0, 79 | default shifted translations of keys 69, 66, 18, 47, 0, 79: original [65,252,13,32,244,127], this [65,252,13,32,11,127] |
+| KM SET CONTROL | &BB33 | pass | KM GET CONTROL reads it back |  |
+| KM GET CONTROL | &BB36 | fail | default control translations of keys 69, 66, 18, 47, 0, 79 | default control translations of keys 69, 66, 18, 47, 0, 79: original [1,252,13,255,248,127], this [1,252,13,255,255,127] |
+| KM SET REPEAT | &BB39 | pass | repeat off: zero true; repeat on: zero false |  |
+| KM GET REPEAT | &BB3C | fail | default repeat flags (zero) of keys 69, 66, 18, 47, 0, 79 | default repeat flags (zero) of keys 69, 66, 18, 47, 0, 79: original [0,1,1,0,0,0], this [0,1,0,0,0,0] |
 | KM SET DELAY | &BB3F | pass | KM GET DELAY H, L |  |
 | KM GET DELAY | &BB42 | pass | defaults H (start delay), L (repeat period) |  |
 | KM ARM BREAK | &BB45 | pass | ESC while armed: the characters read (A, carry of two reads) |  |
@@ -79,7 +79,7 @@ derived from its contents, only from the behaviour observed at the interface.
 | Entry | Address | Result | Compared | Differences |
 |---|---|---|---|---|
 | TXT INITIALISE | &BB4E | pass | pen, paper back to 1, 0; cursor home (H, L); window is the whole screen (H, L, D, E, carry); no user matrix table (carry false) |  |
-| TXT RESET | &BB51 | partial | control code table: parameter counts of codes 0-31; printing still works (cursor moved, H, L) | control code table: parameter counts of codes 0-31: original [0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,9,4,0,..., this [1,13,0,2,7,9,10,0,3,9,9,0,15,15,10,15,9,15,15,10,15,15,0... |
+| TXT RESET | &BB51 | partial | control code table: parameter counts of codes 0-31; printing still works (cursor moved, H, L) | control code table: parameter counts of codes 0-31: original [0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,9,4,0,..., this [1,13,0,11,0,9,6,6,3,3,9,9,13,15,6,15,9,15,15,3,15,15,0,0... |
 | TXT VDU ENABLE | &BB54 | pass | characters print again (cursor H, L); TXT ASK STATE bit 7 clear |  |
 | TXT VDU DISABLE | &BB57 | pass | characters are not printed (cursor H, L); TXT ASK STATE bit 7 set; the cell stays blank (TXT RD CHAR A) |  |
 | TXT OUTPUT | &BB5A | partial | cursor after one character (H, L); character read back (A, carry); control code 31 (LOCATE 7,4); wrap to the next line (cursor H, L); second character on the next line; LF on the last line scrolls: cursor H, L; the text moved up a line; screen memory &C000-&FFFF (published layout): user character, then inverse (code 24); code 12 clears the window and homes the cursor | LF on the last line scrolls: cursor H, L: original [1,26], this [1,25]<br>the text moved up a line: original 32, this 65 |
@@ -111,9 +111,9 @@ derived from its contents, only from the behaviour observed at the interface.
 | TXT SET MATRIX | &BBA8 | pass | not user-definable: carry false; user-definable: carry true; screen memory &C000-&FFFF (published layout) |  |
 | TXT SET M TABLE | &BBAB | pass | first table: carry false (no previous table); second: carry true, A = previous first character, HL = previous table; TXT GET M TABLE: carry, A, HL |  |
 | TXT GET M TABLE | &BBAE | pass | no table: carry false; table: carry true, A first character, HL address |  |
-| TXT GET CONTROLS | &BBB1 | fail | table of 32 three-byte entries: parameter counts | table of 32 three-byte entries: parameter counts: original [0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,9,4,0,..., this [1,13,0,2,7,9,10,0,3,9,9,0,15,15,10,15,9,15,15,10,15,15,0... |
+| TXT GET CONTROLS | &BBB1 | fail | table of 32 three-byte entries: parameter counts | table of 32 three-byte entries: parameter counts: original [0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,9,4,0,..., this [1,13,0,11,0,9,6,6,3,3,9,9,13,15,6,15,9,15,15,3,15,15,0,0... |
 | TXT STR SELECT | &BBB4 | pass | previous stream in A; each stream keeps its pen |  |
-| TXT SWAP STREAMS | &BBB7 | fail | pens of streams 0 and 1 swapped | pens of streams 0 and 1 swapped: original [3,2], this [2,3] |
+| TXT SWAP STREAMS | &BBB7 | pass | pens of streams 0 and 1 swapped |  |
 | TXT ASK STATE | &BD40 | pass | after SCR SET MODE: A |  |
 
 ## Graphics VDU
@@ -240,25 +240,25 @@ derived from its contents, only from the behaviour observed at the interface.
 | KL CHOKE OFF | &BCC8 | pass | frame flyback events stopped (calls during the wait after it); B = ROM select of the foreground program |  |
 | KL ROM WALK | &BCCB | pass | no background ROMs: DE, HL unchanged |  |
 | KL INIT BACK | &BCCE | pass | slot 7 is not a background ROM: DE, HL unchanged |  |
-| KL LOG EXT | &BCD1 | fail | the command is found: carry, HL (routine), C (ROM select) | the command is found: carry, HL (routine), C (ROM select): original [1,21506,255], this [0,21552,0] |
-| KL FIND COMMAND | &BCD4 | fail | a logged command: carry true, HL (its jumpblock entry), C (&FF: RAM) | a logged command: carry true, HL (its jumpblock entry), C (&FF: RAM): original [1,21506,255], this [0,21552,0] |
-| KL NEW FRAME FLY | &BCD7 | fail | routine runs every frame (about 10 calls in 10/50 s) | routine runs every frame (about 10 calls in 10/50 s): original true, this false |
-| KL ADD FRAME FLY | &BCDA | fail | about 10 calls in 10/50 s | about 10 calls in 10/50 s: original true, this false |
+| KL LOG EXT | &BCD1 | pass | the command is found: carry, HL (routine), C (ROM select) |  |
+| KL FIND COMMAND | &BCD4 | pass | a logged command: carry true, HL (its jumpblock entry), C (&FF: RAM) |  |
+| KL NEW FRAME FLY | &BCD7 | pass | routine runs every frame (about 10 calls in 10/50 s) |  |
+| KL ADD FRAME FLY | &BCDA | pass | about 10 calls in 10/50 s |  |
 | KL DEL FRAME FLY | &BCDD | pass | no calls after the removal |  |
 | KL NEW FAST TICKER | &BCE0 | pass | routine runs 300 times a second (about 60 calls in 10/50 s) |  |
 | KL ADD FAST TICKER | &BCE3 | pass | about 60 calls in 10/50 s |  |
 | KL DEL FAST TICKER | &BCE6 | pass | no calls after the removal |  |
-| KL ADD TICKER | &BCE9 | pass | first after 5/50 s, then every 10/50 s: 5 calls in 1 s |  |
-| KL DEL TICKER | &BCEC | partial | found: carry true, DE = count left (about 190); not in the list: carry false | found: carry true, DE = count left (about 190): original [1,false], this [0,false] |
-| KL INIT EVENT | &BCEF | fail | HL = address after the 7-byte block; the kicked event runs (one call) | HL = address after the 7-byte block: original 7, this 0<br>the kicked event runs (one call): original 1, this 0 |
-| KL EVENT | &BCF2 | partial | a synchronous event waits for KL NEXT SYNC: carry, HL; and has not run on its own | a synchronous event waits for KL NEXT SYNC: carry, HL: original [1,21792], this [0,0] |
+| KL ADD TICKER | &BCE9 | fail | first after 5/50 s, then every 10/50 s: 5 calls in 1 s | first after 5/50 s, then every 10/50 s: 5 calls in 1 s: original false, this true |
+| KL DEL TICKER | &BCEC | partial | found: carry true, DE = count left (about 190); not in the list: carry false | found: carry true, DE = count left (about 190): original [1,false], this [1,true] |
+| KL INIT EVENT | &BCEF | pass | HL = address after the 7-byte block; the kicked event runs (one call) |  |
+| KL EVENT | &BCF2 | pass | a synchronous event waits for KL NEXT SYNC: carry, HL; and has not run on its own |  |
 | KL SYNC RESET | &BCF5 | pass | queue emptied: KL NEXT SYNC carry false |  |
 | KL DEL SYNCHRONOUS | &BCF8 | pass | event removed: KL NEXT SYNC carry false |  |
 | KL NEXT SYNC | &BCFB | pass | nothing pending: carry false |  |
-| KL DO SYNC | &BCFE | partial | the routine ran once; the queue is empty afterwards | the routine ran once: original 1, this 0 |
-| KL DONE SYNC | &BD01 | fail | kicked twice: still pending after one run (carry, HL) | kicked twice: still pending after one run (carry, HL): original [1,21792], this [0,0] |
+| KL DO SYNC | &BCFE | pass | the routine ran once; the queue is empty afterwards |  |
+| KL DONE SYNC | &BD01 | pass | kicked twice: still pending after one run (carry, HL) |  |
 | KL EVENT DISABLE | &BD04 | pass | normal synchronous events held back: KL NEXT SYNC carry |  |
-| KL EVENT ENABLE | &BD07 | fail | released: KL NEXT SYNC carry, HL | released: KL NEXT SYNC carry, HL: original [1,21792], this [0,0] |
+| KL EVENT ENABLE | &BD07 | pass | released: KL NEXT SYNC carry, HL |  |
 | KL DISARM EVENT | &BD0A | pass | disarmed events are not kicked: carry false |  |
 | KL TIME PLEASE | &BD0D | pass | DEHL counts 300 a second (difference over 1 s) |  |
 | KL TIME SET | &BD10 | pass | KL TIME PLEASE close to the value set |  |
@@ -276,12 +276,12 @@ derived from its contents, only from the behaviour observed at the interface.
 | MC CLEAR INKS | &BD22 | pass | gate array border and all 16 inks |  |
 | MC SET INKS | &BD25 | pass | gate array border and inks 0-15 |  |
 | MC RESET PRINTER | &BD28 | untestable | no documented exit state; affects the printer port only |  |
-| MC PRINT CHAR | &BD2B | fail | printer not busy: carry true | printer not busy: carry true: original 1, this 0 |
+| MC PRINT CHAR | &BD2B | pass | printer not busy: carry true |  |
 | MC BUSY PRINTER | &BD2E | pass | carry (busy) as the port reads |  |
 | MC SEND PRINTER | &BD31 | untestable | no documented exit state; the byte only shows on the printer port |  |
 | MC SOUND REGISTER | &BD34 | pass | sound chip R2, R3 |  |
 | JUMP RESTORE | &BD37 | pass | the jumpblock works after it (cursor H, L) |  |
-| MC PRINT TRANSLATION | &BD58 | fail | table accepted: carry true | table accepted: carry true: original 1, this 0 |
+| MC PRINT TRANSLATION | &BD58 | pass | table accepted: carry true |  |
 
 ## Indirections
 
@@ -299,7 +299,7 @@ derived from its contents, only from the behaviour observed at the interface.
 | SCR WRITE | &BDE8 | fail | byte at &C000 | byte at &C000: original 34, this 0 |
 | SCR MODE CLEAR | &BDEB | harness | screen cleared | screen cleared: original "timeout", this 63759 |
 | KM TEST KEY IND | &BDEE | pass | held key: zero false; key up: zero true |  |
-| MC WAIT PRINTER | &BDF1 | fail | printer not busy: carry true | printer not busy: carry true: original 1, this 0 |
+| MC WAIT PRINTER | &BDF1 | pass | printer not busy: carry true |  |
 | KM SCAN KEYS | &BDF4 | pass | returns; no key appears from nothing (carry false) |  |
 
 ## High kernel jumpblock
@@ -317,7 +317,7 @@ derived from its contents, only from the behaviour observed at the interface.
 | KL ROM DESELECT | &B918 | pass | C = the ROM that was selected (7) |  |
 | KL LDIR | &B91B | pass | bytes copied; HL, DE, BC as after LDIR |  |
 | KL LDDR | &B91E | pass | bytes copied; HL, DE, BC as after LDDR |  |
-| KL POLL SYNCHRONOUS | &B921 | fail | carry false with none pending, true with one | carry false with none pending, true with one: original [0,1], this [0,0] |
+| KL POLL SYNCHRONOUS | &B921 | pass | carry false with none pending, true with one |  |
 | KL SCAN NEEDED | &B92A | untestable | no documented exit state; only makes the next interrupt scan the keyboard |  |
 
 ## Maths (664/6128 table)
@@ -325,34 +325,34 @@ derived from its contents, only from the behaviour observed at the interface.
 | Entry | Address | Result | Compared | Differences |
 |---|---|---|---|---|
 | REAL MOVE | &BD61 | pass | the real from DE copied to HL; carry (true: no overflow / valid); HL |  |
-| INTEGER TO REAL | &BD64 | fail | -1234 as a real at DE; HL = the real | -1234 as a real at DE: original [0,0,64,154,139], this [0,0,0,16,130]<br>HL = the real: original 24072, this 1234 |
-| BINARY TO REAL | &BD67 | fail | the 4-byte binary at HL as a real | the 4-byte binary at HL as a real: original [0,0,228,64,142], this [57,48,0,0,0] |
-| REAL TO INTEGER | &BD6A | partial | operand unchanged; carry (true: no overflow / valid); HL = rounded integer | carry (true: no overflow / valid): original 1, this 0<br>HL = rounded integer: original 2, this 24064 |
-| REAL TO BINARY | &BD6D | partial | the 4-byte binary at HL; carry (true: no overflow / valid); B = sign | the 4-byte binary at HL: original [2,0,0,0,129], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
-| REAL FIX | &BD70 | partial | the real truncated towards zero, as a binary at HL; B = sign | the real truncated towards zero, as a binary at HL: original [1,0,0,0,129], this [0,0,0,64,129] |
-| REAL INT | &BD73 | partial | the real rounded down, as a binary at HL; B = sign | the real rounded down, as a binary at HL: original [1,0,0,0,129], this [0,0,0,64,129] |
+| INTEGER TO REAL | &BD64 | pass | -1234 as a real at DE; HL = the real |  |
+| BINARY TO REAL | &BD67 | pass | the 4-byte binary at HL as a real |  |
+| REAL TO INTEGER | &BD6A | pass | operand unchanged; carry (true: no overflow / valid); HL = rounded integer |  |
+| REAL TO BINARY | &BD6D | pass | the 4-byte binary at HL; carry (true: no overflow / valid); B = sign |  |
+| REAL FIX | &BD70 | pass | the real truncated towards zero, as a binary at HL; B = sign |  |
+| REAL INT | &BD73 | pass | the real rounded down, as a binary at HL; B = sign |  |
 | REAL PREPARE | &BD76 | untestable | internal subroutine of the BASIC number formatter; no documented entry and exit conditions |  |
-| REAL TIMES 10 A | &BD79 | fail | the real times 10^A (A = 2); carry (true: no overflow / valid) | the real times 10^A (A = 2): original [0,0,0,22,136], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
-| REAL ADD | &BD7C | fail | 1.5 + 2.25 at HL; carry (true: no overflow / valid) | 1.5 + 2.25 at HL: original [0,0,0,112,130], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
+| REAL TIMES 10 A | &BD79 | pass | the real times 10^A (A = 2); carry (true: no overflow / valid) |  |
+| REAL ADD | &BD7C | pass | 1.5 + 2.25 at HL; carry (true: no overflow / valid) |  |
 | REAL RND | &BD7F | pass | carry true and HL kept, each call; each result is a real in [0, 1): sign clear, exponent <= &80; three calls give three different values; A = the result's top mantissa byte (the interface says A corrupt; programs use it as a random byte); REAL RND(0) then gives the last value again |  |
-| REAL REVERSE SUB | &BD82 | fail | 2.25 - 1.5 at HL; carry (true: no overflow / valid) | 2.25 - 1.5 at HL: original [0,0,0,64,128], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
-| REAL MULT | &BD85 | fail | 1.5 x 2.25 at HL; carry (true: no overflow / valid) | 1.5 x 2.25 at HL: original [0,0,0,88,130], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
-| REAL DIV | &BD88 | fail | 1.5 / 2.25 at HL; carry (true: no overflow / valid) | 1.5 / 2.25 at HL: original [171,170,170,42,128], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
+| REAL REVERSE SUB | &BD82 | pass | 2.25 - 1.5 at HL; carry (true: no overflow / valid) |  |
+| REAL MULT | &BD85 | pass | 1.5 x 2.25 at HL; carry (true: no overflow / valid) |  |
+| REAL DIV | &BD88 | pass | 1.5 / 2.25 at HL; carry (true: no overflow / valid) |  |
 | REAL RND0 | &BD8B | pass | the last random value again, carry |  |
-| REAL COMPARE | &BD8E | partial | operands unchanged; A = -1, 0, 1 (1.5 against 2.25) | A = -1, 0, 1 (1.5 against 2.25): original 255, this 0 |
+| REAL COMPARE | &BD8E | pass | operands unchanged; A = -1, 0, 1 (1.5 against 2.25) |  |
 | REAL NEG | &BD91 | pass | -1.5 at HL |  |
 | REAL SGN | &BD94 | pass | operand unchanged; A = signum |  |
-| SET ANGLE MODE | &BD97 | fail | SIN in degrees afterwards (sin 1.5 degrees) | SIN in degrees afterwards (sin 1.5 degrees): original [30,10,113,86,123], this [0,0,0,64,129] |
+| SET ANGLE MODE | &BD97 | fail | SIN in degrees afterwards (sin 1.5 degrees) | SIN in degrees afterwards (sin 1.5 degrees): original [30,10,113,86,123], this [29,10,113,86,123] |
 | REAL PI | &BD9A | pass | pi at HL; carry (true: no overflow / valid) |  |
-| REAL SQR | &BD9D | fail | sqr 1.5 at HL; carry (true: no overflow / valid) | sqr 1.5 at HL: original [161,112,196,28,129], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
-| REAL POWER | &BDA0 | fail | 1.5 ^ 2.25 at HL; carry (true: no overflow / valid) | 1.5 ^ 2.25 at HL: original [234,184,92,31,130], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
-| REAL LOG | &BDA3 | fail | log 1.5 at HL; carry (true: no overflow / valid) | log 1.5 at HL: original [104,31,153,79,127], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
-| REAL LOG10 | &BDA6 | fail | log10 1.5 at HL; carry (true: no overflow / valid) | log10 1.5 at HL: original [92,68,81,52,126], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
-| REAL EXP | &BDA9 | fail | exp 1.5 at HL; carry (true: no overflow / valid) | exp 1.5 at HL: original [50,255,105,15,131], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
-| REAL SIN | &BDAC | fail | sin 1.5 (radians) at HL; carry (true: no overflow / valid) | sin 1.5 (radians) at HL: original [217,212,91,127,128], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
-| REAL COS | &BDAF | fail | cos 1.5 at HL; carry (true: no overflow / valid) | cos 1.5 at HL: original [120,170,222,16,125], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
-| REAL TAN | &BDB2 | fail | tan 1.5 at HL; carry (true: no overflow / valid) | tan 1.5 at HL: original [143,106,159,97,132], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
-| REAL ARCTAN | &BDB5 | fail | atn 1.5 at HL; carry (true: no overflow / valid) | atn 1.5 at HL: original [147,94,152,123,128], this [0,0,0,64,129]<br>carry (true: no overflow / valid): original 1, this 0 |
+| REAL SQR | &BD9D | pass | sqr 1.5 at HL; carry (true: no overflow / valid) |  |
+| REAL POWER | &BDA0 | partial | 1.5 ^ 2.25 at HL; carry (true: no overflow / valid) | 1.5 ^ 2.25 at HL: original [234,184,92,31,130], this [233,184,92,31,130] |
+| REAL LOG | &BDA3 | pass | log 1.5 at HL; carry (true: no overflow / valid) |  |
+| REAL LOG10 | &BDA6 | partial | log10 1.5 at HL; carry (true: no overflow / valid) | log10 1.5 at HL: original [92,68,81,52,126], this [93,68,81,52,126] |
+| REAL EXP | &BDA9 | partial | exp 1.5 at HL; carry (true: no overflow / valid) | exp 1.5 at HL: original [50,255,105,15,131], this [51,255,105,15,131] |
+| REAL SIN | &BDAC | partial | sin 1.5 (radians) at HL; carry (true: no overflow / valid) | sin 1.5 (radians) at HL: original [217,212,91,127,128], this [218,212,91,127,128] |
+| REAL COS | &BDAF | partial | cos 1.5 at HL; carry (true: no overflow / valid) | cos 1.5 at HL: original [120,170,222,16,125], this [128,170,222,16,125] |
+| REAL TAN | &BDB2 | partial | tan 1.5 at HL; carry (true: no overflow / valid) | tan 1.5 at HL: original [143,106,159,97,132], this [131,106,159,97,132] |
+| REAL ARCTAN | &BDB5 | partial | atn 1.5 at HL; carry (true: no overflow / valid) | atn 1.5 at HL: original [147,94,152,123,128], this [149,94,152,123,128] |
 | REAL INTERNAL 1 | &BDB8 | untestable | internal subroutine; no documented entry and exit conditions |  |
 | REAL INTERNAL 2 | &BDBB | untestable | internal subroutine; no documented entry and exit conditions |  |
 | REAL INTERNAL 3 | &BDBE | untestable | internal subroutine; no documented entry and exit conditions |  |
