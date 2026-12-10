@@ -26,9 +26,11 @@ cur_shown       = 0xB80B        ; 1 while the cursor blob is on the screen
 cur_addr        = 0xB80C        ; 2: cell address of the blob
 cur_xor         = 0xB80E        ; byte the blob was drawn with
 key_prev        = 0xB810        ; 10 matrix columns, previous scan (active low)
-key_now         = 0xB820        ; 10 matrix columns, current scan
-kb_head         = 0xB82A        ; key buffer: next character to read 0..15
-kb_tail         = 0xB82B        ;   next free place 0..15 (empty when equal)
+key_hit         = key_prev + 10 ; 10 columns: keys seen going down that KM TEST
+                                ;   KEY has not reported yet (bit = 1)
+key_now         = 0xB824        ; 10 matrix columns, current scan
+kb_head         = 0xB82E        ; key buffer: next character to read 0..15
+kb_tail         = 0xB82F        ;   next free place 0..15 (empty when equal)
 gra_x           = 0xB830        ; graphics position, user coordinates
 gra_y           = 0xB832        ;   (relative to the origin)
 gra_pen         = 0xB834
@@ -595,6 +597,10 @@ ks_col:
         push    hl
         push    de
         ld      b, a
+        ld      de, #10         ; remember them for KM TEST KEY (key_hit)
+        add     hl, de
+        or      (hl)
+        ld      (hl), a
         ld      d, #0           ; line
 ks_bit:
         srl     b
@@ -711,41 +717,72 @@ krc_none:
         or      a
         ret
 
-; Z clear if the key with index A (column * 8 + line) is down in key_now.
+; A = 1 (Z clear) if the key with index A (column * 8 + line) is down in
+; key_now, or went down at a scan since KM TEST KEY last asked about it (a
+; tap shorter than the caller's polling interval is still seen, once); else
+; A = 0 (Z set). Clears the key's key_hit bit. Keeps BC, DE, HL.
 key_is_down:
         push    bc
+        push    de
         push    hl
         ld      c, a
         srl     a
         srl     a
         srl     a
-        ld      hl, #key_now
-        add     a, l
-        ld      l, a
-        jr      nc, kid_nc
-        inc     h
-kid_nc:
+        ld      e, a            ; DE = column
+        ld      d, #0
         ld      a, c
         and     #7
         ld      b, a
-        ld      a, (hl)
+        ld      a, #1
         inc     b
 kid_shift:
         dec     b
-        jr      z, kid_bit
-        rrca
+        jr      z, kid_mask
+        add     a, a
         jr      kid_shift
-kid_bit:
+kid_mask:
+        ld      c, a            ; C = the key's bit
+        ld      hl, #key_now
+        add     hl, de
+        ld      a, (hl)
         cpl
-        and     #1
+        and     c
+        ld      b, a            ; B <> 0 while it is down
+        ld      hl, #key_hit
+        add     hl, de
+        ld      a, i            ; P/V = interrupts enabled
+        push    af
+        di                      ; the scan sets key_hit bits
+        ld      a, (hl)
+        and     c
+        or      b
+        ld      b, a
+        ld      a, c
+        cpl
+        and     (hl)
+        ld      (hl), a
+        pop     af
+        jp      po, kid_di
+        ei
+kid_di:
+        ld      a, b
+        or      a
+        jr      z, kid_out
+        ld      a, #1
+kid_out:
+        or      a
         pop     hl
+        pop     de
         pop     bc
         ret
 
 ; KM TEST KEY: A = key number (column * 8 + line). Returns Z clear if the
 ; key is down, and C = &20 while Shift is held (B is preserved). The state is
 ; that of the last keyboard scan, which the interrupt makes every 1/50 s, so
-; this is cheap enough to poll (ESC, key 66, for a break).
+; this is cheap enough to poll (ESC, key 66, for a break). A key that went
+; down since the last KM TEST KEY for it reads as down once, even if it is
+; up again: a short tap is not lost between two polls.
 km_test_key:
         push    hl
         call    key_is_down
@@ -759,11 +796,13 @@ km_test_key:
         pop     hl
         ret
 
-; KM WAIT CHAR: wait for a character, return it in A.
+; KM WAIT CHAR: wait for a character, return it in A. A caller that waits
+; for typed input has seen the keys typed so far: they are not also reported
+; to a later KM TEST KEY as taps (INKEY(n) right after RUN).
 km_wait_char:
         call    km_read_char
         jr      nc, km_wait_char
-        ret
+        jp      hit_clear
 
 ; ---- screen mode -------------------------------------------------------------
 ; Mode 0: 160 x 200, 16 pens, 2 pixels a byte, 20 text columns.
@@ -4271,13 +4310,44 @@ km_get_joystick:
         and     #0x3F
         ld      h, a
         ret
-; KM FLUSH (and KM RESET, KM INITIALISE): empty the key buffer.
+; KM FLUSH (and KM RESET, KM INITIALISE): empty the key buffer and forget
+; the taps KM TEST KEY has not reported.
 km_flush:
         push    af
+        push    bc
+        push    hl
+        ld      a, i            ; P/V = interrupts enabled
+        push    af
+        di
         ld      a, (kb_tail)
         ld      (kb_head), a
         xor     a
         ld      (kpend), a
+        pop     af
+        jp      po, 1$
+        ei
+1$:     pop     hl
+        pop     bc
+        pop     af
+; Forget the taps KM TEST KEY has not reported. Keeps every register.
+hit_clear:
+        push    af
+        push    bc
+        push    hl
+        ld      a, i            ; P/V = interrupts enabled
+        push    af
+        di
+        ld      hl, #key_hit
+        ld      b, #10
+        xor     a
+1$:     ld      (hl), a
+        inc     hl
+        djnz    1$
+        pop     af
+        jp      po, 2$
+        ei
+2$:     pop     hl
+        pop     bc
         pop     af
         ret
 ; SOUND HOLD: stop all sound where it is; carry set if any was playing.

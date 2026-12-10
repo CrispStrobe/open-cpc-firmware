@@ -43,13 +43,16 @@ Milestone 3:
   graphics cursor to the origin
 - keyboard matrix scan through the PPI and sound chip, with Shift; the
   interrupt scans every 1/50 s, so KM TEST KEY is cheap to poll (ESC is key
-  66), and puts every key that went down in a 16-character key buffer, one
+  66), and reports a key that went down since it was last asked about that
+  key once even if it is up again, so a short tap (a front end's ESC button)
+  is not lost between two polls (KM WAIT CHAR, which reads typed input,
+  forgets them); the interrupt also puts every key that went down in a 16-character key buffer, one
   scan later, as its character with Shift if either scan saw Shift down (a
   Shift the matrix shows a scan after the key still applies), which KM READ
   CHAR / WAIT CHAR / READ KEY / WAIT KEY take from, so keys typed while a program is
   busy are not lost (no auto-repeat yet); ESC reads as `&FC`, as the
   documented key table has it; KM FLUSH, KM RESET and KM INITIALISE empty
-  the buffer; KM GET JOYSTICK (matrix columns 9 and 6)
+  the buffer (and forget unreported taps); KM GET JOYSTICK (matrix columns 9 and 6)
 - 300 Hz interrupt time base; MC WAIT FLYBACK (frame flyback on PPI port B)
 - inks with two colours that flash (SCR SET INK, SCR SET BORDER with B and
   C; SCR SET FLASHING, default 10/50 s each), SCR GET INK / GET BORDER /

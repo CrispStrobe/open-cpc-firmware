@@ -115,6 +115,50 @@ test('KM TEST KEY reports a held key and TXT GET CURSOR the cursor', async () =>
     assert.deepEqual([M._bw_mem_read(h, 0x4001), M._bw_mem_read(h, 0x4002)], [4, 3], 'cursor column 4, row 3');
 });
 
+// A front end that taps ESC holds it for a frame or two. A program that
+// looks at the key less often than that (BASIC between long statements)
+// must still see the tap: KM TEST KEY reports a key that went down since it
+// was last asked about that key once, even when the key is up again.
+test('KM TEST KEY reports a short tap made between two polls, once', async () => {
+    const fixture = new Uint8Array(await readFile(new URL('build/poll-rom.rom', root)));
+    const {M, h, run} = await boot({upper0: fixture});
+    const ask = request => {
+        const done = M._bw_mem_read(h, 0x4001);
+        M._bw_mem_write(h, 0x4003, request);
+        run(1);
+        assert.equal(M._bw_mem_read(h, 0x4001), (done + 1) & 255, 'the request was served');
+        return M._bw_mem_read(h, 0x4000);
+    };
+    run(5);
+    assert.equal(ask(1), 0, 'ESC up');
+    M._bw_key_down(h, 0x03); // chips: ESC is key code 3
+    run(1);
+    M._bw_key_up(h, 0x03);
+    run(10);
+    assert.equal(ask(1), 1, 'the tap, released long ago, is reported');
+    assert.equal(ask(1), 0, 'once');
+    M._bw_key_down(h, 0x03);
+    run(3);
+    assert.equal(ask(1), 1, 'held: down');
+    assert.equal(ask(1), 1, 'still down');
+    M._bw_key_up(h, 0x03);
+    run(5);
+    assert.equal(ask(1), 0, 'released after it was reported: up');
+    M._bw_key_down(h, 0x03);
+    run(1);
+    M._bw_key_up(h, 0x03);
+    run(5);
+    ask(2);
+    assert.equal(ask(1), 0, 'KM FLUSH forgets an unreported tap');
+    M._bw_key_down(h, 0x03);
+    run(1);
+    M._bw_key_up(h, 0x03);
+    run(5);
+    ask(3);
+    assert.equal(M._bw_mem_read(h, 0x4002), 0xFC, 'KM WAIT CHAR reads the tap as &FC');
+    assert.equal(ask(1), 0, 'a key KM WAIT CHAR has read is not reported as a tap as well');
+});
+
 test('SOUND QUEUE plays a tone for its duration and queues a second one behind it', async () => {
     const fixture = new Uint8Array(await readFile(new URL('build/sound-rom.rom', root)));
     const {M, h, run} = await boot({upper0: fixture});
