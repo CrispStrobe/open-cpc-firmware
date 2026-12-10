@@ -25,6 +25,7 @@ fc_rom          = 0xB570        ;    and ROM byte
 fg_rom          = 0xB571        ; the foreground ROM (SIDE CALL)
 ext_list        = 0xB572        ; RSXs, newest first
 fcmd_name       = 0xB574        ; 2: KL FIND COMMAND's name
+bk_map          = 0xB576        ; 2: the background ROMs started (bit n: ROM n)
 
 EV_DISARMED     = 0xC0          ; -64
 
@@ -578,28 +579,71 @@ kl_log_ext:
         ret
 
 ; KL FIND COMMAND: HL = a name (bit 7 set on its last character). Carry
-; true, HL = the routine's jumpblock entry and C = &FF (RAM) if an RSX has
-; it; carry false otherwise. (Background ROMs are not walked yet.)
+; true, HL = the routine's jumpblock entry and C = its ROM select (&FF for an
+; RSX in RAM): the RSXs first, newest first, then the background ROMs that
+; KL ROM WALK / KL INIT BACK started, lowest ROM first. Carry false if none
+; has it. (Foreground ROMs are not searched.)
 kl_find_command:
-        ld      (fcmd_name), hl ; the name
+        ld      (fcmd_name), hl
         ld      hl, (ext_list)
 1$:     ld      a, h
         or      l
-        ret     z               ; carry false (or a above clears it)
+        jr      z, 5$
         push    hl
         inc     hl
         inc     hl
         ld      e, (hl)
         inc     hl
-        ld      d, (hl)         ; DE = the command table
-        ex      de, hl
+        ld      d, (hl)
+        ex      de, hl          ; the command table
+        call    fc_scan
+        pop     de
+        ld      c, #0xFF
+        ret     c
+        ex      de, hl          ; the next RSX
+        ld      a, (hl)
+        inc     hl
+        ld      h, (hl)
+        ld      l, a
+        jr      1$
+5$:     ld      c, #0           ; the background ROMs
+6$:     ld      hl, (bk_map)
+        ld      b, c
+        inc     b
+7$:     srl     h
+        rr      l
+        djnz    7$              ; carry = bit C
+        jr      nc, 8$
+        push    bc
+        call    hk_rom_select - hk_rom + HK
+        push    bc
+        ld      hl, #0xC004     ; its command table
+        call    fc_scan
+        pop     bc
+        push    af
+        push    hl
+        call    hk_rom_deselect - hk_rom + HK
+        pop     hl
+        pop     af
+        pop     bc
+        ret     c
+8$:     inc     c
+        ld      a, c
+        cp      #16
+        jr      c, 6$
+        or      a
+        ret
+
+; HL = a command table: carry and HL = the jumpblock entry of the name at
+; fcmd_name, carry false if it is not there. A, BC, DE corrupt.
+fc_scan:
         ld      c, (hl)
         inc     hl
         ld      b, (hl)         ; BC = the name table
         inc     hl              ; HL = jumpblock entry 0
 2$:     ld      a, (bc)
         or      a
-        jr      z, 5$           ; end of this table
+        ret     z               ; the end: carry false
         ld      de, (fcmd_name)
 3$:     ld      a, (de)         ; compare one name
         push    hl
@@ -626,16 +670,64 @@ kl_find_command:
         inc     hl
         inc     hl
         jr      2$
-5$:     pop     hl              ; the next RSX
-        ld      a, (hl)
-        inc     hl
-        ld      h, (hl)
-        ld      l, a
-        jr      1$
 6$:     ld      a, (de)         ; the name must end here too
         or      a
         jp      p, 4$
-        pop     de
-        ld      c, #0xFF
         scf
+        ret
+
+; KL INIT BACK: C = a ROM (0-15), DE / HL = the lowest / highest bytes of
+; the memory pool. A background ROM there (not the foreground one) gets its
+; initialisation entry called (&C006, its ROM on, the lower ROM off), which
+; may take memory by moving DE and HL; on carry it joins the command
+; servers. AF, B corrupt.
+kl_init_back:
+        ld      a, c
+        cp      #16
+        ret     nc
+        ld      a, (fg_rom)
+        cp      c
+        ret     z
+        push    bc
+        push    hl
+        call    hk_probe_rom - hk_rom + HK
+        pop     hl
+        and     #0x7F
+        dec     a
+        jr      nz, 9$          ; not a background ROM
+        di
+        ld      a, c
+        ld      (fc_rom), a
+        push    hl
+        ld      hl, #0xC006
+        ld      (fc_tgt), hl
+        pop     hl
+        call    hk_far_core - hk2_rom + HK2
+        jr      nc, 9$
+        pop     bc              ; (the ROM may have used C)
+        push    bc
+        push    hl              ; started: its bit in bk_map
+        ld      hl, #1
+        ld      a, c
+        or      a
+        jr      z, 2$
+1$:     add     hl, hl
+        dec     a
+        jr      nz, 1$
+2$:     ld      a, (bk_map)
+        or      l
+        ld      (bk_map), a
+        ld      a, (bk_map + 1)
+        or      h
+        ld      (bk_map + 1), a
+        pop     hl
+9$:     pop     bc
+        ret
+
+; KL ROM WALK: KL INIT BACK for ROMs 15 down to 0. AF, BC corrupt.
+kl_rom_walk:
+        ld      c, #15
+1$:     call    kl_init_back    ; (keeps C)
+        dec     c
+        jp      p, 1$
         ret

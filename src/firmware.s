@@ -266,6 +266,15 @@ CAS_INITIALISE  = 0xBC65
 CAS_NOISY       = 0xBC6B
 CAS_START_MOTOR = 0xBC6E
 CAS_STOP_MOTOR  = 0xBC71
+CAS_RESTORE_MOTOR = 0xBC74
+cas_mot         = 0xB578        ; the cassette motor: &10 on
+lmask_n         = 0xB579        ; GRA SET LINE MASK, inverted
+lfirst_n        = 0xB57A        ; GRA SET FIRST: 1 = leave out the first point
+lskip           = 0xB57B
+gl_vec          = 0xB57C        ; 3: JP to the line's point routine
+GRA_SET_FIRST   = 0xBD49
+GRA_DEFAULT     = 0xBD43
+GRA_SET_LINE_MASK = 0xBD4C
 MC_JUMP_RESTORE = 0xBD37
 MC_SET_MODE     = 0xBD1C
 MC_SET_INKS     = 0xBD25
@@ -340,6 +349,8 @@ REAL_COS        = 0xBDAF
 REAL_TAN        = 0xBDB2
 REAL_ARCTAN     = 0xBDB5
 KL_CHOKE_OFF    = 0xBCC8
+KL_ROM_WALK     = 0xBCCB
+KL_INIT_BACK    = 0xBCCE
 TXT_SWAP_STREAMS = 0xBBB7
 MC_RESET_PRINTER = 0xBD28
 MC_PRINT_CHAR   = 0xBD2B
@@ -466,6 +477,24 @@ hw_colours:
         .db     0x12, 0x02, 0x13, 0x1A, 0x19, 0x1B, 0x0A, 0x03, 0x0B
 
         .include "src/maths_run.s"
+; CAS START MOTOR / CAS STOP MOTOR / CAS RESTORE MOTOR (A = a state from
+; them): A = the previous state (bit 4: on), carry true.
+cas_restore_motor:
+        and     #0x10
+        jr      cm_set
+cas_start_motor:
+        ld      a, #0x10
+        jr      cm_set
+cas_stop_motor:
+        xor     a
+cm_set: push    hl
+        ld      hl, #cas_mot
+        ld      b, (hl)
+        ld      (hl), a
+        ld      a, b
+        pop     hl
+        scf
+        jp      motor_out       ; (which keeps the flags)
 
         .org    0x0100
 boot:
@@ -674,6 +703,15 @@ sm_col:
         out     (c), c
         ld      bc, #0xF600
         out     (c), c
+        ; (and on into motor_out: port C was rewritten)
+motor_out:                      ; the cassette motor (PPI port C bit 4) as
+        push    af              ;   cas_mot says; keeps every register
+        push    bc
+        ld      a, (cas_mot)    ; port C idle (no sound chip action, row 0)
+        ld      bc, #0xF600     ;   with the motor bit
+        out     (c), a
+        pop     bc
+        pop     af
         ret
 
 ; Interrupt, after each scan (50 Hz): every key that went down since the
@@ -2069,7 +2107,7 @@ psg_write::
         ld      bc, #0xF600
         out     (c), c
         pop     bc
-        ret
+        jp      motor_out
 
 sound_init:
         ld      a, #3
@@ -3097,33 +3135,12 @@ half_diff:
 line_bres:
         ld      hl, (lx1)       ; dx = |x1 - x0|, sx = sign
         ld      de, (lx0)
-        or      a
-        sbc     hl, de
-        ld      bc, #1
-        bit     7, h
-        jr      z, gl_dxpos
-        ex      de, hl
-        ld      hl, #0
-        or      a
-        sbc     hl, de
-        ld      bc, #0xFFFF
-gl_dxpos:
+        call    l_absdiff
         ld      (ldx), hl
         ld      (lsx), bc
-        ; dy = -|y1 - y0|, sy = sign
-        ld      hl, (ly1)
+        ld      hl, (ly1)       ; dy = -|y1 - y0|, sy = sign
         ld      de, (ly0)
-        or      a
-        sbc     hl, de
-        ld      bc, #1
-        bit     7, h
-        jr      z, gl_dypos
-        ex      de, hl
-        ld      hl, #0
-        or      a
-        sbc     hl, de
-        ld      bc, #0xFFFF
-gl_dypos:
+        call    l_absdiff
         ex      de, hl          ; DE = |dy|
         ld      hl, #0
         or      a
@@ -3133,8 +3150,18 @@ gl_dypos:
         ld      de, (ldx)       ; err = dx + dy
         add     hl, de
         ld      (lerr), hl
+        ld      hl, (lmask_n)   ; L: the mask, H: GRA SET FIRST's flag
+        ld      a, h
+        ld      (lskip), a      ; a solid line with its first point: every
+        or      l               ;   point straight to plot_px (no slower
+        ld      hl, #plot_px    ;   than before the mask), else line_px
+        jr      z, 1$
+        ld      hl, #line_px
+1$:     ld      a, #0xC3        ; JP, in RAM at gl_vec
+        ld      (gl_vec), a
+        ld      (gl_vec + 1), hl
 gl_loop:
-        call    plot_px
+        call    gl_vec
         ld      hl, (lx0)
         ld      de, (lx1)
         or      a
@@ -3312,6 +3339,49 @@ pa_off:
 ; screen bits of the leftmost pixel of a byte, mode 0, 1, 2
 px_masks:       .db     0xAA, 0x88, 0x80
 
+; GRA DEFAULT: fill write mode, opaque background, the first point of each
+; line plotted, a solid line mask
+gra_default:
+        ld      hl, #0
+        ld      (gra_back), hl  ; and gra_access
+        ld      (lmask_n), hl   ; and lfirst_n
+        ret
+; GRA SET LINE MASK: A = the mask (bit 7 first, repeated along a line)
+gra_set_line_mask:
+        cpl
+        ld      (lmask_n), a
+        ret
+; GRA SET FIRST: A = 0 leaves out the first point of each line
+gra_set_first:
+        sub     #1
+        sbc     a, a            ; &FF if A was 0
+        ld      (lfirst_n), a
+        ret
+; HL = |HL - DE|, BC = its sign (1 or -1)
+l_absdiff:
+        or      a
+        sbc     hl, de
+        ld      bc, #1
+        bit     7, h
+        ret     z
+        ex      de, hl
+        ld      hl, #0
+        or      a
+        sbc     hl, de
+        dec     bc
+        dec     bc
+        ret
+; A point of a line: left out if it is the first and GRA SET FIRST said so,
+; or if the line mask's next bit (GRA SET LINE MASK, kept inverted) is clear.
+line_px:
+        ld      hl, #lskip
+        ld      a, (hl)
+        ld      (hl), #0
+        or      a
+        ret     nz
+        ld      hl, #lmask_n
+        rlc     (hl)
+        ret     c
 ; Set pixel (lx0, ly0) to gra_pen in the SCR ACCESS write mode; points
 ; outside the graphics window are ignored. The upper ROM must be off.
 plot_px:
@@ -4138,11 +4208,80 @@ get_matrix:
         ret
 gm_rom:
         ld      a, e
-        call    a_times8
+        pop     de
+        call    font_glyph
+        or      a
+        ret
+; A = a character -> HL = its 8 rows in the font, or drawn into gl_buf for
+; 128-159 (blocks and lines, not stored). Keeps A, BC, DE.
+font_glyph:
+        push    de
+        push    af
+        cp      #128
+        jr      c, 1$
+        cp      #160
+        jr      c, 2$
+        sub     #32
+1$:     call    a_times8
         ld      de, #font
         add     hl, de
+        pop     af
         pop     de
-        or      a
+        ret
+2$:     push    bc
+        ld      hl, #gl_buf
+        sub     #128
+        ld      c, a
+        cp      #16
+        jr      nc, 3$
+        call    gl_quad         ; 2 x 2 blocks
+        ld      b, #4
+        call    gl_fill
+        rr      c
+        rr      c
+        call    gl_quad
+        ld      b, #4
+        call    gl_fill
+        jr      6$
+3$:     xor     a               ; lines from the centre
+        bit     0, c
+        jr      z, 4$
+        ld      a, #0x18
+4$:     ld      b, #3
+        call    gl_fill
+        ld      a, #0x18
+        bit     1, c
+        jr      z, 5$
+        or      #0x07
+5$:     bit     3, c
+        jr      z, 7$
+        or      #0xE0
+7$:     ld      b, #2
+        call    gl_fill
+        xor     a
+        bit     2, c
+        jr      z, 8$
+        ld      a, #0x18
+8$:     ld      b, #3
+        call    gl_fill
+6$:     pop     bc
+        ld      hl, #gl_buf
+        pop     af
+        pop     de
+        ret
+gl_quad:
+        xor     a
+        bit     0, c
+        jr      z, 1$
+        or      #0xF0
+1$:     bit     1, c
+        ret     z
+        or      #0x0F
+        ret
+gl_fill:
+        ld      (hl), a
+        inc     hl
+        djnz    gl_fill
         ret
 a_times8:
         ld      l, a
@@ -4153,7 +4292,7 @@ a_times8:
         ret
 ; TXT GET MATRIX: A = character -> HL = its matrix, carry set if user defined.
 txt_get_matrix:
-        jr      get_matrix
+        jp      get_matrix
 ; TXT SET MATRIX: A = character, HL = 8 bytes. Copied into the user table if
 ; the character is user definable (carry set), else nothing (carry clear).
 txt_set_matrix:
@@ -5275,10 +5414,6 @@ kab_set:
 ; MOTOR / CAS STOP MOTOR: carry set, A = the previous motor state (off).
 cas_none:
         ret
-cas_motor:
-        xor     a
-        scf
-        ret
 ; MC JUMP RESTORE: put every jumpblock entry back.
 mc_jump_restore:
         push    af
@@ -5397,9 +5532,9 @@ rd_try:
         inc     a
         jr      nz, 3$
 rd_font:
-        ld      hl, #font
         xor     a
-4$:     call    rd_cmp
+4$:     call    font_glyph
+        call    rd_cmp
         jr      nc, rd_found
         inc     a
         jr      nz, 4$
@@ -5969,6 +6104,6 @@ hk2_end:
 
         .include "build/keymap.inc"
 
-        .org    0x3800
+        .org    0x4000 - 224 * 8  ; characters 0-127 and 160-255
 font:
         .include "build/font.inc"

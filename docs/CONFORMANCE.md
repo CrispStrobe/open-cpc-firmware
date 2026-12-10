@@ -15,25 +15,25 @@ through font pixels. The original ROM is read from `CPC_REAL_ROMS` on the
 maintainer's machine; it is not part of this repository and nothing here is
 derived from its contents, only from the behaviour observed at the interface.
 
-- Firmware: `build/cpc-firmware.rom` sha256 `b5ae09ccf0b7df9d1519a6395a2670f2227970615c4596952ed9be73cf2ef254`
+- Firmware: `build/cpc-firmware.rom` sha256 `cffc889aaebf96ae97ea44f0c20602e641612f4fac4fb89b7f76aee8a7f7d3c2`
 - Reference: original 6128 firmware image, sha256 `ce133ea170940147f6c73d6c9f9e7a05be81fc8ff9aae8386011c47e593852bf` (not distributed)
 - Emulator: bw-chips wasm sha256 ef48f0e02a47
 
 ## Score
 
-**82.8%** over 244 testable entries (pass = 1, partial = 0.5, fail = 0).
+**84.4%** over 244 testable entries (pass = 1, partial = 0.5, fail = 0).
 
 | Entries | Pass | Partial | Fail | Not testable | Harness |
 |---:|---:|---:|---:|---:|---:|
-| 261 | 191 | 22 | 31 | 16 | 1 |
+| 261 | 196 | 20 | 28 | 16 | 1 |
 
 | Group | Pass | Partial | Fail | Not testable |
 |---|---:|---:|---:|---:|
 | Key Manager | 20 | 3 | 5 | 0 |
 | Text VDU | 34 | 2 | 1 | 0 |
-| Graphics VDU | 25 | 2 | 2 | 0 |
+| Graphics VDU | 28 | 1 | 0 | 0 |
 | Screen pack | 18 | 5 | 12 | 0 |
-| Cassette manager | 11 | 1 | 1 | 9 |
+| Cassette manager | 13 | 0 | 0 | 9 |
 | Sound manager | 10 | 0 | 1 | 0 |
 | Kernel | 24 | 1 | 1 | 0 |
 | Machine pack | 12 | 0 | 0 | 2 |
@@ -143,10 +143,10 @@ derived from its contents, only from the behaviour observed at the interface.
 | GRA LINE ABSOLUTE | &BBF6 | pass | pixels lit, mode 1; end points lit; cursor at the end (DE, HL); vertical line: pixels lit; screen memory &C000-&FFFF (published layout); horizontal line: screen memory &C000-&FFFF (published layout) |  |
 | GRA LINE RELATIVE | &BBF9 | pass | pixels lit, mode 1; end points lit; cursor at the end (DE, HL) |  |
 | GRA WR CHAR | &BBFC | pass | screen memory &C000-&FFFF (published layout) (user character at the graphics cursor); cursor moved one character right (DE, HL) |  |
-| GRA DEFAULT | &BD43 | partial | fill mode again (point plotted twice stays); first point plotted again | fill mode again (point plotted twice stays): original 1, this 0 |
+| GRA DEFAULT | &BD43 | pass | fill mode again (point plotted twice stays); first point plotted again |  |
 | GRA SET BACK | &BD46 | pass | screen memory &C000-&FFFF (published layout) (transparent second character) |  |
-| GRA SET FIRST | &BD49 | fail | first point left out | first point left out: original [0,20], this [1,21] |
-| GRA SET LINE MASK | &BD4C | fail | screen memory &C000-&FFFF (published layout) (dashed line) | screen memory &C000-&FFFF (published layout) (dashed line): original "d291a0c5", this "4a782c45" |
+| GRA SET FIRST | &BD49 | pass | first point left out |  |
+| GRA SET LINE MASK | &BD4C | pass | screen memory &C000-&FFFF (published layout) (dashed line) |  |
 | GRA FROM USER | &BD4F | pass | mode 0: base coordinates DE, HL; mode 1: base coordinates DE, HL; mode 2: base coordinates DE, HL |  |
 | GRA FILL | &BD52 | partial | carry true; screen memory &C000-&FFFF (published layout) | screen memory &C000-&FFFF (published layout): original "c2431dc5", this "d93b5ec0" |
 
@@ -197,8 +197,8 @@ derived from its contents, only from the behaviour observed at the interface.
 | CAS INITIALISE | &BC65 | pass | motor off (PPI port C bit 4) |  |
 | CAS SET SPEED | &BC68 | untestable | no documented exit state; the speed only shows on a written tape |  |
 | CAS NOISY | &BC6B | untestable | no documented exit state; only affects tape prompts |  |
-| CAS START MOTOR | &BC6E | fail | carry true; A = previous motor state (bit 4) twice; PPI port C bit 4 set | carry true; A = previous motor state (bit 4) twice: original [1,0,16], this [1,0,0]<br>PPI port C bit 4 set: original 16, this 0 |
-| CAS STOP MOTOR | &BC71 | partial | carry true; A = previous state (bit 4); PPI port C bit 4 clear | carry true; A = previous state (bit 4): original [1,16], this [1,0] |
+| CAS START MOTOR | &BC6E | pass | carry true; A = previous motor state (bit 4) twice; PPI port C bit 4 set |  |
+| CAS STOP MOTOR | &BC71 | pass | carry true; A = previous state (bit 4); PPI port C bit 4 clear |  |
 | CAS RESTORE MOTOR | &BC74 | pass | motor back to off (port C bit 4) |  |
 | CAS IN OPEN | &BC77 | untestable | needs a tape (not emulated): the entry waits for the cassette or a key |  |
 | CAS IN CLOSE | &BC7A | pass | no file open: carry false |  |
