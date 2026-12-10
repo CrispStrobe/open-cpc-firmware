@@ -96,7 +96,7 @@ test('KM WAIT KEY, KM RESET, the breaks, the cassette, MC SET MODE, MC SET INKS'
     assert.equal(r[0].a, 'a'.charCodeAt(0), 'KM WAIT KEY: the character');
     assert.equal(r[3].carry, 0, 'KM RESET: nothing waiting');
     assert.equal(s.peek(0xB17F), 0, 'break disarmed');
-    assert.deepEqual([r[8].carry, r[8].a, r[9].carry, r[9].a], [1, 0, 1, 0], 'CAS START / STOP MOTOR: carry, motor was off');
+    assert.deepEqual([r[8].carry, r[8].a, r[9].carry, r[9].a], [1, 0, 1, 0x10], 'CAS START / STOP MOTOR: carry, the previous state (off, then on)');
     assert.equal(r[12].a, 1, 'MC SET MODE leaves the firmware\'s mode');
     assert.equal(s.peek(0xB102) & 3, 2, 'but sets the gate array mode');
     s.run(2);

@@ -16,7 +16,7 @@ test('a foreground ROM is entered as documented, and RAM below &B100 is left to 
     // fixture's own result bytes (&4000-&40FF) may change.
     const ram = {0x3FFF: 0x5A};
     for (let a = 0x0040; a <= 0xB0FF; a++) if ((a & 0xFF00) !== 0x4000 && a !== 0x3FFF) ram[a] = fill(a);
-    const s = await boot({upper0: await fixture('entry-rom'), ram, frames: 60});
+    const s = await boot({upper0: await fixture('entry-rom'), ram, frames: 90});
     assert.equal(s.peek(0x40FF), 0xAA, 'the fixture ran to its end');
     const w = a => s.peek(a) | s.peek(a + 1) << 8;
     assert.equal(w(0x4000), 0xC000, 'SP = &C000');

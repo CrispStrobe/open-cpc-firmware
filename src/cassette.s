@@ -15,7 +15,7 @@
 ; uses (rom/cpc/src/os.s host_call): the firmware fills the block, sets the
 ; status to &FE and waits; the host serves it between frames and writes the
 ; status (0 done, 1 not found, 2 no room, 3 failed; no answer within about
-; two seconds reads as &FF, no host). Block, at FH_BLK:
+; half a second (many frames) reads as &FF, no host). Block, at FH_BLK:
 ;   +0 op  +1 status  +2,3 name (CR-terminated)  +4,5 address  +6,7 length
 ;   +8,9 result (bytes transferred)  +10,11 offset in the file
 ;   +12,13 file size (set by READ)  +14 flags (bit 0: empty the file first)
@@ -47,6 +47,7 @@ out_first       = 0xB5B8        ; 1 until the first write (which empties the fil
 out_hdr         = 0xB5BC        ; 64: the write stream's header
 in_hdr          = 0xB8A0        ; 64: the read stream's header
 in_name         = 0xB8E0        ; 17: the read stream's name for the host
+gl_buf          = 0xB8F1        ; 8: a drawn character (font_glyph)
 
 OP_CAT          = 3
 OP_READ         = 4
@@ -63,6 +64,13 @@ E_EOF           = 0x0F
 E_SOFTEOF       = 0x1A
 E_HOST          = 0x20          ; (this firmware) no host, or the host failed
 
+; CAS INITIALISE: both streams closed, the motor off.
+cas_initialise:
+        xor     a
+        ld      (in_open), a
+        ld      (out_open), a
+        jp      cas_stop_motor
+
 ; ---- the doorbell ---------------------------------------------------------------
 ; A = op, HL = address, DE = length, BC = offset, the name in fh_name, the
 ; flags in FH_BLK + 14. A = the status; HL = the result.
@@ -73,11 +81,8 @@ fh_call:
         ld      hl, #fh_name
         ld      (FH_BLK + 2), hl
         ld      (FH_BLK), a
-        ld      hl, #0
-        ld      (FH_BLK + 8), hl
         ld      a, #0xFE
         ld      (FH_BLK + 1), a
-        ld      d, #4
         ld      bc, #0
 1$:     ld      a, (FH_BLK + 1)
         cp      #0xFE
@@ -85,8 +90,6 @@ fh_call:
         dec     bc
         ld      a, b
         or      c
-        jr      nz, 1$
-        dec     d
         jr      nz, 1$
         ld      a, #0xFF
         ld      (FH_BLK + 1), a
@@ -287,17 +290,7 @@ in_peek:
         or      a
         sbc     hl, de
         jr      c, 2$
-        ld      hl, (in_len)    ; refill: up to 2K from the file
-        ld      de, (in_pos)
-        or      a
-        sbc     hl, de
-        ld      de, #2048
-        push    hl
-        sbc     hl, de
-        pop     hl
-        jr      c, 1$
-        ex      de, hl
-1$:     ex      de, hl          ; DE = the length
+        ld      de, #2048       ; refill: 2K from the file (or what is left)
         ld      bc, (in_pos)
         ld      a, (in_hdrd)
         or      a
@@ -365,7 +358,8 @@ cas_in_char:
         inc     hl
         ld      (in_bpos), hl
         pop     hl
-        cp      #E_SOFTEOF
+ce_tail:                        ; A = the character: &1A without a header
+        cp      #E_SOFTEOF      ;   ends the file (A = &1A, carry false)
         scf
         ret     nz
         ld      a, (in_hdrd)
@@ -412,16 +406,7 @@ cas_test_eof:
         ld      (in_mode), a
         call    in_peek
         ret     nc
-        cp      #E_SOFTEOF
-        scf
-        ret     nz
-        ld      a, (in_hdrd)
-        or      a
-        scf
-        ret     nz
-        ld      a, #E_SOFTEOF
-        or      a
-        ret
+        jr      ce_tail
 
 ; CAS IN DIRECT: HL = where the whole file goes. HL = its entry address.
 cas_in_direct:

@@ -2,15 +2,15 @@
  "score": {
   "entries": 261,
   "testable": 244,
-  "pass": 191,
-  "partial": 22,
-  "fail": 31,
+  "pass": 196,
+  "partial": 20,
+  "fail": 28,
   "untestable": 16,
   "harness": 1,
-  "score": 0.8278688524590164
+  "score": 0.8442622950819673
  },
  "meta": {
-  "ours": "b5ae09ccf0b7df9d1519a6395a2670f2227970615c4596952ed9be73cf2ef254",
+  "ours": "cffc889aaebf96ae97ea44f0c20602e641612f4fac4fb89b7f76aee8a7f7d3c2",
   "real": "ce133ea170940147f6c73d6c9f9e7a05be81fc8ff9aae8386011c47e593852bf",
   "chips": "wasm sha256 ef48f0e02a47"
  },
@@ -5541,18 +5541,18 @@
    "name": "CAS_START_MOTOR",
    "addr": 48238,
    "group": "CAS",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "carry true; A = previous motor state (bit 4) twice",
     "PPI port C bit 4 set"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "carry true; A = previous motor state (bit 4) twice",
-       "same": false,
+       "same": true,
        "original": [
         1,
         0,
@@ -5561,14 +5561,14 @@
        "this": [
         1,
         0,
-        0
+        16
        ]
       },
       {
        "label": "PPI port C bit 4 set",
-       "same": false,
+       "same": true,
        "original": 16,
-       "this": 0
+       "this": 16
       }
      ]
     }
@@ -5578,25 +5578,25 @@
    "name": "CAS_STOP_MOTOR",
    "addr": 48241,
    "group": "CAS",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "carry true; A = previous state (bit 4)",
     "PPI port C bit 4 clear"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "carry true; A = previous state (bit 4)",
-       "same": false,
+       "same": true,
        "original": [
         1,
         16
        ],
        "this": [
         1,
-        0
+        16
        ]
       },
       {
@@ -7476,20 +7476,20 @@
    "name": "GRA_DEFAULT",
    "addr": 48451,
    "group": "GRA",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "fill mode again (point plotted twice stays)",
     "first point plotted again"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "fill mode again (point plotted twice stays)",
-       "same": false,
+       "same": true,
        "original": 1,
-       "this": 0
+       "this": 1
       },
       {
        "label": "first point plotted again",
@@ -7527,24 +7527,24 @@
    "name": "GRA_SET_FIRST",
    "addr": 48457,
    "group": "GRA",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "first point left out"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "first point left out",
-       "same": false,
+       "same": true,
        "original": [
         0,
         20
        ],
        "this": [
-        1,
-        21
+        0,
+        20
        ]
       }
      ]
@@ -7555,19 +7555,19 @@
    "name": "GRA_SET_LINE_MASK",
    "addr": 48460,
    "group": "GRA",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "screen memory &C000-&FFFF (published layout) (dashed line)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "screen memory &C000-&FFFF (published layout) (dashed line)",
-       "same": false,
+       "same": true,
        "original": "d291a0c5",
-       "this": "4a782c45"
+       "this": "d291a0c5"
       }
      ]
     }

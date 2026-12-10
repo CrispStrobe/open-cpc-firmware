@@ -90,10 +90,11 @@
         .dw     GRA_RESET, gra_reset
         .dw     SCR_INITIALISE, scr_initialise
         .dw     SCR_RESET, scr_reset
-        .dw     CAS_INITIALISE, cas_none
+        .dw     CAS_INITIALISE, cas_initialise
         .dw     CAS_NOISY, cas_none
-        .dw     CAS_START_MOTOR, cas_motor
-        .dw     CAS_STOP_MOTOR, cas_motor
+        .dw     CAS_START_MOTOR, cas_start_motor
+        .dw     CAS_STOP_MOTOR, cas_stop_motor
+        .dw     CAS_RESTORE_MOTOR, cas_restore_motor
         .dw     MC_JUMP_RESTORE, mc_jump_restore
         .dw     MC_SET_MODE, mc_set_mode
         .dw     MC_SET_INKS, mc_set_inks
@@ -173,6 +174,8 @@
         .dw     REAL_TAN, real_tan
         .dw     REAL_ARCTAN, real_arctan
         .dw     KL_CHOKE_OFF, kl_choke_off
+        .dw     KL_ROM_WALK, kl_rom_walk
+        .dw     KL_INIT_BACK, kl_init_back
         .dw     TXT_SWAP_STREAMS, txt_swap_streams
         .dw     MC_RESET_PRINTER, mc_reset_printer
         .dw     MC_PRINT_CHAR, mc_print_char
@@ -208,3 +211,6 @@
         .dw     KL_EVENT_DISABLE, kl_event_disable
         .dw     KL_EVENT_ENABLE, kl_event_enable
         .dw     KL_DISARM_EVENT, kl_disarm_event
+        .dw     GRA_SET_FIRST, gra_set_first
+        .dw     GRA_SET_LINE_MASK, gra_set_line_mask
+        .dw     GRA_DEFAULT, gra_default

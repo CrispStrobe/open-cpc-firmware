@@ -125,12 +125,21 @@ Milestone 3:
   priority (KL NEXT SYNC / DO SYNC / DONE SYNC, KL POLL SYNCHRONOUS, KL EVENT
   DISABLE / ENABLE, KL DEL SYNCHRONOUS, KL SYNC RESET), KL CHOKE OFF; far and
   side calls (FAR CALL, KL FAR PCHL, KL FAR ICALL, SIDE CALL, KL SIDE PCHL);
-  RSXs (KL LOG EXT, KL FIND COMMAND; background ROMs are not walked yet)
+  RSXs and background ROMs (KL LOG EXT; KL ROM WALK and KL INIT BACK start
+  the background ROMs in slots 0-15, which may take memory; KL FIND COMMAND
+  searches the RSXs, then those ROMs' command tables; not the foreground
+  ROMs)
 - the key translation tables in RAM (KM SET / GET TRANSLATE, SHIFT,
   CONTROL; Control with a letter gives codes 1-26) and repeat flags (KM SET
   / GET REPEAT; no auto-repeat yet); TXT SWAP STREAMS; the printer (MC PRINT
   CHAR with MC PRINT TRANSLATION, MC BUSY / SEND / RESET PRINTER, the MC WAIT
   PRINTER indirection)
+- dashed lines: GRA SET LINE MASK, GRA SET FIRST, GRA DEFAULT; the
+  cassette motor (CAS START / STOP / RESTORE MOTOR on PPI port C bit 4, kept
+  through the keyboard scans), CAS INITIALISE
+- characters 128-159 (the 2 x 2 blocks and the lines from the centre) are
+  drawn, not stored, which leaves room in the 16 KiB ROM; `build.sh` fails if
+  two parts of the ROM overlap and prints the bytes left
 - jumpblock at the documented addresses for the implemented entries; every
   other entry returns immediately (data blocks passed to an entry must lie in
   the central 32K of RAM, as documented: the jumpblock turns the upper ROM off)
