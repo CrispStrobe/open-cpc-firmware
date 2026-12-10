@@ -51,7 +51,8 @@ test('graphics window: clipping, GRA TEST, paper, clear, reset by SCR SET MODE',
         ['GRA_TEST_ABSOLUTE', {de: 60, hl: 200}],
     ]);
     assert.deepEqual([r[3].de, r[3].hl], [48, 103], 'GRA GET W WIDTH: widened to whole bytes');
-    assert.deepEqual([r[4].de, r[4].hl], [301, 100], 'GRA GET W HEIGHT: top, bottom');
+    // the even coordinate of the top line, the odd one of the bottom line
+    assert.deepEqual([r[4].de, r[4].hl], [300, 101], 'GRA GET W HEIGHT: top, bottom');
     for (const x of [24, 40, 51]) assert.equal(s.pixel(1, x, 100), 1, `line inside the window at ${x}`);
     for (const x of [0, 23, 52, 300]) assert.equal(s.pixel(1, x, 100), 0, `line clipped at ${x}`);
     assert.equal(r[7].a, 0, 'GRA TEST outside the window: the paper (0)');
@@ -74,7 +75,7 @@ test('graphics window: clipping, GRA TEST, paper, clear, reset by SCR SET MODE',
         ['GRA_GET_ORIGIN'],
     ]);
     assert.deepEqual([q[7].de, q[7].hl], [0, 0], 'GRA CLEAR WINDOW: cursor to the origin');
-    assert.deepEqual([q[9].de, q[9].hl, q[10].de, q[10].hl], [0, 639, 399, 0], 'SCR SET MODE: window reset');
+    assert.deepEqual([q[9].de, q[9].hl, q[10].de, q[10].hl], [0, 639, 398, 1], 'SCR SET MODE: window reset');
     assert.deepEqual([q[11].de, q[11].hl], [10, 10], 'the origin stays');
     // the mode change cleared the screen, so check GRA CLEAR WINDOW separately
     const {s: u} = await calls([

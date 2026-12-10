@@ -1,0 +1,9711 @@
+{
+ "score": {
+  "entries": 261,
+  "testable": 244,
+  "pass": 149,
+  "partial": 26,
+  "fail": 69,
+  "untestable": 16,
+  "harness": 1,
+  "score": 0.6639344262295082
+ },
+ "meta": {
+  "ours": "18264763f95674d2e91f5818f7730af22a87f3930717a8ffd491d0077449d5b1",
+  "real": "ce133ea170940147f6c73d6c9f9e7a05be81fc8ff9aae8386011c47e593852bf",
+  "chips": "wasm sha256 8b1d975f83b1"
+ },
+ "results": [
+  {
+   "name": "KM_INITIALISE",
+   "addr": 47872,
+   "group": "KM",
+   "status": "partial",
+   "compared": [
+    "KM GET DELAY H,L back to the defaults",
+    "key buffer empty (KM READ CHAR carry false)",
+    "translation table default (key 69)",
+    "shift and caps lock off (KM GET STATE)"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "KM GET DELAY H,L back to the defaults",
+       "same": true,
+       "original": [
+        30,
+        2
+       ],
+       "this": [
+        30,
+        2
+       ]
+      },
+      {
+       "label": "key buffer empty (KM READ CHAR carry false)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      },
+      {
+       "label": "translation table default (key 69)",
+       "same": false,
+       "original": 97,
+       "this": 69
+      },
+      {
+       "label": "shift and caps lock off (KM GET STATE)",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_RESET",
+   "addr": 47875,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "key buffer emptied (KM READ CHAR carry false)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "key buffer emptied (KM READ CHAR carry false)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_WAIT_CHAR",
+   "addr": 47878,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "returned character: A, carry true",
+    "typed key \"a\": A, carry true"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "returned character: A, carry true",
+       "same": true,
+       "original": [
+        88,
+        1
+       ],
+       "this": [
+        88,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "typed key \"a\": A, carry true",
+       "same": true,
+       "original": [
+        97,
+        1
+       ],
+       "this": [
+        97,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_READ_CHAR",
+   "addr": 47881,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "empty buffer: carry false",
+    "returned character: A, carry"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "empty buffer: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "returned character: A, carry",
+       "same": true,
+       "original": [
+        81,
+        1
+       ],
+       "this": [
+        81,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_CHAR_RETURN",
+   "addr": 47884,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "character read back once: A, carry",
+    "then the buffer is empty"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "character read back once: A, carry",
+       "same": true,
+       "original": [
+        122,
+        1
+       ],
+       "this": [
+        122,
+        1
+       ]
+      },
+      {
+       "label": "then the buffer is empty",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_SET_EXPAND",
+   "addr": 47887,
+   "group": "KM",
+   "status": "partial",
+   "compared": [
+    "carry true (expansion set)",
+    "expansion token read as its string (A of three reads)",
+    "then the buffer is empty"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "carry true (expansion set)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      },
+      {
+       "label": "expansion token read as its string (A of three reads)",
+       "same": true,
+       "original": [
+        128,
+        0,
+        0
+       ],
+       "this": [
+        128,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "then the buffer is empty",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_GET_EXPAND",
+   "addr": 47890,
+   "group": "KM",
+   "status": "partial",
+   "compared": [
+    "character 1 of the expansion: A, carry true",
+    "past the end: carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "character 1 of the expansion: A, carry true",
+       "same": false,
+       "original": [
+        107,
+        1
+       ],
+       "this": [
+        129,
+        0
+       ]
+      },
+      {
+       "label": "past the end: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_EXP_BUFFER",
+   "addr": 47893,
+   "group": "KM",
+   "status": "fail",
+   "compared": [
+    "carry true (buffer accepted)",
+    "expansions usable in the new buffer"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "carry true (buffer accepted)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      },
+      {
+       "label": "expansions usable in the new buffer",
+       "same": false,
+       "original": [
+        1,
+        111,
+        1
+       ],
+       "this": [
+        0,
+        130,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_WAIT_KEY",
+   "addr": 47896,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "typed key \"a\": A, carry true"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "typed key \"a\": A, carry true",
+       "same": true,
+       "original": [
+        97,
+        1
+       ],
+       "this": [
+        97,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_READ_KEY",
+   "addr": 47899,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "empty: carry false",
+    "A, carry true"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "empty: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "A, carry true",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_TEST_KEY",
+   "addr": 47902,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "held key: zero false; C bits 5 and 7 (shift, control)",
+    "key up: zero true"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "held key: zero false; C bits 5 and 7 (shift, control)",
+       "same": true,
+       "original": [
+        1,
+        0
+       ],
+       "this": [
+        1,
+        0
+       ]
+      },
+      {
+       "label": "key up: zero true",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_GET_STATE",
+   "addr": 47905,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "default H (caps lock), L (shift lock)",
+    "after KM SET LOCKS"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "default H (caps lock), L (shift lock)",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      },
+      {
+       "label": "after KM SET LOCKS",
+       "same": true,
+       "original": [
+        255,
+        0
+       ],
+       "this": [
+        255,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_GET_JOYSTICK",
+   "addr": 47908,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "H (joystick 0), A (= H)",
+    "nothing pressed: H, L"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "H (joystick 0), A (= H)",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "nothing pressed: H, L",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_SET_TRANSLATE",
+   "addr": 47911,
+   "group": "KM",
+   "status": "partial",
+   "compared": [
+    "KM GET TRANSLATE reads it back",
+    "typing the key gives it"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "KM GET TRANSLATE reads it back",
+       "same": false,
+       "original": 90,
+       "this": 69
+      },
+      {
+       "label": "typing the key gives it",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_GET_TRANSLATE",
+   "addr": 47914,
+   "group": "KM",
+   "status": "fail",
+   "compared": [
+    "default translations of keys 69, 66, 18, 47, 0, 79"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "default translations of keys 69, 66, 18, 47, 0, 79",
+       "same": false,
+       "original": [
+        97,
+        252,
+        13,
+        32,
+        240,
+        127
+       ],
+       "this": [
+        69,
+        66,
+        18,
+        47,
+        0,
+        79
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_SET_SHIFT",
+   "addr": 47917,
+   "group": "KM",
+   "status": "fail",
+   "compared": [
+    "KM GET SHIFT reads it back"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "KM GET SHIFT reads it back",
+       "same": false,
+       "original": 35,
+       "this": 69
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_GET_SHIFT",
+   "addr": 47920,
+   "group": "KM",
+   "status": "fail",
+   "compared": [
+    "default shifted translations of keys 69, 66, 18, 47, 0, 79"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "default shifted translations of keys 69, 66, 18, 47, 0, 79",
+       "same": false,
+       "original": [
+        65,
+        252,
+        13,
+        32,
+        244,
+        127
+       ],
+       "this": [
+        69,
+        66,
+        18,
+        47,
+        0,
+        79
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_SET_CONTROL",
+   "addr": 47923,
+   "group": "KM",
+   "status": "fail",
+   "compared": [
+    "KM GET CONTROL reads it back"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "KM GET CONTROL reads it back",
+       "same": false,
+       "original": 25,
+       "this": 69
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_GET_CONTROL",
+   "addr": 47926,
+   "group": "KM",
+   "status": "fail",
+   "compared": [
+    "default control translations of keys 69, 66, 18, 47, 0, 79"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "default control translations of keys 69, 66, 18, 47, 0, 79",
+       "same": false,
+       "original": [
+        1,
+        252,
+        13,
+        255,
+        248,
+        127
+       ],
+       "this": [
+        69,
+        66,
+        18,
+        47,
+        0,
+        79
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_SET_REPEAT",
+   "addr": 47929,
+   "group": "KM",
+   "status": "partial",
+   "compared": [
+    "repeat off: zero true",
+    "repeat on: zero false"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "repeat off: zero true",
+       "same": false,
+       "original": 1,
+       "this": 0
+      },
+      {
+       "label": "repeat on: zero false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_GET_REPEAT",
+   "addr": 47932,
+   "group": "KM",
+   "status": "fail",
+   "compared": [
+    "default repeat flags (zero) of keys 69, 66, 18, 47, 0, 79"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "default repeat flags (zero) of keys 69, 66, 18, 47, 0, 79",
+       "same": false,
+       "original": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_SET_DELAY",
+   "addr": 47935,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "KM GET DELAY H, L"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "KM GET DELAY H, L",
+       "same": true,
+       "original": [
+        20,
+        4
+       ],
+       "this": [
+        20,
+        4
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_GET_DELAY",
+   "addr": 47938,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "defaults H (start delay), L (repeat period)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "defaults H (start delay), L (repeat period)",
+       "same": true,
+       "original": [
+        30,
+        2
+       ],
+       "this": [
+        30,
+        2
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_ARM_BREAK",
+   "addr": 47941,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "ESC while armed: the characters read (A, carry of two reads)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "ESC while armed: the characters read (A, carry of two reads)",
+       "same": true,
+       "original": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_DISARM_BREAK",
+   "addr": 47944,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "ESC while disarmed: the characters read"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "ESC while disarmed: the characters read",
+       "same": true,
+       "original": [
+        0,
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_BREAK_EVENT",
+   "addr": 47947,
+   "group": "KM",
+   "status": "partial",
+   "compared": [
+    "armed: the break marker is put in the buffer (A, carry)",
+    "disarmed: nothing happens (carry false)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "armed: the break marker is put in the buffer (A, carry)",
+       "same": false,
+       "original": [
+        239,
+        1
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "disarmed: nothing happens (carry false)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_INITIALISE",
+   "addr": 47950,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "pen, paper back to 1, 0",
+    "cursor home (H, L)",
+    "window is the whole screen (H, L, D, E, carry)",
+    "no user matrix table (carry false)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "pen, paper back to 1, 0",
+       "same": true,
+       "original": [
+        1,
+        0
+       ],
+       "this": [
+        1,
+        0
+       ]
+      },
+      {
+       "label": "cursor home (H, L)",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      },
+      {
+       "label": "window is the whole screen (H, L, D, E, carry)",
+       "same": true,
+       "original": [
+        0,
+        0,
+        39,
+        24,
+        0
+       ],
+       "this": [
+        0,
+        0,
+        39,
+        24,
+        0
+       ]
+      },
+      {
+       "label": "no user matrix table (carry false)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_RESET",
+   "addr": 47953,
+   "group": "TXT",
+   "status": "partial",
+   "compared": [
+    "control code table: parameter counts of codes 0-31",
+    "printing still works (cursor moved, H, L)"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "control code table: parameter counts of codes 0-31",
+       "same": false,
+       "original": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        9,
+        4,
+        0,
+        3,
+        2,
+        0,
+        2
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "printing still works (cursor moved, H, L)",
+       "same": true,
+       "original": [
+        2,
+        1
+       ],
+       "this": [
+        2,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_VDU_ENABLE",
+   "addr": 47956,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "characters print again (cursor H, L)",
+    "TXT ASK STATE bit 7 clear"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "characters print again (cursor H, L)",
+       "same": true,
+       "original": [
+        2,
+        1
+       ],
+       "this": [
+        2,
+        1
+       ]
+      },
+      {
+       "label": "TXT ASK STATE bit 7 clear",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_VDU_DISABLE",
+   "addr": 47959,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "characters are not printed (cursor H, L)",
+    "TXT ASK STATE bit 7 set",
+    "the cell stays blank (TXT RD CHAR A)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "characters are not printed (cursor H, L)",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      },
+      {
+       "label": "TXT ASK STATE bit 7 set",
+       "same": true,
+       "original": 128,
+       "this": 128
+      },
+      {
+       "label": "the cell stays blank (TXT RD CHAR A)",
+       "same": true,
+       "original": 32,
+       "this": 32
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_OUTPUT",
+   "addr": 47962,
+   "group": "TXT",
+   "status": "partial",
+   "compared": [
+    "cursor after one character (H, L)",
+    "character read back (A, carry)",
+    "control code 31 (LOCATE 7,4)",
+    "wrap to the next line (cursor H, L)",
+    "second character on the next line",
+    "LF on the last line scrolls: cursor H, L",
+    "the text moved up a line",
+    "screen memory &C000-&FFFF (published layout): user character, then inverse (code 24)",
+    "code 12 clears the window and homes the cursor"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cursor after one character (H, L)",
+       "same": true,
+       "original": [
+        2,
+        1
+       ],
+       "this": [
+        2,
+        1
+       ]
+      },
+      {
+       "label": "character read back (A, carry)",
+       "same": true,
+       "original": [
+        65,
+        1
+       ],
+       "this": [
+        65,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "control code 31 (LOCATE 7,4)",
+       "same": true,
+       "original": [
+        7,
+        4
+       ],
+       "this": [
+        7,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "wrap to the next line (cursor H, L)",
+       "same": true,
+       "original": [
+        2,
+        2
+       ],
+       "this": [
+        2,
+        2
+       ]
+      },
+      {
+       "label": "second character on the next line",
+       "same": true,
+       "original": 66,
+       "this": 66
+      }
+     ]
+    },
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "LF on the last line scrolls: cursor H, L",
+       "same": false,
+       "original": [
+        1,
+        26
+       ],
+       "this": [
+        1,
+        25
+       ]
+      },
+      {
+       "label": "the text moved up a line",
+       "same": false,
+       "original": 32,
+       "this": 65
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout): user character, then inverse (code 24)",
+       "same": true,
+       "original": "d625b745",
+       "this": "d625b745"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "code 12 clears the window and homes the cursor",
+       "same": true,
+       "original": [
+        1,
+        1,
+        0
+       ],
+       "this": [
+        1,
+        1,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_WR_CHAR",
+   "addr": 47965,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "control code drawn as a character: cursor moved (H, L)",
+    "read back (A, carry)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "control code drawn as a character: cursor moved (H, L)",
+       "same": true,
+       "original": [
+        2,
+        1
+       ],
+       "this": [
+        2,
+        1
+       ]
+      },
+      {
+       "label": "read back (A, carry)",
+       "same": true,
+       "original": [
+        7,
+        1
+       ],
+       "this": [
+        7,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_RD_CHAR",
+   "addr": 47968,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "blank cell: A, carry",
+    "printed Z: A, carry",
+    "other pen and paper: A, carry"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "blank cell: A, carry",
+       "same": true,
+       "original": [
+        32,
+        1
+       ],
+       "this": [
+        32,
+        1
+       ]
+      },
+      {
+       "label": "printed Z: A, carry",
+       "same": true,
+       "original": [
+        90,
+        1
+       ],
+       "this": [
+        90,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "other pen and paper: A, carry",
+       "same": true,
+       "original": [
+        103,
+        1
+       ],
+       "this": [
+        103,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_SET_GRAPHIC",
+   "addr": 47971,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "graphics cursor moved one character (DE, HL)",
+    "text cursor unchanged (H, L)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "graphics cursor moved one character (DE, HL)",
+       "same": true,
+       "original": [
+        116,
+        200
+       ],
+       "this": [
+        116,
+        200
+       ]
+      },
+      {
+       "label": "text cursor unchanged (H, L)",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_WIN_ENABLE",
+   "addr": 47974,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "window, corners in either order (H, L, D, E, carry)",
+    "cursor at the window home (H, L)",
+    "limited to the screen (H, L, D, E, carry)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "window, corners in either order (H, L, D, E, carry)",
+       "same": true,
+       "original": [
+        5,
+        2,
+        30,
+        20,
+        1
+       ],
+       "this": [
+        5,
+        2,
+        30,
+        20,
+        1
+       ]
+      },
+      {
+       "label": "cursor at the window home (H, L)",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "limited to the screen (H, L, D, E, carry)",
+       "same": true,
+       "original": [
+        0,
+        0,
+        39,
+        24,
+        0
+       ],
+       "this": [
+        0,
+        0,
+        39,
+        24,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_GET_WINDOW",
+   "addr": 47977,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "mode 0 whole screen (H, L, D, E, carry)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0 whole screen (H, L, D, E, carry)",
+       "same": true,
+       "original": [
+        0,
+        0,
+        19,
+        24,
+        0
+       ],
+       "this": [
+        0,
+        0,
+        19,
+        24,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_CLEAR_WINDOW",
+   "addr": 47980,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout)",
+    "cursor at the window home (H, L)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "b338a885",
+       "this": "b338a885"
+      },
+      {
+       "label": "cursor at the window home (H, L)",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_SET_COLUMN",
+   "addr": 47983,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "cursor H, L"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cursor H, L",
+       "same": true,
+       "original": [
+        12,
+        1
+       ],
+       "this": [
+        12,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_SET_ROW",
+   "addr": 47986,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "cursor H, L"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cursor H, L",
+       "same": true,
+       "original": [
+        1,
+        9
+       ],
+       "this": [
+        1,
+        9
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_SET_CURSOR",
+   "addr": 47989,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "cursor H, L (window relative)",
+    "character printed there"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cursor H, L (window relative)",
+       "same": true,
+       "original": [
+        3,
+        2
+       ],
+       "this": [
+        3,
+        2
+       ]
+      },
+      {
+       "label": "character printed there",
+       "same": true,
+       "original": 65,
+       "this": 65
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_GET_CURSOR",
+   "addr": 47992,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "home: H, L",
+    "roll count changes by one after a scroll (A difference)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "home: H, L",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      },
+      {
+       "label": "roll count changes by one after a scroll (A difference)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_CUR_ENABLE",
+   "addr": 47995,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "TXT ASK STATE bits 0-1"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "TXT ASK STATE bits 0-1",
+       "same": true,
+       "original": 2,
+       "this": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_CUR_DISABLE",
+   "addr": 47998,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "TXT ASK STATE bits 0-1"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "TXT ASK STATE bits 0-1",
+       "same": true,
+       "original": 3,
+       "this": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_CUR_ON",
+   "addr": 48001,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "TXT ASK STATE bits 0-1"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "TXT ASK STATE bits 0-1",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_CUR_OFF",
+   "addr": 48004,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "TXT ASK STATE bits 0-1"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "TXT ASK STATE bits 0-1",
+       "same": true,
+       "original": 2,
+       "this": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_VALIDATE",
+   "addr": 48007,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "past the right edge: H, L, B, carry",
+    "below the window: H, L, B (roll), carry",
+    "above the window: H, L, B (roll), carry",
+    "inside: H, L, B, carry"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "past the right edge: H, L, B, carry",
+       "same": true,
+       "original": [
+        1,
+        2,
+        0,
+        1
+       ],
+       "this": [
+        1,
+        2,
+        0,
+        1
+       ]
+      },
+      {
+       "label": "below the window: H, L, B (roll), carry",
+       "same": true,
+       "original": [
+        1,
+        25,
+        255,
+        0
+       ],
+       "this": [
+        1,
+        25,
+        255,
+        0
+       ]
+      },
+      {
+       "label": "above the window: H, L, B (roll), carry",
+       "same": true,
+       "original": [
+        1,
+        1,
+        0,
+        0
+       ],
+       "this": [
+        1,
+        1,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "inside: H, L, B, carry",
+       "same": true,
+       "original": [
+        5,
+        5,
+        0,
+        1
+       ],
+       "this": [
+        5,
+        5,
+        0,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_PLACE_CURSOR",
+   "addr": 48010,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "cursor blob drawn in cell (0,0): its pens"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cursor blob drawn in cell (0,0): its pens",
+       "same": true,
+       "original": "11111111/11111111/11111111/11111111/11111111/11111111/11111111/11111111",
+       "this": "11111111/11111111/11111111/11111111/11111111/11111111/11111111/11111111"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_REMOVE_CURSOR",
+   "addr": 48013,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "cell (0,0) blank again"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cell (0,0) blank again",
+       "same": true,
+       "original": "00000000/00000000/00000000/00000000/00000000/00000000/00000000/00000000",
+       "this": "00000000/00000000/00000000/00000000/00000000/00000000/00000000/00000000"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_SET_PEN",
+   "addr": 48016,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "pen masked to the mode (GET PEN A)",
+    "screen memory &C000-&FFFF (published layout)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "pen masked to the mode (GET PEN A)",
+       "same": true,
+       "original": 2,
+       "this": 2
+      },
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "e9765841",
+       "this": "e9765841"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_GET_PEN",
+   "addr": 48019,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "default A"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "default A",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_SET_PAPER",
+   "addr": 48022,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "GET PAPER A",
+    "screen memory &C000-&FFFF (published layout) (a space in paper 2)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "GET PAPER A",
+       "same": true,
+       "original": 2,
+       "this": 2
+      },
+      {
+       "label": "screen memory &C000-&FFFF (published layout) (a space in paper 2)",
+       "same": true,
+       "original": "f4aac295",
+       "this": "f4aac295"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_GET_PAPER",
+   "addr": 48025,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "default A"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "default A",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_INVERSE",
+   "addr": 48028,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "pen and paper swapped"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "pen and paper swapped",
+       "same": true,
+       "original": [
+        2,
+        3
+       ],
+       "this": [
+        2,
+        3
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_SET_BACK",
+   "addr": 48031,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout): a transparent space leaves the cell",
+    "TXT GET BACK A = 0 after opaque"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout): a transparent space leaves the cell",
+       "same": true,
+       "original": "34ccbfc5",
+       "this": "34ccbfc5"
+      },
+      {
+       "label": "TXT GET BACK A = 0 after opaque",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_GET_BACK",
+   "addr": 48034,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "default A = 0 (opaque)",
+    "transparent: A non-zero"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "default A = 0 (opaque)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      },
+      {
+       "label": "transparent: A non-zero",
+       "same": true,
+       "original": true,
+       "this": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_GET_MATRIX",
+   "addr": 48037,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "ROM character: carry false",
+    "user character: carry true, the 8 matrix bytes at HL"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "ROM character: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      },
+      {
+       "label": "user character: carry true, the 8 matrix bytes at HL",
+       "same": true,
+       "original": [
+        1,
+        255,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        255
+       ],
+       "this": [
+        1,
+        255,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        255
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_SET_MATRIX",
+   "addr": 48040,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "not user-definable: carry false; user-definable: carry true",
+    "screen memory &C000-&FFFF (published layout)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "not user-definable: carry false; user-definable: carry true",
+       "same": true,
+       "original": [
+        0,
+        1
+       ],
+       "this": [
+        0,
+        1
+       ]
+      },
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "34ccbfc5",
+       "this": "34ccbfc5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_SET_M_TABLE",
+   "addr": 48043,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "first table: carry false (no previous table)",
+    "second: carry true, A = previous first character, HL = previous table",
+    "TXT GET M TABLE: carry, A, HL"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "first table: carry false (no previous table)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      },
+      {
+       "label": "second: carry true, A = previous first character, HL = previous table",
+       "same": true,
+       "original": [
+        1,
+        240,
+        22528
+       ],
+       "this": [
+        1,
+        240,
+        22528
+       ]
+      },
+      {
+       "label": "TXT GET M TABLE: carry, A, HL",
+       "same": true,
+       "original": [
+        1,
+        250,
+        22784
+       ],
+       "this": [
+        1,
+        250,
+        22784
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_GET_M_TABLE",
+   "addr": 48046,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "no table: carry false",
+    "table: carry true, A first character, HL address"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no table: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      },
+      {
+       "label": "table: carry true, A first character, HL address",
+       "same": true,
+       "original": [
+        1,
+        200,
+        20480
+       ],
+       "this": [
+        1,
+        200,
+        20480
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_GET_CONTROLS",
+   "addr": 48049,
+   "group": "TXT",
+   "status": "fail",
+   "compared": [
+    "table of 32 three-byte entries: parameter counts"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "table of 32 three-byte entries: parameter counts",
+       "same": false,
+       "original": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        9,
+        4,
+        0,
+        3,
+        2,
+        0,
+        2
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_STR_SELECT",
+   "addr": 48052,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "previous stream in A",
+    "each stream keeps its pen"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "previous stream in A",
+       "same": true,
+       "original": [
+        0,
+        2
+       ],
+       "this": [
+        0,
+        2
+       ]
+      },
+      {
+       "label": "each stream keeps its pen",
+       "same": true,
+       "original": [
+        1,
+        3
+       ],
+       "this": [
+        1,
+        3
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_SWAP_STREAMS",
+   "addr": 48055,
+   "group": "TXT",
+   "status": "fail",
+   "compared": [
+    "pens of streams 0 and 1 swapped"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "pens of streams 0 and 1 swapped",
+       "same": false,
+       "original": [
+        3,
+        2
+       ],
+       "this": [
+        2,
+        3
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_INITIALISE",
+   "addr": 48058,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "origin DE, HL",
+    "pen, paper",
+    "window DE, HL (width), DE, HL (height)",
+    "cursor DE, HL"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "origin DE, HL",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      },
+      {
+       "label": "pen, paper",
+       "same": true,
+       "original": [
+        1,
+        0
+       ],
+       "this": [
+        1,
+        0
+       ]
+      },
+      {
+       "label": "window DE, HL (width), DE, HL (height)",
+       "same": true,
+       "original": [
+        0,
+        639,
+        398,
+        1
+       ],
+       "this": [
+        0,
+        639,
+        398,
+        1
+       ]
+      },
+      {
+       "label": "cursor DE, HL",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_RESET",
+   "addr": 48061,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "plotting still works (GRA TEST A)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "plotting still works (GRA TEST A)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_MOVE_ABSOLUTE",
+   "addr": 48064,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "cursor DE, HL"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cursor DE, HL",
+       "same": true,
+       "original": [
+        123,
+        -45
+       ],
+       "this": [
+        123,
+        -45
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_MOVE_RELATIVE",
+   "addr": 48067,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "cursor DE, HL"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cursor DE, HL",
+       "same": true,
+       "original": [
+        70,
+        107
+       ],
+       "this": [
+        70,
+        107
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_ASK_CURSOR",
+   "addr": 48070,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "after SCR SET MODE: DE, HL"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "after SCR SET MODE: DE, HL",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_SET_ORIGIN",
+   "addr": 48073,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "cursor moved to the new origin (DE, HL)",
+    "point at user 0,0 is screen pixel 160,100 (mode 1)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cursor moved to the new origin (DE, HL)",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      },
+      {
+       "label": "point at user 0,0 is screen pixel 160,100 (mode 1)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_GET_ORIGIN",
+   "addr": 48076,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "default DE, HL",
+    "after a set"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "default DE, HL",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      },
+      {
+       "label": "after a set",
+       "same": true,
+       "original": [
+        -5,
+        600
+       ],
+       "this": [
+        -5,
+        600
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_WIN_WIDTH",
+   "addr": 48079,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "edges ordered and widened to whole bytes (DE, HL)",
+    "limited to the screen (DE, HL)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "edges ordered and widened to whole bytes (DE, HL)",
+       "same": true,
+       "original": [
+        96,
+        303
+       ],
+       "this": [
+        96,
+        303
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "limited to the screen (DE, HL)",
+       "same": true,
+       "original": [
+        0,
+        639
+       ],
+       "this": [
+        0,
+        639
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_WIN_HEIGHT",
+   "addr": 48082,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "edges ordered (DE top, HL bottom)",
+    "limited to the screen (DE, HL)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "edges ordered (DE top, HL bottom)",
+       "same": true,
+       "original": [
+        300,
+        101
+       ],
+       "this": [
+        300,
+        101
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "limited to the screen (DE, HL)",
+       "same": true,
+       "original": [
+        398,
+        1
+       ],
+       "this": [
+        398,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_GET_W_WIDTH",
+   "addr": 48085,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "mode 0 default DE, HL"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0 default DE, HL",
+       "same": true,
+       "original": [
+        0,
+        639
+       ],
+       "this": [
+        0,
+        639
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_GET_W_HEIGHT",
+   "addr": 48088,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "default DE, HL"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "default DE, HL",
+       "same": true,
+       "original": [
+        398,
+        1
+       ],
+       "this": [
+        398,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_CLEAR_WINDOW",
+   "addr": 48091,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout)",
+    "cursor at the origin (DE, HL)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "b6328bf3",
+       "this": "b6328bf3"
+      },
+      {
+       "label": "cursor at the origin (DE, HL)",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_SET_PEN",
+   "addr": 48094,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "pen masked to the mode (A)",
+    "screen memory &C000-&FFFF (published layout)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "pen masked to the mode (A)",
+       "same": true,
+       "original": 3,
+       "this": 3
+      },
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "92915581",
+       "this": "92915581"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_GET_PEN",
+   "addr": 48097,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "default A"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "default A",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_SET_PAPER",
+   "addr": 48100,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "paper masked to the mode (A)",
+    "GRA TEST outside the window gives the paper"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "paper masked to the mode (A)",
+       "same": true,
+       "original": 2,
+       "this": 2
+      },
+      {
+       "label": "GRA TEST outside the window gives the paper",
+       "same": true,
+       "original": 2,
+       "this": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_GET_PAPER",
+   "addr": 48103,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "default A"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "default A",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_PLOT_ABSOLUTE",
+   "addr": 48106,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout) (one point; one outside the window)",
+    "cursor at the point (DE, HL)",
+    "screen memory &C000-&FFFF (published layout) (mode 0)",
+    "screen memory &C000-&FFFF (published layout) (mode 2)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout) (one point; one outside the window)",
+       "same": true,
+       "original": "2bfbbcc7",
+       "this": "2bfbbcc7"
+      },
+      {
+       "label": "cursor at the point (DE, HL)",
+       "same": true,
+       "original": [
+        101,
+        51
+       ],
+       "this": [
+        101,
+        51
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout) (mode 0)",
+       "same": true,
+       "original": "a19c430a",
+       "this": "a19c430a"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout) (mode 2)",
+       "same": true,
+       "original": "217ab7d9",
+       "this": "217ab7d9"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_PLOT_RELATIVE",
+   "addr": 48109,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout)",
+    "cursor (DE, HL)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "37066745",
+       "this": "37066745"
+      },
+      {
+       "label": "cursor (DE, HL)",
+       "same": true,
+       "original": [
+        120,
+        90
+       ],
+       "this": [
+        120,
+        90
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_TEST_ABSOLUTE",
+   "addr": 48112,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "pens at the point, the same pixel, the next pixel",
+    "cursor moved to the last tested point"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "pens at the point, the same pixel, the next pixel",
+       "same": true,
+       "original": [
+        2,
+        2,
+        0
+       ],
+       "this": [
+        2,
+        2,
+        0
+       ]
+      },
+      {
+       "label": "cursor moved to the last tested point",
+       "same": true,
+       "original": [
+        44,
+        40
+       ],
+       "this": [
+        44,
+        40
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_TEST_RELATIVE",
+   "addr": 48115,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "pen A"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "pen A",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_LINE_ABSOLUTE",
+   "addr": 48118,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "pixels lit, mode 1",
+    "end points lit",
+    "cursor at the end (DE, HL)",
+    "vertical line: pixels lit",
+    "screen memory &C000-&FFFF (published layout)",
+    "horizontal line: screen memory &C000-&FFFF (published layout)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "pixels lit, mode 1",
+       "same": true,
+       "original": 146,
+       "this": 146
+      },
+      {
+       "label": "end points lit",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      },
+      {
+       "label": "cursor at the end (DE, HL)",
+       "same": true,
+       "original": [
+        300,
+        120
+       ],
+       "this": [
+        300,
+        120
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "vertical line: pixels lit",
+       "same": true,
+       "original": 186,
+       "this": 186
+      },
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "98a1c0c5",
+       "this": "98a1c0c5"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "horizontal line: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "b67f5ec5",
+       "this": "b67f5ec5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_LINE_RELATIVE",
+   "addr": 48121,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "pixels lit, mode 1",
+    "end points lit",
+    "cursor at the end (DE, HL)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "pixels lit, mode 1",
+       "same": true,
+       "original": 146,
+       "this": 146
+      },
+      {
+       "label": "end points lit",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      },
+      {
+       "label": "cursor at the end (DE, HL)",
+       "same": true,
+       "original": [
+        300,
+        120
+       ],
+       "this": [
+        300,
+        120
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_WR_CHAR",
+   "addr": 48124,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout) (user character at the graphics cursor)",
+    "cursor moved one character right (DE, HL)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout) (user character at the graphics cursor)",
+       "same": true,
+       "original": "5af7045",
+       "this": "5af7045"
+      },
+      {
+       "label": "cursor moved one character right (DE, HL)",
+       "same": true,
+       "original": [
+        116,
+        199
+       ],
+       "this": [
+        116,
+        199
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_INITIALISE",
+   "addr": 48127,
+   "group": "SCR",
+   "status": "partial",
+   "compared": [
+    "mode (A)",
+    "screen base and offset (A, HL)",
+    "inks 0-15 (B, C)",
+    "screen cleared (pixels lit)",
+    "gate array mode, CRTC R12/R13"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "mode (A)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "screen base and offset (A, HL)",
+       "same": true,
+       "original": [
+        192,
+        0
+       ],
+       "this": [
+        192,
+        0
+       ]
+      },
+      {
+       "label": "inks 0-15 (B, C)",
+       "same": false,
+       "original": [
+        [
+         1,
+         1
+        ],
+        [
+         24,
+         24
+        ],
+        [
+         20,
+         20
+        ],
+        [
+         6,
+         6
+        ],
+        [
+         26,
+         26
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         8,
+         8
+        ],
+        [
+         10,
+         10
+        ],
+        [
+         12,
+         12
+        ],
+        [
+         14,
+         14
+        ],
+        [
+         16,
+         16
+        ],
+        [
+         18,
+         18
+        ],
+        [
+         22,
+         22
+        ],
+        [
+         24,
+         1
+        ],
+        [
+         16,
+         11
+        ]
+       ],
+       "this": [
+        [
+         1,
+         1
+        ],
+        [
+         24,
+         24
+        ],
+        [
+         20,
+         20
+        ],
+        [
+         6,
+         6
+        ],
+        [
+         26,
+         26
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         8,
+         8
+        ],
+        [
+         10,
+         10
+        ],
+        [
+         12,
+         12
+        ],
+        [
+         14,
+         14
+        ],
+        [
+         16,
+         16
+        ],
+        [
+         18,
+         18
+        ],
+        [
+         22,
+         22
+        ],
+        [
+         1,
+         24
+        ],
+        [
+         16,
+         11
+        ]
+       ]
+      },
+      {
+       "label": "screen cleared (pixels lit)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      },
+      {
+       "label": "gate array mode, CRTC R12/R13",
+       "same": true,
+       "original": [
+        1,
+        48,
+        0
+       ],
+       "this": [
+        1,
+        48,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_RESET",
+   "addr": 48130,
+   "group": "SCR",
+   "status": "partial",
+   "compared": [
+    "inks 0-15 (B, C)",
+    "border (B, C)",
+    "flashing periods (H, L)"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "inks 0-15 (B, C)",
+       "same": false,
+       "original": [
+        [
+         1,
+         1
+        ],
+        [
+         24,
+         24
+        ],
+        [
+         20,
+         20
+        ],
+        [
+         6,
+         6
+        ],
+        [
+         26,
+         26
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         8,
+         8
+        ],
+        [
+         10,
+         10
+        ],
+        [
+         12,
+         12
+        ],
+        [
+         14,
+         14
+        ],
+        [
+         16,
+         16
+        ],
+        [
+         18,
+         18
+        ],
+        [
+         22,
+         22
+        ],
+        [
+         24,
+         1
+        ],
+        [
+         16,
+         11
+        ]
+       ],
+       "this": [
+        [
+         1,
+         1
+        ],
+        [
+         24,
+         24
+        ],
+        [
+         20,
+         20
+        ],
+        [
+         6,
+         6
+        ],
+        [
+         26,
+         26
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         8,
+         8
+        ],
+        [
+         10,
+         10
+        ],
+        [
+         12,
+         12
+        ],
+        [
+         14,
+         14
+        ],
+        [
+         16,
+         16
+        ],
+        [
+         18,
+         18
+        ],
+        [
+         22,
+         22
+        ],
+        [
+         1,
+         24
+        ],
+        [
+         16,
+         11
+        ]
+       ]
+      },
+      {
+       "label": "border (B, C)",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      },
+      {
+       "label": "flashing periods (H, L)",
+       "same": true,
+       "original": [
+        10,
+        10
+       ],
+       "this": [
+        10,
+        10
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_SET_OFFSET",
+   "addr": 48133,
+   "group": "SCR",
+   "status": "fail",
+   "compared": [
+    "SCR GET LOCATION (A, HL)",
+    "CRTC R12, R13"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "SCR GET LOCATION (A, HL)",
+       "same": false,
+       "original": [
+        192,
+        290
+       ],
+       "this": [
+        192,
+        0
+       ]
+      },
+      {
+       "label": "CRTC R12, R13",
+       "same": false,
+       "original": [
+        48,
+        145
+       ],
+       "this": [
+        48,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_SET_BASE",
+   "addr": 48136,
+   "group": "SCR",
+   "status": "fail",
+   "compared": [
+    "SCR GET LOCATION (A, HL)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "SCR GET LOCATION (A, HL)",
+       "same": false,
+       "original": [
+        64,
+        0
+       ],
+       "this": [
+        192,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_GET_LOCATION",
+   "addr": 48139,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "A (base), HL (offset)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "A (base), HL (offset)",
+       "same": true,
+       "original": [
+        192,
+        0
+       ],
+       "this": [
+        192,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_SET_MODE",
+   "addr": 48142,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "SCR GET MODE A",
+    "gate array mode bits",
+    "screen cleared",
+    "text window (H, L, D, E)",
+    "text cursor home (H, L)",
+    "graphics window width (DE, HL)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "SCR GET MODE A",
+       "same": true,
+       "original": 0,
+       "this": 0
+      },
+      {
+       "label": "gate array mode bits",
+       "same": true,
+       "original": 0,
+       "this": 0
+      },
+      {
+       "label": "screen cleared",
+       "same": true,
+       "original": 0,
+       "this": 0
+      },
+      {
+       "label": "text window (H, L, D, E)",
+       "same": true,
+       "original": [
+        0,
+        0,
+        19,
+        24
+       ],
+       "this": [
+        0,
+        0,
+        19,
+        24
+       ]
+      },
+      {
+       "label": "text cursor home (H, L)",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      },
+      {
+       "label": "graphics window width (DE, HL)",
+       "same": true,
+       "original": [
+        0,
+        639
+       ],
+       "this": [
+        0,
+        639
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "SCR GET MODE A",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "gate array mode bits",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "screen cleared",
+       "same": true,
+       "original": 0,
+       "this": 0
+      },
+      {
+       "label": "text window (H, L, D, E)",
+       "same": true,
+       "original": [
+        0,
+        0,
+        39,
+        24
+       ],
+       "this": [
+        0,
+        0,
+        39,
+        24
+       ]
+      },
+      {
+       "label": "text cursor home (H, L)",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      },
+      {
+       "label": "graphics window width (DE, HL)",
+       "same": true,
+       "original": [
+        0,
+        639
+       ],
+       "this": [
+        0,
+        639
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "SCR GET MODE A",
+       "same": true,
+       "original": 2,
+       "this": 2
+      },
+      {
+       "label": "gate array mode bits",
+       "same": true,
+       "original": 2,
+       "this": 2
+      },
+      {
+       "label": "screen cleared",
+       "same": true,
+       "original": 0,
+       "this": 0
+      },
+      {
+       "label": "text window (H, L, D, E)",
+       "same": true,
+       "original": [
+        0,
+        0,
+        79,
+        24
+       ],
+       "this": [
+        0,
+        0,
+        79,
+        24
+       ]
+      },
+      {
+       "label": "text cursor home (H, L)",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      },
+      {
+       "label": "graphics window width (DE, HL)",
+       "same": true,
+       "original": [
+        0,
+        639
+       ],
+       "this": [
+        0,
+        639
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_GET_MODE",
+   "addr": 48145,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "mode 0: A, carry, zero",
+    "mode 1: A, carry, zero",
+    "mode 2: A, carry, zero"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0: A, carry, zero",
+       "same": true,
+       "original": [
+        0,
+        1,
+        0
+       ],
+       "this": [
+        0,
+        1,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 1: A, carry, zero",
+       "same": true,
+       "original": [
+        1,
+        0,
+        1
+       ],
+       "this": [
+        1,
+        0,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 2: A, carry, zero",
+       "same": true,
+       "original": [
+        2,
+        0,
+        0
+       ],
+       "this": [
+        2,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_CLEAR",
+   "addr": 48148,
+   "group": "SCR",
+   "status": "partial",
+   "compared": [
+    "screen cleared",
+    "offset reset (HL)"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "screen cleared",
+       "same": false,
+       "original": 0,
+       "this": 63759
+      },
+      {
+       "label": "offset reset (HL)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_CHAR_LIMITS",
+   "addr": 48151,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "mode 0: B (last column), C (last row)",
+    "mode 1: B (last column), C (last row)",
+    "mode 2: B (last column), C (last row)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0: B (last column), C (last row)",
+       "same": true,
+       "original": [
+        19,
+        24
+       ],
+       "this": [
+        19,
+        24
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 1: B (last column), C (last row)",
+       "same": true,
+       "original": [
+        39,
+        24
+       ],
+       "this": [
+        39,
+        24
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 2: B (last column), C (last row)",
+       "same": true,
+       "original": [
+        79,
+        24
+       ],
+       "this": [
+        79,
+        24
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_CHAR_POSITION",
+   "addr": 48154,
+   "group": "SCR",
+   "status": "partial",
+   "compared": [
+    "mode 0: HL (address), B (bytes across a character)",
+    "with a screen offset: HL",
+    "mode 1: HL (address), B (bytes across a character)",
+    "mode 2: HL (address), B (bytes across a character)"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "mode 0: HL (address), B (bytes across a character)",
+       "same": true,
+       "original": [
+        49324,
+        4
+       ],
+       "this": [
+        49324,
+        4
+       ]
+      },
+      {
+       "label": "with a screen offset: HL",
+       "same": false,
+       "original": 49356,
+       "this": 49324
+      }
+     ]
+    },
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "mode 1: HL (address), B (bytes across a character)",
+       "same": true,
+       "original": [
+        49318,
+        2
+       ],
+       "this": [
+        49318,
+        2
+       ]
+      },
+      {
+       "label": "with a screen offset: HL",
+       "same": false,
+       "original": 49350,
+       "this": 49318
+      }
+     ]
+    },
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "mode 2: HL (address), B (bytes across a character)",
+       "same": true,
+       "original": [
+        49315,
+        1
+       ],
+       "this": [
+        49315,
+        1
+       ]
+      },
+      {
+       "label": "with a screen offset: HL",
+       "same": false,
+       "original": 49347,
+       "this": 49315
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_DOT_POSITION",
+   "addr": 48157,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "mode 0: HL (address), C (pixel mask), B (pixels in a byte - 1)",
+    "mode 1: HL (address), C (pixel mask), B (pixels in a byte - 1)",
+    "mode 2: HL (address), C (pixel mask), B (pixels in a byte - 1)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0: HL (address), C (pixel mask), B (pixels in a byte - 1)",
+       "same": true,
+       "original": [
+        51078,
+        85,
+        1
+       ],
+       "this": [
+        51078,
+        85,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 1: HL (address), C (pixel mask), B (pixels in a byte - 1)",
+       "same": true,
+       "original": [
+        51075,
+        68,
+        3
+       ],
+       "this": [
+        51075,
+        68,
+        3
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 2: HL (address), C (pixel mask), B (pixels in a byte - 1)",
+       "same": true,
+       "original": [
+        51073,
+        4,
+        7
+       ],
+       "this": [
+        51073,
+        4,
+        7
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_NEXT_BYTE",
+   "addr": 48160,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "HL from &C000",
+    "HL from &C04F",
+    "HL from &C7FF"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "HL from &C000",
+       "same": true,
+       "original": 49153,
+       "this": 49153
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "HL from &C04F",
+       "same": true,
+       "original": 49232,
+       "this": 49232
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "HL from &C7FF",
+       "same": true,
+       "original": 49152,
+       "this": 49152
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_PREV_BYTE",
+   "addr": 48163,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "HL from &C001",
+    "HL from &C050",
+    "HL from &C000"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "HL from &C001",
+       "same": true,
+       "original": 49152,
+       "this": 49152
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "HL from &C050",
+       "same": true,
+       "original": 49231,
+       "this": 49231
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "HL from &C000",
+       "same": true,
+       "original": 51199,
+       "this": 51199
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_NEXT_LINE",
+   "addr": 48166,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "HL from &C000",
+    "HL from &F800",
+    "HL from &FF80"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "HL from &C000",
+       "same": true,
+       "original": 51200,
+       "this": 51200
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "HL from &F800",
+       "same": true,
+       "original": 49232,
+       "this": 49232
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "HL from &FF80",
+       "same": true,
+       "original": 51152,
+       "this": 51152
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_PREV_LINE",
+   "addr": 48169,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "HL from &C800",
+    "HL from &C050",
+    "HL from &C000"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "HL from &C800",
+       "same": true,
+       "original": 49152,
+       "this": 49152
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "HL from &C050",
+       "same": true,
+       "original": 63488,
+       "this": 63488
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "HL from &C000",
+       "same": true,
+       "original": 65456,
+       "this": 65456
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_INK_ENCODE",
+   "addr": 48172,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "mode 0: encoded bytes of pens 0, 1, 2, 3, 5, 15",
+    "mode 1: encoded bytes of pens 0, 1, 2, 3, 5, 15",
+    "mode 2: encoded bytes of pens 0, 1, 2, 3, 5, 15"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0: encoded bytes of pens 0, 1, 2, 3, 5, 15",
+       "same": true,
+       "original": [
+        0,
+        192,
+        12,
+        204,
+        240,
+        255
+       ],
+       "this": [
+        0,
+        192,
+        12,
+        204,
+        240,
+        255
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 1: encoded bytes of pens 0, 1, 2, 3, 5, 15",
+       "same": true,
+       "original": [
+        0,
+        240,
+        15,
+        255,
+        240,
+        255
+       ],
+       "this": [
+        0,
+        240,
+        15,
+        255,
+        240,
+        255
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 2: encoded bytes of pens 0, 1, 2, 3, 5, 15",
+       "same": true,
+       "original": [
+        0,
+        255,
+        0,
+        255,
+        255,
+        255
+       ],
+       "this": [
+        0,
+        255,
+        0,
+        255,
+        255,
+        255
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_INK_DECODE",
+   "addr": 48175,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "mode 0: pens of bytes &00, &88, &80, &08, &C0, &FF, &0A",
+    "mode 1: pens of bytes &00, &88, &80, &08, &C0, &FF, &0A",
+    "mode 2: pens of bytes &00, &88, &80, &08, &C0, &FF, &0A"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0: pens of bytes &00, &88, &80, &08, &C0, &FF, &0A",
+       "same": true,
+       "original": [
+        0,
+        3,
+        1,
+        2,
+        1,
+        15,
+        10
+       ],
+       "this": [
+        0,
+        3,
+        1,
+        2,
+        1,
+        15,
+        10
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 1: pens of bytes &00, &88, &80, &08, &C0, &FF, &0A",
+       "same": true,
+       "original": [
+        0,
+        3,
+        1,
+        2,
+        1,
+        3,
+        2
+       ],
+       "this": [
+        0,
+        3,
+        1,
+        2,
+        1,
+        3,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 2: pens of bytes &00, &88, &80, &08, &C0, &FF, &0A",
+       "same": true,
+       "original": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0
+       ],
+       "this": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_SET_INK",
+   "addr": 48178,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "SCR GET INK B, C",
+    "gate array colour of pen 2 and pen 1 (pen masked to 0-15)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "SCR GET INK B, C",
+       "same": true,
+       "original": [
+        6,
+        6
+       ],
+       "this": [
+        6,
+        6
+       ]
+      },
+      {
+       "label": "gate array colour of pen 2 and pen 1 (pen masked to 0-15)",
+       "same": true,
+       "original": [
+        12,
+        10
+       ],
+       "this": [
+        12,
+        10
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_GET_INK",
+   "addr": 48181,
+   "group": "SCR",
+   "status": "partial",
+   "compared": [
+    "start-up inks 0-15 (B, C)",
+    "two colours read back in order (B, C)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "start-up inks 0-15 (B, C)",
+       "same": false,
+       "original": [
+        [
+         1,
+         1
+        ],
+        [
+         24,
+         24
+        ],
+        [
+         20,
+         20
+        ],
+        [
+         6,
+         6
+        ],
+        [
+         26,
+         26
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         8,
+         8
+        ],
+        [
+         10,
+         10
+        ],
+        [
+         12,
+         12
+        ],
+        [
+         14,
+         14
+        ],
+        [
+         16,
+         16
+        ],
+        [
+         18,
+         18
+        ],
+        [
+         22,
+         22
+        ],
+        [
+         24,
+         1
+        ],
+        [
+         16,
+         11
+        ]
+       ],
+       "this": [
+        [
+         1,
+         1
+        ],
+        [
+         24,
+         24
+        ],
+        [
+         20,
+         20
+        ],
+        [
+         6,
+         6
+        ],
+        [
+         26,
+         26
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         8,
+         8
+        ],
+        [
+         10,
+         10
+        ],
+        [
+         12,
+         12
+        ],
+        [
+         14,
+         14
+        ],
+        [
+         16,
+         16
+        ],
+        [
+         18,
+         18
+        ],
+        [
+         22,
+         22
+        ],
+        [
+         1,
+         24
+        ],
+        [
+         16,
+         11
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "two colours read back in order (B, C)",
+       "same": true,
+       "original": [
+        5,
+        9
+       ],
+       "this": [
+        5,
+        9
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_SET_BORDER",
+   "addr": 48184,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "SCR GET BORDER B, C",
+    "gate array border colour"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "SCR GET BORDER B, C",
+       "same": true,
+       "original": [
+        26,
+        26
+       ],
+       "this": [
+        26,
+        26
+       ]
+      },
+      {
+       "label": "gate array border colour",
+       "same": true,
+       "original": 11,
+       "this": 11
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_GET_BORDER",
+   "addr": 48187,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "start-up border B, C"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "start-up border B, C",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_SET_FLASHING",
+   "addr": 48190,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "SCR GET FLASHING H, L"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "SCR GET FLASHING H, L",
+       "same": true,
+       "original": [
+        7,
+        3
+       ],
+       "this": [
+        7,
+        3
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_GET_FLASHING",
+   "addr": 48193,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "defaults H, L"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "defaults H, L",
+       "same": true,
+       "original": [
+        10,
+        10
+       ],
+       "this": [
+        10,
+        10
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_FILL_BOX",
+   "addr": 48196,
+   "group": "SCR",
+   "status": "fail",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout)",
+    "screen memory &C000-&FFFF (published layout) (corners reversed)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": false,
+       "original": "e6835c5",
+       "this": "38699dc5"
+      }
+     ]
+    },
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout) (corners reversed)",
+       "same": false,
+       "original": "1e37ddc5",
+       "this": "38699dc5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_FLOOD_BOX",
+   "addr": 48199,
+   "group": "SCR",
+   "status": "fail",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": false,
+       "original": "81ee8cc5",
+       "this": "38699dc5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_CHAR_INVERT",
+   "addr": 48202,
+   "group": "SCR",
+   "status": "fail",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": false,
+       "original": "acf68fc5",
+       "this": "38699dc5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_HW_ROLL",
+   "addr": 48205,
+   "group": "SCR",
+   "status": "fail",
+   "compared": [
+    "offset after rolling down (HL)",
+    "screen memory &C000-&FFFF (published layout)",
+    "offset after rolling up (HL)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "offset after rolling down (HL)",
+       "same": false,
+       "original": 1968,
+       "this": 0
+      },
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": false,
+       "original": "ba1eb645",
+       "this": "38699dc5"
+      }
+     ]
+    },
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "offset after rolling up (HL)",
+       "same": false,
+       "original": 80,
+       "this": 0
+      },
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": false,
+       "original": "6307a445",
+       "this": "38699dc5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_SW_ROLL",
+   "addr": 48208,
+   "group": "SCR",
+   "status": "fail",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout) (down)",
+    "screen memory &C000-&FFFF (published layout) (up)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout) (down)",
+       "same": false,
+       "original": "18a2dc45",
+       "this": "38699dc5"
+      }
+     ]
+    },
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout) (up)",
+       "same": false,
+       "original": "b1a25845",
+       "this": "38699dc5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_UNPACK",
+   "addr": 48211,
+   "group": "SCR",
+   "status": "fail",
+   "compared": [
+    "mode 0: the expanded matrix at DE",
+    "mode 1: the expanded matrix at DE",
+    "mode 2: the expanded matrix at DE"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "mode 0: the expanded matrix at DE",
+       "same": false,
+       "original": [
+        170,
+        0,
+        0,
+        85,
+        85,
+        0,
+        0,
+        170,
+        0,
+        170,
+        85,
+        0,
+        0,
+        85,
+        170,
+        0,
+        255,
+        255,
+        0,
+        0,
+        0,
+        0,
+        255,
+        255,
+        170,
+        170,
+        170,
+        170,
+        85,
+        85,
+        85,
+        85
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "mode 1: the expanded matrix at DE",
+       "same": false,
+       "original": [
+        136,
+        17,
+        68,
+        34,
+        34,
+        68,
+        17,
+        136,
+        255,
+        0,
+        0,
+        255,
+        170,
+        170,
+        85,
+        85
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "mode 2: the expanded matrix at DE",
+       "same": false,
+       "original": [
+        129,
+        66,
+        36,
+        24,
+        240,
+        15,
+        170,
+        85
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_REPACK",
+   "addr": 48214,
+   "group": "SCR",
+   "status": "fail",
+   "compared": [
+    "matrix of a filled cell and of a blank cell (pen 0)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "matrix of a filled cell and of a blank cell (pen 0)",
+       "same": false,
+       "original": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_ACCESS",
+   "addr": 48217,
+   "group": "SCR",
+   "status": "pass",
+   "compared": [
+    "XOR: plotted twice cancels, once sets",
+    "AND and OR modes"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "XOR: plotted twice cancels, once sets",
+       "same": true,
+       "original": [
+        0,
+        1
+       ],
+       "this": [
+        0,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "AND and OR modes",
+       "same": true,
+       "original": [
+        1,
+        2
+       ],
+       "this": [
+        1,
+        2
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_PIXELS",
+   "addr": 48220,
+   "group": "SCR",
+   "status": "fail",
+   "compared": [
+    "bytes at &C000, &C001"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "bytes at &C000, &C001",
+       "same": false,
+       "original": [
+        136,
+        68
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_HORIZONTAL",
+   "addr": 48223,
+   "group": "SCR",
+   "status": "fail",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": false,
+       "original": "a15b0d25",
+       "this": "38699dc5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_VERTICAL",
+   "addr": 48226,
+   "group": "SCR",
+   "status": "fail",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": false,
+       "original": "ebe56605",
+       "this": "38699dc5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_INITIALISE",
+   "addr": 48229,
+   "group": "CAS",
+   "status": "pass",
+   "compared": [
+    "motor off (PPI port C bit 4)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "motor off (PPI port C bit 4)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_SET_SPEED",
+   "addr": 48232,
+   "group": "CAS",
+   "status": "untestable",
+   "compared": [],
+   "note": "no documented exit state; the speed only shows on a written tape",
+   "scenarios": []
+  },
+  {
+   "name": "CAS_NOISY",
+   "addr": 48235,
+   "group": "CAS",
+   "status": "untestable",
+   "compared": [],
+   "note": "no documented exit state; only affects tape prompts",
+   "scenarios": []
+  },
+  {
+   "name": "CAS_START_MOTOR",
+   "addr": 48238,
+   "group": "CAS",
+   "status": "fail",
+   "compared": [
+    "carry true; A = previous motor state (bit 4) twice",
+    "PPI port C bit 4 set"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "carry true; A = previous motor state (bit 4) twice",
+       "same": false,
+       "original": [
+        1,
+        0,
+        16
+       ],
+       "this": [
+        1,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "PPI port C bit 4 set",
+       "same": false,
+       "original": 16,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_STOP_MOTOR",
+   "addr": 48241,
+   "group": "CAS",
+   "status": "partial",
+   "compared": [
+    "carry true; A = previous state (bit 4)",
+    "PPI port C bit 4 clear"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "carry true; A = previous state (bit 4)",
+       "same": false,
+       "original": [
+        1,
+        16
+       ],
+       "this": [
+        1,
+        0
+       ]
+      },
+      {
+       "label": "PPI port C bit 4 clear",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_RESTORE_MOTOR",
+   "addr": 48244,
+   "group": "CAS",
+   "status": "pass",
+   "compared": [
+    "motor back to off (port C bit 4)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "motor back to off (port C bit 4)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_IN_OPEN",
+   "addr": 48247,
+   "group": "CAS",
+   "status": "untestable",
+   "compared": [],
+   "note": "needs a tape (not emulated): the entry waits for the cassette or a key",
+   "scenarios": []
+  },
+  {
+   "name": "CAS_IN_CLOSE",
+   "addr": 48250,
+   "group": "CAS",
+   "status": "pass",
+   "compared": [
+    "no file open: carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no file open: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_IN_ABANDON",
+   "addr": 48253,
+   "group": "CAS",
+   "status": "pass",
+   "compared": [
+    "afterwards no file is open (CAS IN CLOSE carry false)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "afterwards no file is open (CAS IN CLOSE carry false)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_IN_CHAR",
+   "addr": 48256,
+   "group": "CAS",
+   "status": "pass",
+   "compared": [
+    "no file open: carry false, zero false, A = error code"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no file open: carry false, zero false, A = error code",
+       "same": true,
+       "original": [
+        0,
+        0,
+        14
+       ],
+       "this": [
+        0,
+        0,
+        14
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_IN_DIRECT",
+   "addr": 48259,
+   "group": "CAS",
+   "status": "pass",
+   "compared": [
+    "no file open: carry false, A = error code"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no file open: carry false, A = error code",
+       "same": true,
+       "original": [
+        0,
+        14
+       ],
+       "this": [
+        0,
+        14
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_RETURN",
+   "addr": 48262,
+   "group": "CAS",
+   "status": "untestable",
+   "compared": [],
+   "note": "no documented exit state without an open file",
+   "scenarios": []
+  },
+  {
+   "name": "CAS_TEST_EOF",
+   "addr": 48265,
+   "group": "CAS",
+   "status": "pass",
+   "compared": [
+    "no file open: carry false, A = error code"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no file open: carry false, A = error code",
+       "same": true,
+       "original": [
+        0,
+        14
+       ],
+       "this": [
+        0,
+        14
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_OUT_OPEN",
+   "addr": 48268,
+   "group": "CAS",
+   "status": "untestable",
+   "compared": [],
+   "note": "needs a tape (not emulated): the entry waits for the cassette or a key",
+   "scenarios": []
+  },
+  {
+   "name": "CAS_OUT_CLOSE",
+   "addr": 48271,
+   "group": "CAS",
+   "status": "pass",
+   "compared": [
+    "no file open: carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no file open: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_OUT_ABANDON",
+   "addr": 48274,
+   "group": "CAS",
+   "status": "pass",
+   "compared": [
+    "afterwards no file is open"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "afterwards no file is open",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_OUT_CHAR",
+   "addr": 48277,
+   "group": "CAS",
+   "status": "pass",
+   "compared": [
+    "no file open: carry false, A = error code"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no file open: carry false, A = error code",
+       "same": true,
+       "original": [
+        0,
+        14
+       ],
+       "this": [
+        0,
+        14
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_OUT_DIRECT",
+   "addr": 48280,
+   "group": "CAS",
+   "status": "pass",
+   "compared": [
+    "no file open: carry false, A = error code"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no file open: carry false, A = error code",
+       "same": true,
+       "original": [
+        0,
+        14
+       ],
+       "this": [
+        0,
+        14
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CAS_CATALOG",
+   "addr": 48283,
+   "group": "CAS",
+   "status": "untestable",
+   "compared": [],
+   "note": "needs a tape (not emulated): the entry waits for the cassette or a key",
+   "scenarios": []
+  },
+  {
+   "name": "CAS_WRITE",
+   "addr": 48286,
+   "group": "CAS",
+   "status": "untestable",
+   "compared": [],
+   "note": "needs a tape (not emulated): the entry waits for the cassette or a key",
+   "scenarios": []
+  },
+  {
+   "name": "CAS_READ",
+   "addr": 48289,
+   "group": "CAS",
+   "status": "untestable",
+   "compared": [],
+   "note": "needs a tape (not emulated): the entry waits for the cassette or a key",
+   "scenarios": []
+  },
+  {
+   "name": "CAS_CHECK",
+   "addr": 48292,
+   "group": "CAS",
+   "status": "untestable",
+   "compared": [],
+   "note": "needs a tape (not emulated): the entry waits for the cassette or a key",
+   "scenarios": []
+  },
+  {
+   "name": "SOUND_RESET",
+   "addr": 48295,
+   "group": "SOUND",
+   "status": "pass",
+   "compared": [
+    "SOUND CHECK A: queue empty, nothing playing",
+    "channel A silent (R8)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "SOUND CHECK A: queue empty, nothing playing",
+       "same": true,
+       "original": 4,
+       "this": 4
+      },
+      {
+       "label": "channel A silent (R8)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SOUND_QUEUE",
+   "addr": 48298,
+   "group": "SOUND",
+   "status": "pass",
+   "compared": [
+    "carry true (queued)",
+    "sound chip: channel A period (R0, R1), volume (R8), mixer bits for A (R7 & 9)",
+    "SOUND CHECK A: active bit and free spaces",
+    "a full queue refuses the sound (carry false)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true (queued)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "sound chip: channel A period (R0, R1), volume (R8), mixer bits for A (R7 & 9)",
+       "same": true,
+       "original": [
+        28,
+        1,
+        12,
+        8
+       ],
+       "this": [
+        28,
+        1,
+        12,
+        8
+       ]
+      },
+      {
+       "label": "SOUND CHECK A: active bit and free spaces",
+       "same": true,
+       "original": 132,
+       "this": 132
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "a full queue refuses the sound (carry false)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SOUND_CHECK",
+   "addr": 48301,
+   "group": "SOUND",
+   "status": "pass",
+   "compared": [
+    "idle channels A and C: A",
+    "a held sound at the head: A"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "idle channels A and C: A",
+       "same": true,
+       "original": [
+        4,
+        4
+       ],
+       "this": [
+        4,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "a held sound at the head: A",
+       "same": true,
+       "original": 67,
+       "this": 67
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SOUND_ARM_EVENT",
+   "addr": 48304,
+   "group": "SOUND",
+   "status": "fail",
+   "compared": [
+    "event kicked at once when the queue has space (calls counted)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "event kicked at once when the queue has space (calls counted)",
+       "same": false,
+       "original": true,
+       "this": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SOUND_RELEASE",
+   "addr": 48307,
+   "group": "SOUND",
+   "status": "pass",
+   "compared": [
+    "held, then playing after the release (SOUND CHECK A bits 6, 7)",
+    "sound chip: channel A period (R0, R1), volume (R8), mixer bits for A (R7 & 9)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "held, then playing after the release (SOUND CHECK A bits 6, 7)",
+       "same": true,
+       "original": [
+        64,
+        128
+       ],
+       "this": [
+        64,
+        128
+       ]
+      },
+      {
+       "label": "sound chip: channel A period (R0, R1), volume (R8), mixer bits for A (R7 & 9)",
+       "same": true,
+       "original": [
+        28,
+        1,
+        12,
+        8
+       ],
+       "this": [
+        28,
+        1,
+        12,
+        8
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SOUND_HOLD",
+   "addr": 48310,
+   "group": "SOUND",
+   "status": "pass",
+   "compared": [
+    "carry true (a sound was playing)",
+    "channel A silent (R8)",
+    "nothing playing: carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true (a sound was playing)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "channel A silent (R8)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "nothing playing: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SOUND_CONTINUE",
+   "addr": 48313,
+   "group": "SOUND",
+   "status": "pass",
+   "compared": [
+    "sound chip: channel A period (R0, R1), volume (R8), mixer bits for A (R7 & 9)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "sound chip: channel A period (R0, R1), volume (R8), mixer bits for A (R7 & 9)",
+       "same": true,
+       "original": [
+        28,
+        1,
+        12,
+        8
+       ],
+       "this": [
+        28,
+        1,
+        12,
+        8
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SOUND_AMPL_ENVELOPE",
+   "addr": 48316,
+   "group": "SOUND",
+   "status": "pass",
+   "compared": [
+    "carry true",
+    "stored envelope read back through SOUND A ADDRESS (sections and their bytes)",
+    "envelopes 0 and 16 refused (carry false)",
+    "volume after the envelope ran (R8)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "stored envelope read back through SOUND A ADDRESS (sections and their bytes)",
+       "same": true,
+       "original": [
+        2,
+        5,
+        2,
+        2,
+        5,
+        255,
+        2
+       ],
+       "this": [
+        2,
+        5,
+        2,
+        2,
+        5,
+        255,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "envelopes 0 and 16 refused (carry false)",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "volume after the envelope ran (R8)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SOUND_TONE_ENVELOPE",
+   "addr": 48319,
+   "group": "SOUND",
+   "status": "pass",
+   "compared": [
+    "carry true",
+    "stored envelope read back through SOUND T ADDRESS",
+    "period after the envelope ran (R0, R1)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "stored envelope read back through SOUND T ADDRESS",
+       "same": true,
+       "original": [
+        1,
+        10,
+        5,
+        1
+       ],
+       "this": [
+        1,
+        10,
+        5,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "period after the envelope ran (R0, R1)",
+       "same": true,
+       "original": [
+        50,
+        1
+       ],
+       "this": [
+        50,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SOUND_A_ADDRESS",
+   "addr": 48322,
+   "group": "SOUND",
+   "status": "pass",
+   "compared": [
+    "carry true, BC (length)",
+    "envelope 0: carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true, BC (length)",
+       "same": true,
+       "original": [
+        1,
+        16
+       ],
+       "this": [
+        1,
+        16
+       ]
+      },
+      {
+       "label": "envelope 0: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SOUND_T_ADDRESS",
+   "addr": 48325,
+   "group": "SOUND",
+   "status": "pass",
+   "compared": [
+    "carry true, BC (length)",
+    "envelope 16: carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true, BC (length)",
+       "same": true,
+       "original": [
+        1,
+        16
+       ],
+       "this": [
+        1,
+        16
+       ]
+      },
+      {
+       "label": "envelope 16: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_CHOKE_OFF",
+   "addr": 48328,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "frame flyback events stopped (calls during the wait after it)",
+    "B = ROM select of the foreground program"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "frame flyback events stopped (calls during the wait after it)",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "B = ROM select of the foreground program",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_ROM_WALK",
+   "addr": 48331,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "no background ROMs: DE, HL unchanged"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no background ROMs: DE, HL unchanged",
+       "same": true,
+       "original": [
+        64,
+        44031
+       ],
+       "this": [
+        64,
+        44031
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_INIT_BACK",
+   "addr": 48334,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "slot 7 is not a background ROM: DE, HL unchanged"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "slot 7 is not a background ROM: DE, HL unchanged",
+       "same": true,
+       "original": [
+        64,
+        44031
+       ],
+       "this": [
+        64,
+        44031
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_LOG_EXT",
+   "addr": 48337,
+   "group": "KL",
+   "status": "fail",
+   "compared": [
+    "the command is found: carry, HL (routine), C (ROM select)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "the command is found: carry, HL (routine), C (ROM select)",
+       "same": false,
+       "original": [
+        1,
+        21506,
+        255
+       ],
+       "this": [
+        0,
+        21552,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_FIND_COMMAND",
+   "addr": 48340,
+   "group": "KL",
+   "status": "fail",
+   "compared": [
+    "a logged command: carry true, HL (its jumpblock entry), C (&FF: RAM)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "a logged command: carry true, HL (its jumpblock entry), C (&FF: RAM)",
+       "same": false,
+       "original": [
+        1,
+        21506,
+        255
+       ],
+       "this": [
+        0,
+        21552,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_NEW_FRAME_FLY",
+   "addr": 48343,
+   "group": "KL",
+   "status": "fail",
+   "compared": [
+    "routine runs every frame (about 10 calls in 10/50 s)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "routine runs every frame (about 10 calls in 10/50 s)",
+       "same": false,
+       "original": true,
+       "this": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_ADD_FRAME_FLY",
+   "addr": 48346,
+   "group": "KL",
+   "status": "fail",
+   "compared": [
+    "about 10 calls in 10/50 s"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "about 10 calls in 10/50 s",
+       "same": false,
+       "original": true,
+       "this": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_DEL_FRAME_FLY",
+   "addr": 48349,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "no calls after the removal"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no calls after the removal",
+       "same": true,
+       "original": true,
+       "this": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_NEW_FAST_TICKER",
+   "addr": 48352,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "routine runs 300 times a second (about 60 calls in 10/50 s)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "routine runs 300 times a second (about 60 calls in 10/50 s)",
+       "same": true,
+       "original": false,
+       "this": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_ADD_FAST_TICKER",
+   "addr": 48355,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "about 60 calls in 10/50 s"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "about 60 calls in 10/50 s",
+       "same": true,
+       "original": false,
+       "this": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_DEL_FAST_TICKER",
+   "addr": 48358,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "no calls after the removal"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no calls after the removal",
+       "same": true,
+       "original": true,
+       "this": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_ADD_TICKER",
+   "addr": 48361,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "first after 5/50 s, then every 10/50 s: 5 calls in 1 s"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "first after 5/50 s, then every 10/50 s: 5 calls in 1 s",
+       "same": true,
+       "original": false,
+       "this": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_DEL_TICKER",
+   "addr": 48364,
+   "group": "KL",
+   "status": "partial",
+   "compared": [
+    "found: carry true, DE = count left (about 190)",
+    "not in the list: carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "found: carry true, DE = count left (about 190)",
+       "same": false,
+       "original": [
+        1,
+        false
+       ],
+       "this": [
+        0,
+        false
+       ]
+      },
+      {
+       "label": "not in the list: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_INIT_EVENT",
+   "addr": 48367,
+   "group": "KL",
+   "status": "fail",
+   "compared": [
+    "HL = address after the 7-byte block",
+    "the kicked event runs (one call)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "HL = address after the 7-byte block",
+       "same": false,
+       "original": 7,
+       "this": 0
+      },
+      {
+       "label": "the kicked event runs (one call)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_EVENT",
+   "addr": 48370,
+   "group": "KL",
+   "status": "partial",
+   "compared": [
+    "a synchronous event waits for KL NEXT SYNC: carry, HL",
+    "and has not run on its own"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "a synchronous event waits for KL NEXT SYNC: carry, HL",
+       "same": false,
+       "original": [
+        1,
+        21792
+       ],
+       "this": [
+        0,
+        0
+       ]
+      },
+      {
+       "label": "and has not run on its own",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_SYNC_RESET",
+   "addr": 48373,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "queue emptied: KL NEXT SYNC carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "queue emptied: KL NEXT SYNC carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_DEL_SYNCHRONOUS",
+   "addr": 48376,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "event removed: KL NEXT SYNC carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "event removed: KL NEXT SYNC carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_NEXT_SYNC",
+   "addr": 48379,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "nothing pending: carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "nothing pending: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_DO_SYNC",
+   "addr": 48382,
+   "group": "KL",
+   "status": "partial",
+   "compared": [
+    "the routine ran once",
+    "the queue is empty afterwards"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "the routine ran once",
+       "same": false,
+       "original": 1,
+       "this": 0
+      },
+      {
+       "label": "the queue is empty afterwards",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_DONE_SYNC",
+   "addr": 48385,
+   "group": "KL",
+   "status": "fail",
+   "compared": [
+    "kicked twice: still pending after one run (carry, HL)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "kicked twice: still pending after one run (carry, HL)",
+       "same": false,
+       "original": [
+        1,
+        21792
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_EVENT_DISABLE",
+   "addr": 48388,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "normal synchronous events held back: KL NEXT SYNC carry"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "normal synchronous events held back: KL NEXT SYNC carry",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_EVENT_ENABLE",
+   "addr": 48391,
+   "group": "KL",
+   "status": "fail",
+   "compared": [
+    "released: KL NEXT SYNC carry, HL"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "released: KL NEXT SYNC carry, HL",
+       "same": false,
+       "original": [
+        1,
+        21792
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_DISARM_EVENT",
+   "addr": 48394,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "disarmed events are not kicked: carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "disarmed events are not kicked: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_TIME_PLEASE",
+   "addr": 48397,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "DEHL counts 300 a second (difference over 1 s)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "DEHL counts 300 a second (difference over 1 s)",
+       "same": true,
+       "original": true,
+       "this": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_TIME_SET",
+   "addr": 48400,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "KL TIME PLEASE close to the value set"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "KL TIME PLEASE close to the value set",
+       "same": true,
+       "original": true,
+       "this": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MC_BOOT_PROGRAM",
+   "addr": 48403,
+   "group": "MC",
+   "status": "pass",
+   "compared": [
+    "loader returns the entry (carry true): the program runs"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "loader returns the entry (carry true): the program runs",
+       "same": true,
+       "original": true,
+       "this": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MC_START_PROGRAM",
+   "addr": 48406,
+   "group": "MC",
+   "status": "pass",
+   "compared": [
+    "the program at HL runs"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "the program at HL runs",
+       "same": true,
+       "original": true,
+       "this": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MC_WAIT_FLYBACK",
+   "addr": 48409,
+   "group": "MC",
+   "status": "pass",
+   "compared": [
+    "returns during frame flyback (PPI port B bit 0 read right after)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "returns during frame flyback (PPI port B bit 0 read right after)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MC_SET_MODE",
+   "addr": 48412,
+   "group": "MC",
+   "status": "pass",
+   "compared": [
+    "gate array mode",
+    "the screen pack is not told (SCR GET MODE A)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "gate array mode",
+       "same": true,
+       "original": 2,
+       "this": 2
+      },
+      {
+       "label": "the screen pack is not told (SCR GET MODE A)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MC_SCREEN_OFFSET",
+   "addr": 48415,
+   "group": "MC",
+   "status": "pass",
+   "compared": [
+    "CRTC R12, R13",
+    "the screen pack is not told (SCR GET LOCATION A, HL)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "CRTC R12, R13",
+       "same": true,
+       "original": [
+        16,
+        128
+       ],
+       "this": [
+        16,
+        128
+       ]
+      },
+      {
+       "label": "the screen pack is not told (SCR GET LOCATION A, HL)",
+       "same": true,
+       "original": [
+        192,
+        0
+       ],
+       "this": [
+        192,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MC_CLEAR_INKS",
+   "addr": 48418,
+   "group": "MC",
+   "status": "pass",
+   "compared": [
+    "gate array border and all 16 inks"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "gate array border and all 16 inks",
+       "same": true,
+       "original": [
+        20,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+       ],
+       "this": [
+        20,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MC_SET_INKS",
+   "addr": 48421,
+   "group": "MC",
+   "status": "pass",
+   "compared": [
+    "gate array border and inks 0-15"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "gate array border and inks 0-15",
+       "same": true,
+       "original": [
+        20,
+        4,
+        21,
+        28,
+        24,
+        29,
+        12,
+        5,
+        13,
+        22,
+        6,
+        23,
+        30,
+        0,
+        31,
+        14,
+        7
+       ],
+       "this": [
+        20,
+        4,
+        21,
+        28,
+        24,
+        29,
+        12,
+        5,
+        13,
+        22,
+        6,
+        23,
+        30,
+        0,
+        31,
+        14,
+        7
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MC_RESET_PRINTER",
+   "addr": 48424,
+   "group": "MC",
+   "status": "untestable",
+   "compared": [],
+   "note": "no documented exit state; affects the printer port only",
+   "scenarios": []
+  },
+  {
+   "name": "MC_PRINT_CHAR",
+   "addr": 48427,
+   "group": "MC",
+   "status": "fail",
+   "compared": [
+    "printer not busy: carry true"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "printer not busy: carry true",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MC_BUSY_PRINTER",
+   "addr": 48430,
+   "group": "MC",
+   "status": "pass",
+   "compared": [
+    "carry (busy) as the port reads"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry (busy) as the port reads",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MC_SEND_PRINTER",
+   "addr": 48433,
+   "group": "MC",
+   "status": "untestable",
+   "compared": [],
+   "note": "no documented exit state; the byte only shows on the printer port",
+   "scenarios": []
+  },
+  {
+   "name": "MC_SOUND_REGISTER",
+   "addr": 48436,
+   "group": "MC",
+   "status": "pass",
+   "compared": [
+    "sound chip R2, R3"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "sound chip R2, R3",
+       "same": true,
+       "original": [
+        119,
+        5
+       ],
+       "this": [
+        119,
+        5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "JUMP_RESTORE",
+   "addr": 48439,
+   "group": "MC",
+   "status": "pass",
+   "compared": [
+    "the jumpblock works after it (cursor H, L)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "the jumpblock works after it (cursor H, L)",
+       "same": true,
+       "original": [
+        2,
+        1
+       ],
+       "this": [
+        2,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_SET_LOCKS",
+   "addr": 48442,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "KM GET STATE H, L"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "KM GET STATE H, L",
+       "same": true,
+       "original": [
+        255,
+        255
+       ],
+       "this": [
+        255,
+        255
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_FLUSH",
+   "addr": 48445,
+   "group": "KM",
+   "status": "pass",
+   "compared": [
+    "buffer empty: carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "buffer empty: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_ASK_STATE",
+   "addr": 48448,
+   "group": "TXT",
+   "status": "pass",
+   "compared": [
+    "after SCR SET MODE: A"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "after SCR SET MODE: A",
+       "same": true,
+       "original": 2,
+       "this": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_DEFAULT",
+   "addr": 48451,
+   "group": "GRA",
+   "status": "partial",
+   "compared": [
+    "fill mode again (point plotted twice stays)",
+    "first point plotted again"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "fill mode again (point plotted twice stays)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      },
+      {
+       "label": "first point plotted again",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_SET_BACK",
+   "addr": 48454,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout) (transparent second character)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout) (transparent second character)",
+       "same": true,
+       "original": "ec274b71",
+       "this": "ec274b71"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_SET_FIRST",
+   "addr": 48457,
+   "group": "GRA",
+   "status": "fail",
+   "compared": [
+    "first point left out"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "first point left out",
+       "same": false,
+       "original": [
+        0,
+        20
+       ],
+       "this": [
+        1,
+        21
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_SET_LINE_MASK",
+   "addr": 48460,
+   "group": "GRA",
+   "status": "fail",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout) (dashed line)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout) (dashed line)",
+       "same": false,
+       "original": "d291a0c5",
+       "this": "4a782c45"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_FROM_USER",
+   "addr": 48463,
+   "group": "GRA",
+   "status": "pass",
+   "compared": [
+    "mode 0: base coordinates DE, HL",
+    "mode 1: base coordinates DE, HL",
+    "mode 2: base coordinates DE, HL"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0: base coordinates DE, HL",
+       "same": true,
+       "original": [
+        27,
+        35
+       ],
+       "this": [
+        27,
+        35
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 1: base coordinates DE, HL",
+       "same": true,
+       "original": [
+        55,
+        35
+       ],
+       "this": [
+        55,
+        35
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 2: base coordinates DE, HL",
+       "same": true,
+       "original": [
+        111,
+        35
+       ],
+       "this": [
+        111,
+        35
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_FILL",
+   "addr": 48466,
+   "group": "GRA",
+   "status": "partial",
+   "compared": [
+    "carry true",
+    "screen memory &C000-&FFFF (published layout)"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "carry true",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": false,
+       "original": "c2431dc5",
+       "this": "d93b5ec0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_SET_POSITION",
+   "addr": 48469,
+   "group": "SCR",
+   "status": "partial",
+   "compared": [
+    "SCR GET LOCATION A, HL",
+    "the CRTC is not told (R12, R13)"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "SCR GET LOCATION A, HL",
+       "same": false,
+       "original": [
+        64,
+        16
+       ],
+       "this": [
+        192,
+        0
+       ]
+      },
+      {
+       "label": "the CRTC is not told (R12, R13)",
+       "same": true,
+       "original": [
+        48,
+        0
+       ],
+       "this": [
+        48,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MC_PRINT_TRANSLATION",
+   "addr": 48472,
+   "group": "MC",
+   "status": "fail",
+   "compared": [
+    "table accepted: carry true"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "table accepted: carry true",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_BANK_SWITCH",
+   "addr": 48475,
+   "group": "KL",
+   "status": "pass",
+   "compared": [
+    "A = previous configuration, twice (0, then 4)",
+    "gate array RAM configuration at the end"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "A = previous configuration, twice (0, then 4)",
+       "same": true,
+       "original": [
+        0,
+        4
+       ],
+       "this": [
+        0,
+        4
+       ]
+      },
+      {
+       "label": "gate array RAM configuration at the end",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_DRAW_CURSOR",
+   "addr": 48589,
+   "group": "IND",
+   "status": "fail",
+   "compared": [
+    "cursor blob in cell (0,0)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "cursor blob in cell (0,0)",
+       "same": false,
+       "original": "11111113/22222222/22222222/22222222/22222222/22222222/22222222/22222222",
+       "this": "11111111/11111111/11111111/11111111/11111111/11111111/11111111/11111111"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_UNDRAW_CURSOR",
+   "addr": 48592,
+   "group": "IND",
+   "status": "fail",
+   "compared": [
+    "cell (0,0) after drawing and undrawing"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "cell (0,0) after drawing and undrawing",
+       "same": false,
+       "original": "11111113/22222222/22222222/22222222/22222222/22222222/22222222/22222222",
+       "this": "00000000/00000000/00000000/00000000/00000000/00000000/00000000/00000000"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_WRITE_CHAR",
+   "addr": 48595,
+   "group": "IND",
+   "status": "partial",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout) (character at physical column 5, row 3)",
+    "cursor not moved (H, L)"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout) (character at physical column 5, row 3)",
+       "same": false,
+       "original": "8f1df845",
+       "this": "38699dc5"
+      },
+      {
+       "label": "cursor not moved (H, L)",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_UNWRITE",
+   "addr": 48598,
+   "group": "IND",
+   "status": "fail",
+   "compared": [
+    "character at physical 3,1: A, carry",
+    "blank cell: A, carry"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "character at physical 3,1: A, carry",
+       "same": false,
+       "original": [
+        32,
+        1
+       ],
+       "this": [
+        0,
+        0
+       ]
+      },
+      {
+       "label": "blank cell: A, carry",
+       "same": false,
+       "original": [
+        32,
+        1
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TXT_OUT_ACTION",
+   "addr": 48601,
+   "group": "IND",
+   "status": "pass",
+   "compared": [
+    "cursor after a character and code 9 (H, L)",
+    "character read back"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cursor after a character and code 9 (H, L)",
+       "same": true,
+       "original": [
+        3,
+        1
+       ],
+       "this": [
+        3,
+        1
+       ]
+      },
+      {
+       "label": "character read back",
+       "same": true,
+       "original": 65,
+       "this": 65
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_PLOT",
+   "addr": 48604,
+   "group": "IND",
+   "status": "fail",
+   "compared": [
+    "screen memory &C000-&FFFF (published layout)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout)",
+       "same": false,
+       "original": "a00aa2ca",
+       "this": "38699dc5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_TEST",
+   "addr": 48607,
+   "group": "IND",
+   "status": "fail",
+   "compared": [
+    "pens A"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "pens A",
+       "same": false,
+       "original": [
+        3,
+        3
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GRA_LINE",
+   "addr": 48610,
+   "group": "IND",
+   "status": "fail",
+   "compared": [
+    "pixels lit, mode 1",
+    "end points lit"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "pixels lit, mode 1",
+       "same": false,
+       "original": 320,
+       "this": 0
+      },
+      {
+       "label": "end points lit",
+       "same": false,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_READ",
+   "addr": 48613,
+   "group": "IND",
+   "status": "pass",
+   "compared": [
+    "pens of pixels 0 and 1 (A)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "pens of pixels 0 and 1 (A)",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_WRITE",
+   "addr": 48616,
+   "group": "IND",
+   "status": "fail",
+   "compared": [
+    "byte at &C000"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "byte at &C000",
+       "same": false,
+       "original": 34,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SCR_MODE_CLEAR",
+   "addr": 48619,
+   "group": "IND",
+   "status": "harness",
+   "compared": [
+    "screen cleared"
+   ],
+   "scenarios": [
+    {
+     "status": "harness",
+     "outs": [
+      {
+       "label": "screen cleared",
+       "same": false,
+       "original": "timeout",
+       "this": 63759
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_TEST_KEY_IND",
+   "addr": 48622,
+   "group": "IND",
+   "status": "pass",
+   "compared": [
+    "held key: zero false",
+    "key up: zero true"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "held key: zero false",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "key up: zero true",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MC_WAIT_PRINTER",
+   "addr": 48625,
+   "group": "IND",
+   "status": "fail",
+   "compared": [
+    "printer not busy: carry true"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "printer not busy: carry true",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KM_SCAN_KEYS",
+   "addr": 48628,
+   "group": "IND",
+   "status": "pass",
+   "compared": [
+    "returns; no key appears from nothing (carry false)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "returns; no key appears from nothing (carry false)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_U_ROM_ENABLE",
+   "addr": 47360,
+   "group": "HK",
+   "status": "pass",
+   "compared": [
+    "upper ROM visible again at &C006 after disable + enable"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "upper ROM visible again at &C006 after disable + enable",
+       "same": true,
+       "original": 195,
+       "this": 195
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_U_ROM_DISABLE",
+   "addr": 47363,
+   "group": "HK",
+   "status": "fail",
+   "compared": [
+    "screen RAM visible at &C006 while disabled"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "screen RAM visible at &C006 while disabled",
+       "same": false,
+       "original": 0,
+       "this": 195
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_L_ROM_ENABLE",
+   "addr": 47366,
+   "group": "HK",
+   "status": "pass",
+   "compared": [
+    "lower ROM visible at &3FFF (not the RAM marker)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "lower ROM visible at &3FFF (not the RAM marker)",
+       "same": true,
+       "original": true,
+       "this": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_L_ROM_DISABLE",
+   "addr": 47369,
+   "group": "HK",
+   "status": "fail",
+   "compared": [
+    "RAM marker visible at &3FFF after enable + disable"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "RAM marker visible at &3FFF after enable + disable",
+       "same": false,
+       "original": true,
+       "this": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_ROM_RESTORE",
+   "addr": 47372,
+   "group": "HK",
+   "status": "fail",
+   "compared": [
+    "restoring the state KL L ROM ENABLE returned hides the lower ROM again"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "restoring the state KL L ROM ENABLE returned hides the lower ROM again",
+       "same": false,
+       "original": true,
+       "this": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_ROM_SELECT",
+   "addr": 47375,
+   "group": "HK",
+   "status": "fail",
+   "compared": [
+    "C = previous ROM select (0)",
+    "ROM 7 (blank here) visible at &C006"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "C = previous ROM select (0)",
+       "same": false,
+       "original": 0,
+       "this": 16
+      },
+      {
+       "label": "ROM 7 (blank here) visible at &C006",
+       "same": false,
+       "original": 0,
+       "this": 195
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_CURR_SELECTION",
+   "addr": 47378,
+   "group": "HK",
+   "status": "fail",
+   "compared": [
+    "A = ROM select of this ROM"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "A = ROM select of this ROM",
+       "same": false,
+       "original": 0,
+       "this": 209
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_PROBE_ROM",
+   "addr": 47381,
+   "group": "HK",
+   "status": "fail",
+   "compared": [
+    "A (class), L (mark), H (version) of ROM 0"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "A (class), L (mark), H (version) of ROM 0",
+       "same": false,
+       "original": [
+        0,
+        1,
+        0
+       ],
+       "this": [
+        209,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_ROM_DESELECT",
+   "addr": 47384,
+   "group": "HK",
+   "status": "fail",
+   "compared": [
+    "C = the ROM that was selected (7)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "C = the ROM that was selected (7)",
+       "same": false,
+       "original": 7,
+       "this": 16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_LDIR",
+   "addr": 47387,
+   "group": "HK",
+   "status": "fail",
+   "compared": [
+    "bytes copied",
+    "HL, DE, BC as after LDIR"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "bytes copied",
+       "same": false,
+       "original": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "this": [
+        209,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "HL, DE, BC as after LDIR",
+       "same": false,
+       "original": [
+        23814,
+        24070,
+        0
+       ],
+       "this": [
+        23808,
+        256,
+        6416
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_LDDR",
+   "addr": 47390,
+   "group": "HK",
+   "status": "fail",
+   "compared": [
+    "bytes copied",
+    "HL, DE, BC as after LDDR"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "bytes copied",
+       "same": false,
+       "original": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        209
+       ]
+      },
+      {
+       "label": "HL, DE, BC as after LDDR",
+       "same": false,
+       "original": [
+        23807,
+        24063,
+        0
+       ],
+       "this": [
+        23813,
+        256,
+        6416
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_POLL_SYNCHRONOUS",
+   "addr": 47393,
+   "group": "HK",
+   "status": "fail",
+   "compared": [
+    "carry false with none pending, true with one"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "carry false with none pending, true with one",
+       "same": false,
+       "original": [
+        0,
+        1
+       ],
+       "this": [
+        1,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KL_SCAN_NEEDED",
+   "addr": 47402,
+   "group": "HK",
+   "status": "untestable",
+   "compared": [],
+   "note": "no documented exit state; only makes the next interrupt scan the keyboard",
+   "scenarios": []
+  },
+  {
+   "name": "REAL_MOVE",
+   "addr": 48481,
+   "group": "MATH",
+   "status": "pass",
+   "compared": [
+    "the real from DE copied to HL",
+    "carry (true: no overflow / valid)",
+    "HL"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "the real from DE copied to HL",
+       "same": true,
+       "original": [
+        0,
+        0,
+        0,
+        16,
+        130
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        16,
+        130
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "HL",
+       "same": true,
+       "original": 24064,
+       "this": 24064
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "INTEGER_TO_REAL",
+   "addr": 48484,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "-1234 as a real at DE",
+    "HL = the real"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "-1234 as a real at DE",
+       "same": false,
+       "original": [
+        0,
+        0,
+        64,
+        154,
+        139
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        16,
+        130
+       ]
+      },
+      {
+       "label": "HL = the real",
+       "same": false,
+       "original": 24072,
+       "this": 1234
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BINARY_TO_REAL",
+   "addr": 48487,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "the 4-byte binary at HL as a real"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "the 4-byte binary at HL as a real",
+       "same": false,
+       "original": [
+        0,
+        0,
+        228,
+        64,
+        142
+       ],
+       "this": [
+        57,
+        48,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_TO_INTEGER",
+   "addr": 48490,
+   "group": "MATH",
+   "status": "partial",
+   "compared": [
+    "operand unchanged",
+    "carry (true: no overflow / valid)",
+    "HL = rounded integer"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "operand unchanged",
+       "same": true,
+       "original": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      },
+      {
+       "label": "HL = rounded integer",
+       "same": false,
+       "original": 2,
+       "this": 24064
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_TO_BINARY",
+   "addr": 48493,
+   "group": "MATH",
+   "status": "partial",
+   "compared": [
+    "the 4-byte binary at HL",
+    "carry (true: no overflow / valid)",
+    "B = sign"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "the 4-byte binary at HL",
+       "same": false,
+       "original": [
+        2,
+        0,
+        0,
+        0,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      },
+      {
+       "label": "B = sign",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_FIX",
+   "addr": 48496,
+   "group": "MATH",
+   "status": "partial",
+   "compared": [
+    "the real truncated towards zero, as a binary at HL",
+    "B = sign"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "the real truncated towards zero, as a binary at HL",
+       "same": false,
+       "original": [
+        1,
+        0,
+        0,
+        0,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "B = sign",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_INT",
+   "addr": 48499,
+   "group": "MATH",
+   "status": "partial",
+   "compared": [
+    "the real rounded down, as a binary at HL",
+    "B = sign"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "the real rounded down, as a binary at HL",
+       "same": false,
+       "original": [
+        1,
+        0,
+        0,
+        0,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "B = sign",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_PREPARE",
+   "addr": 48502,
+   "group": "MATH",
+   "status": "untestable",
+   "compared": [],
+   "note": "internal subroutine of the BASIC number formatter; no documented entry and exit conditions",
+   "scenarios": []
+  },
+  {
+   "name": "REAL_TIMES_10_A",
+   "addr": 48505,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "the real times 10^A (A = 2)",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "the real times 10^A (A = 2)",
+       "same": false,
+       "original": [
+        0,
+        0,
+        0,
+        22,
+        136
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_ADD",
+   "addr": 48508,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "1.5 + 2.25 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "1.5 + 2.25 at HL",
+       "same": false,
+       "original": [
+        0,
+        0,
+        0,
+        112,
+        130
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_RND",
+   "addr": 48511,
+   "group": "MATH",
+   "status": "pass",
+   "compared": [
+    "carry true and HL kept, each call",
+    "each result is a real in [0, 1): sign clear, exponent <= &80",
+    "three calls give three different values",
+    "A = the result's top mantissa byte (the interface says A corrupt; programs use it as a random byte)",
+    "REAL RND(0) then gives the last value again"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true and HL kept, each call",
+       "same": true,
+       "original": [
+        [
+         1,
+         24096
+        ],
+        [
+         1,
+         24104
+        ],
+        [
+         1,
+         24112
+        ]
+       ],
+       "this": [
+        [
+         1,
+         24096
+        ],
+        [
+         1,
+         24104
+        ],
+        [
+         1,
+         24112
+        ]
+       ]
+      },
+      {
+       "label": "each result is a real in [0, 1): sign clear, exponent <= &80",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "three calls give three different values",
+       "same": true,
+       "original": 3,
+       "this": 3
+      },
+      {
+       "label": "A = the result's top mantissa byte (the interface says A corrupt; programs use it as a random byte)",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "REAL RND(0) then gives the last value again",
+       "same": true,
+       "original": true,
+       "this": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_REVERSE_SUB",
+   "addr": 48514,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "2.25 - 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "2.25 - 1.5 at HL",
+       "same": false,
+       "original": [
+        0,
+        0,
+        0,
+        64,
+        128
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_MULT",
+   "addr": 48517,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "1.5 x 2.25 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "1.5 x 2.25 at HL",
+       "same": false,
+       "original": [
+        0,
+        0,
+        0,
+        88,
+        130
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_DIV",
+   "addr": 48520,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "1.5 / 2.25 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "1.5 / 2.25 at HL",
+       "same": false,
+       "original": [
+        171,
+        170,
+        170,
+        42,
+        128
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_RND0",
+   "addr": 48523,
+   "group": "MATH",
+   "status": "pass",
+   "compared": [
+    "the last random value again, carry"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "the last random value again, carry",
+       "same": true,
+       "original": [
+        true,
+        1
+       ],
+       "this": [
+        true,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_COMPARE",
+   "addr": 48526,
+   "group": "MATH",
+   "status": "partial",
+   "compared": [
+    "operands unchanged",
+    "A = -1, 0, 1 (1.5 against 2.25)"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "operands unchanged",
+       "same": true,
+       "original": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "A = -1, 0, 1 (1.5 against 2.25)",
+       "same": false,
+       "original": 255,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_NEG",
+   "addr": 48529,
+   "group": "MATH",
+   "status": "pass",
+   "compared": [
+    "-1.5 at HL"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "-1.5 at HL",
+       "same": true,
+       "original": [
+        0,
+        0,
+        0,
+        192,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        192,
+        129
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_SGN",
+   "addr": 48532,
+   "group": "MATH",
+   "status": "pass",
+   "compared": [
+    "operand unchanged",
+    "A = signum"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "operand unchanged",
+       "same": true,
+       "original": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "A = signum",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SET_ANGLE_MODE",
+   "addr": 48535,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "SIN in degrees afterwards (sin 1.5 degrees)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "SIN in degrees afterwards (sin 1.5 degrees)",
+       "same": false,
+       "original": [
+        30,
+        10,
+        113,
+        86,
+        123
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_PI",
+   "addr": 48538,
+   "group": "MATH",
+   "status": "pass",
+   "compared": [
+    "pi at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "pi at HL",
+       "same": true,
+       "original": [
+        162,
+        218,
+        15,
+        73,
+        130
+       ],
+       "this": [
+        162,
+        218,
+        15,
+        73,
+        130
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_SQR",
+   "addr": 48541,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "sqr 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "sqr 1.5 at HL",
+       "same": false,
+       "original": [
+        161,
+        112,
+        196,
+        28,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_POWER",
+   "addr": 48544,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "1.5 ^ 2.25 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "1.5 ^ 2.25 at HL",
+       "same": false,
+       "original": [
+        234,
+        184,
+        92,
+        31,
+        130
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_LOG",
+   "addr": 48547,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "log 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "log 1.5 at HL",
+       "same": false,
+       "original": [
+        104,
+        31,
+        153,
+        79,
+        127
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_LOG10",
+   "addr": 48550,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "log10 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "log10 1.5 at HL",
+       "same": false,
+       "original": [
+        92,
+        68,
+        81,
+        52,
+        126
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_EXP",
+   "addr": 48553,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "exp 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "exp 1.5 at HL",
+       "same": false,
+       "original": [
+        50,
+        255,
+        105,
+        15,
+        131
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_SIN",
+   "addr": 48556,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "sin 1.5 (radians) at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "sin 1.5 (radians) at HL",
+       "same": false,
+       "original": [
+        217,
+        212,
+        91,
+        127,
+        128
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_COS",
+   "addr": 48559,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "cos 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "cos 1.5 at HL",
+       "same": false,
+       "original": [
+        120,
+        170,
+        222,
+        16,
+        125
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_TAN",
+   "addr": 48562,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "tan 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "tan 1.5 at HL",
+       "same": false,
+       "original": [
+        143,
+        106,
+        159,
+        97,
+        132
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_ARCTAN",
+   "addr": 48565,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "atn 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "atn 1.5 at HL",
+       "same": false,
+       "original": [
+        147,
+        94,
+        152,
+        123,
+        128
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_INTERNAL_1",
+   "addr": 48568,
+   "group": "MATH",
+   "status": "untestable",
+   "compared": [],
+   "note": "internal subroutine; no documented entry and exit conditions",
+   "scenarios": []
+  },
+  {
+   "name": "REAL_INTERNAL_2",
+   "addr": 48571,
+   "group": "MATH",
+   "status": "untestable",
+   "compared": [],
+   "note": "internal subroutine; no documented entry and exit conditions",
+   "scenarios": []
+  },
+  {
+   "name": "REAL_INTERNAL_3",
+   "addr": 48574,
+   "group": "MATH",
+   "status": "untestable",
+   "compared": [],
+   "note": "internal subroutine; no documented entry and exit conditions",
+   "scenarios": []
+  }
+ ]
+}
