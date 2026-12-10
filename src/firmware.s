@@ -311,6 +311,28 @@ REAL_RND0       = 0xBD8B
 REAL_NEG        = 0xBD91
 REAL_SGN        = 0xBD94
 REAL_PI         = 0xBD9A
+INTEGER_TO_REAL = 0xBD64
+BINARY_TO_REAL  = 0xBD67
+REAL_TO_INTEGER = 0xBD6A
+REAL_TO_BINARY  = 0xBD6D
+REAL_FIX        = 0xBD70
+REAL_INT        = 0xBD73
+REAL_TIMES_10_A = 0xBD79
+REAL_ADD        = 0xBD7C
+REAL_REV_SUB    = 0xBD82
+REAL_MULT       = 0xBD85
+REAL_DIV        = 0xBD88
+REAL_COMPARE    = 0xBD8E
+SET_ANGLE_MODE  = 0xBD97
+REAL_SQR        = 0xBD9D
+REAL_POWER      = 0xBDA0
+REAL_LOG        = 0xBDA3
+REAL_LOG10      = 0xBDA6
+REAL_EXP        = 0xBDA9
+REAL_SIN        = 0xBDAC
+REAL_COS        = 0xBDAF
+REAL_TAN        = 0xBDB2
+REAL_ARCTAN     = 0xBDB5
 TXT_DRAW_CURSOR = 0xBDCD
 TXT_UNDRAW_CURSOR = 0xBDD0
 TXT_OUT_ACTION  = 0xBDD9
@@ -728,6 +750,28 @@ jb_table:
         .dw     REAL_NEG, real_neg
         .dw     REAL_SGN, real_sgn
         .dw     REAL_PI, real_pi
+        .dw     INTEGER_TO_REAL, real_integer_to_real
+        .dw     BINARY_TO_REAL, real_binary_to_real
+        .dw     REAL_TO_INTEGER, real_to_integer
+        .dw     REAL_TO_BINARY, real_to_binary
+        .dw     REAL_FIX, real_fix
+        .dw     REAL_INT, real_int
+        .dw     REAL_TIMES_10_A, real_times_10_a
+        .dw     REAL_ADD, real_add
+        .dw     REAL_REV_SUB, real_reverse_sub
+        .dw     REAL_MULT, real_mult
+        .dw     REAL_DIV, real_div
+        .dw     REAL_COMPARE, real_compare
+        .dw     SET_ANGLE_MODE, set_angle_mode
+        .dw     REAL_SQR, real_sqr
+        .dw     REAL_POWER, real_power
+        .dw     REAL_LOG, real_log
+        .dw     REAL_LOG10, real_log10
+        .dw     REAL_EXP, real_exp
+        .dw     REAL_SIN, real_sin
+        .dw     REAL_COS, real_cos
+        .dw     REAL_TAN, real_tan
+        .dw     REAL_ARCTAN, real_arctan
         .dw     0
 unimplemented:
         ret
@@ -5802,6 +5846,8 @@ hk_enter:
         ei
         jp      0xC006
 hk_end:
+
+        .include "src/maths.s"
 
 ; Firmware colour numbers 0..26 to gate-array hardware colour numbers, as
 ; listed in the published colour table.
