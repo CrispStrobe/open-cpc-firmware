@@ -58,10 +58,10 @@ test('a text file written character by character (over 2K) and read back', async
     const want = Array.from({length: n}, (_, i) => 0x30 + ((n - i) & 0x3F));
     assert.deepEqual([...files.get('TEXT.TXT')], want, 'the host file: just the characters (ASCII: no header)');
     assert.deepEqual([r[0].carry, r[0].zero, r[2].carry], [1, 0, 1], 'CAS OUT OPEN, CLOSE');
-    assert.deepEqual([r[3].carry, r[3].a, r[3].bc], [1, 0x16, n], 'CAS IN OPEN: unprotected ASCII, logical length');
+    assert.deepEqual([r[3].carry, r[3].a, r[3].bc], [1, 0x16, 0], 'CAS IN OPEN: unprotected ASCII, logical length 0 (unknown, as AMSDOS)');
     assert.equal(s.peek(0x5FF0) | s.peek(0x5FF1) << 8, n, 'every character read back');
     assert.deepEqual(Array.from({length: n}, (_, i) => s.peek(0x7000 + i)), want, 'in order');
-    assert.equal(s.peek(0x5FF2), 0x0F, 'then the end of the file');
+    assert.equal(s.peek(0x5FF2), 0x1A, 'then the end of the file: &1A (3000 is no whole number of records; on a disc the last is filled with &1A)');
     assert.equal(r[5].carry, 1, 'CAS IN CLOSE');
     assert.deepEqual([r[6].carry, r[6].a], [0, 0x0E], 'closing again: not open');
 });
@@ -78,9 +78,9 @@ test('the characters read back, end of file, CAS RETURN, CAS TEST EOF, &1A', asy
     assert.deepEqual([r[6].carry, r[6].zero, r[6].a], [0, 0, 0x1A], 'CAS TEST EOF before &1A');
     assert.deepEqual([r[7].carry, r[7].a], [0, 0x1A], 'CAS IN CHAR at &1A: soft end of file');
     assert.deepEqual([r[8].carry, r[8].a], [1, 0x5A], 'reading on past it');
-    assert.deepEqual([r[9].carry, r[9].zero, r[9].a], [0, 0, 0x0F], 'the hard end');
+    assert.deepEqual([r[9].carry, r[9].zero, r[9].a], [0, 0, 0x1A], 'the end, as &1A (4 bytes: on a disc the record is filled with &1A)');
     assert.deepEqual([r[10].carry, r[10].a], [0, 0x0E], 'no CAS IN DIRECT after characters');
-    assert.deepEqual([r[12].carry, r[12].zero], [0, 0], 'a file that is not there: carry false, zero false');
+    assert.deepEqual([r[12].carry, r[12].zero, r[12].a], [0, 1, 0x92], 'a file that is not there: reported as AMSDOS does (carry false, zero true, A = &92)');
     assert.deepEqual([r[13].carry, r[13].a], [0, 0x0E], 'the write stream is not open');
 });
 
@@ -105,7 +105,7 @@ test('a binary file: CAS OUT DIRECT with a header record, CAS IN DIRECT', async 
     assert.deepEqual([r[4].carry, r[4].a, r[4].de, r[4].bc], [1, 2, 0x5200, 300], 'CAS IN OPEN: type, location, length');
     assert.deepEqual([r[5].carry, r[5].hl], [1, 0x1234], 'CAS IN DIRECT: the entry address');
     assert.deepEqual([r[8].carry], [0], 'ROM.BIN is not there');
-    assert.equal(r[10].carry, 1, 'CAS CATALOG');
+    assert.deepEqual([r[10].carry, r[10].zero], [0, 0], 'CAS CATALOG: carry false, zero false, as AMSDOS returns');
 });
 
 test('a file with a header record from the host, loaded where asked', async () => {

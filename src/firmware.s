@@ -40,7 +40,7 @@ ga_saved        = 0xB103        ; ROM state saved around screen reads
 time            = 0xB104        ; 32-bit count of 300 Hz interrupts
 ctl_code        = 0xB108        ; control code waiting for parameters
 ctl_need        = 0xB109        ; parameters still to come
-ctl_n           = 0xB10A        ; parameters received
+ctl_n           = 0xB10A        ; characters in ctl_buf
 cur_shown       = 0xB10B        ; 1 while the cursor blob is on the screen
 cur_addr        = 0xB10C        ; 2: cell address of the blob
 cur_xor         = 0xB10E        ; byte the blob was drawn with
@@ -54,7 +54,7 @@ gra_x           = 0xB130        ; graphics position, user coordinates
 gra_y           = 0xB132        ;   (relative to the origin)
 gra_pen         = 0xB134
 gra_paper       = 0xB135
-ctl_buf         = 0xB136        ; 9 bytes
+ctl_buf         = 0xB136        ; 10 bytes: a control code, its parameters
 lx0             = 0xB140        ; line drawing state, pixel coordinates
 ly0             = 0xB142
 lx1             = 0xB144
@@ -104,6 +104,14 @@ gw_b            = 0xB17A        ;   the bottom line)
 gw_t            = 0xB17C
 flash_count     = 0xB17E        ; 1/50 s left in this flash phase
 brk_armed       = 0xB17F        ; KM ARM BREAK / KM DISARM BREAK
+brk_block       = 0xB828        ; 7: the break event block
+lrev            = 0xB830        ; line drawing: 1 while the first segment of a
+                                ;   line drawn from its far end is to come
+lend            = 0xB831        ; 1: leave out the point lex, ley (the start)
+lex             = 0xB832        ; 2
+ley             = 0xB834        ; 2
+ctl_table       = 0xB7C0        ; 96: the control code table (TXT GET CONTROLS)
+roll_tab        = 0xB820        ; 8: each stream's roll count (TXT GET CURSOR)
 snd_ch          = 0xB180        ; 3 channel blocks of CH_SIZE bytes
 aenv_tab        = 0xB258        ; 15 amplitude envelopes x 16 bytes
 str_save        = 0xB348        ; 8 streams x STR_SIZE bytes
@@ -149,7 +157,9 @@ FW_RAM_END      = 0xB900
 HK              = 0xB900        ; high kernel jumpblock and its RAM routines
 HK_END          = 0xBB00
 HK2             = 0xB600        ; more kernel RAM routines (up to &B8FF)
-HK2_END         = 0xB89A        ; (prn_table follows)
+HK2_END         = 0xB7C0        ; (then the control code table, the roll
+                                ;   counts and the break event block; prn_table
+                                ;   at &B89A)
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
 ; channel block layout (IX offsets)
@@ -181,6 +191,7 @@ C_QH    = 30                    ; queue head 0..3
 C_NUM   = 31                    ; channel 0..2
 C_BIT   = 32                    ; channel bit 1, 2, 4
 C_Q     = 33                    ; 4 queued sound blocks x 9 bytes
+C_EVT   = 69                    ; 2: the event SOUND ARM EVENT set (0: none)
 CH_SIZE = 72
 QLEN    = 4
 
@@ -246,6 +257,7 @@ SOUND_TONE_ENV  = 0xBCBF
 SOUND_A_ADDRESS = 0xBCC2
 SOUND_T_ADDRESS = 0xBCC5
 KL_TIME_PLEASE  = 0xBD0D
+SOUND_ARM_EVENT = 0xBCB0
 KM_GET_JOYSTICK = 0xBB24
 TXT_SET_GRAPHIC = 0xBB63
 TXT_SET_BACK    = 0xBB9F
@@ -281,8 +293,10 @@ KM_WAIT_KEY     = 0xBB18
 KM_READ_KEY     = 0xBB1B
 KM_ARM_BREAK    = 0xBB45
 KM_DISARM_BREAK = 0xBB48
+KM_BREAK_EVENT  = 0xBB4B
 TXT_INITIALISE  = 0xBB4E
 TXT_RESET       = 0xBB51
+TXT_GET_CONTROLS = 0xBBB1
 TXT_INVERSE     = 0xBB9C
 GRA_INITIALISE  = 0xBBBA
 GRA_RESET       = 0xBBBD
@@ -293,6 +307,9 @@ CAS_NOISY       = 0xBC6B
 CAS_START_MOTOR = 0xBC6E
 CAS_STOP_MOTOR  = 0xBC71
 CAS_RESTORE_MOTOR = 0xBC74
+CAS_WRITE       = 0xBC9E
+CAS_READ        = 0xBCA1
+CAS_CHECK       = 0xBCA4
 cas_mot         = 0xB578        ; the cassette motor: &10 on
 scr_tmp         = 0xB57F
 scr_base        = 0xB5FC        ; the screen's base (&C0: &C000)
@@ -420,7 +437,12 @@ KL_EVENT_ENABLE = 0xBD07
 KL_DISARM_EVENT = 0xBD0A
 TXT_DRAW_CURSOR = 0xBDCD
 TXT_UNDRAW_CURSOR = 0xBDD0
+TXT_WRITE_CHAR  = 0xBDD3
+TXT_UNWRITE     = 0xBDD6
 TXT_OUT_ACTION  = 0xBDD9
+GRA_PLOT        = 0xBDDC
+GRA_TEST        = 0xBDDF
+GRA_LINE        = 0xBDE2
 KM_TEST_KEY_IND = 0xBDEE
 
 ; ---- low kernel jumpblock (&0000-&003F) -------------------------------------
@@ -574,6 +596,7 @@ boot:
         call    win_full
         call    txt_colours
         call    str_init_all
+        call    txt_reset       ; the control code table
         call    gra_win_full
         ld      bc, #0xF782     ; PPI: port A out (sound chip data), B in, C out
         out     (c), c
@@ -710,19 +733,24 @@ unimplemented:
 ; ---- keyboard ----------------------------------------------------------------
 ; Read all 10 matrix columns into key_now (bit = 0 means pressed); the
 ; interrupt handler calls it every 1/50 s. Keeps D.
-scan_raw:
+scan_raw:                       ; (port C keeps the motor bit throughout)
         ld      bc, #0xF782     ; PPI: port A out, port C out
         out     (c), c
+        ld      a, (cas_mot)
+        ld      e, a
         ld      bc, #0xF40E     ; port A = sound chip register 14 (I/O port A)
         out     (c), c
-        ld      bc, #0xF6C0     ; latch the register number
-        out     (c), c
-        ld      bc, #0xF600
-        out     (c), c
+        ld      b, #0xF6        ; latch the register number
+        ld      a, #0xC0
+        or      e
+        out     (c), a
+        out     (c), e
         ld      bc, #0xF792     ; PPI: port A in
         out     (c), c
         ld      hl, #key_now
-        ld      e, #0x40        ; sound chip read + column 0
+        ld      a, #0x40        ; sound chip read + column 0
+        or      e
+        ld      e, a
 sm_col:
         ld      b, #0xF6
         out     (c), e
@@ -732,7 +760,8 @@ sm_col:
         inc     hl
         inc     e
         ld      a, e
-        cp      #0x4A
+        and     #0x0F
+        cp      #0x0A
         jr      nz, sm_col
         ld      bc, #0xF782
         out     (c), c
@@ -858,6 +887,9 @@ shift_now:                      ; A bit 0 = Shift, bit 1 = Control down in key_n
         or      #2
 2$:     pop     bc
         ret
+; Shift lock shifts every key; CAPS LOCK (&FD) and shift lock (&FE) toggle
+; the locks (KM GET STATE) and are not put in the buffer; with caps lock on
+; a letter is a capital.
 key_queue:                      ; A = key number, B = bit 0 Shift, bit 1 Control
         ld      e, a
         ld      d, #0
@@ -865,14 +897,39 @@ key_queue:                      ; A = key number, B = bit 0 Shift, bit 1 Control
         bit     1, b            ; Control: the control table
         jr      nz, 1$
         ld      hl, #km_tab_plain
-        bit     0, b
-        jr      z, 1$
+        ld      a, (km_locks)   ; shift lock
+        or      b
+        rra
+        jr      nc, 1$
         ld      hl, #km_tab_shift
 1$:     add     hl, de
         ld      a, (hl)
         cp      #0xFF
         ret     z               ; the ignore token (modifiers, unmapped keys)
-        ld      e, a
+        ld      hl, #km_locks + 1
+        cp      #0xFD
+        jr      z, 2$
+        dec     hl
+        cp      #0xFE
+        jr      nz, 3$
+2$:     ld      a, (hl)         ; toggle the lock
+        cpl
+        ld      (hl), a
+        ret
+3$:     ld      e, a
+        sub     #'a'
+        cp      #26
+        jr      nc, 4$
+        ld      a, (km_locks + 1)
+        or      a
+        jr      z, 4$
+        res     5, e            ; caps lock: the capital
+4$:     ld      a, e
+        cp      #0xFC           ; ESC with break armed: the break event
+        jr      nz, kb_put
+        call    kb_put
+        jp      km_break_event
+kb_put:                         ; E = a character for the key buffer
         ld      a, (kb_tail)
         ld      c, a
         inc     a
@@ -1127,6 +1184,11 @@ pen_bits_m2:    .db     0xFF, 0x00, 0x00, 0x00
 ; (home), 31 (move to column, row). Other codes are consumed with their
 ; parameters and ignored. With TXT SET GRAPHIC on, every code is drawn at the
 ; graphics cursor as a symbol.
+; The jumpblock's TXT OUTPUT goes through the TXT OUT ACTION indirection
+; (&BDD9), which a program may point elsewhere, as documented; the
+; indirection's own routine is txt_output.
+txt_output_jb:
+        jp      TXT_OUT_ACTION
 txt_output:
         push    af
         push    bc
@@ -1165,21 +1227,17 @@ oc_print:                       ; C = character
         ld      hl, #cur_x
         inc     (hl)
         ret
-oc_control:
-        ld      e, a
-        ld      d, #0
-        ld      hl, #ctl_params
-        add     hl, de
+oc_control:                     ; A = C = the code, first in the buffer
+        ld      (ctl_buf), a
+        call    ctl_entry
         ld      a, (hl)
-        or      a
-        jr      z, oc_exec
+        and     #0x0F           ; its parameter count
         ld      (ctl_need), a
-        ld      a, c
-        ld      (ctl_code), a
-        xor     a
+        ld      a, #1
         ld      (ctl_n), a
+        jr      z, oc_exec
         ret
-oc_param:
+oc_param:                       ; C = a parameter
         ld      a, (ctl_n)
         ld      e, a
         ld      d, #0
@@ -1191,32 +1249,125 @@ oc_param:
         ld      hl, #ctl_need
         dec     (hl)
         ret     nz
-        ld      a, (ctl_code)
-        ld      c, a
-oc_exec:                        ; C = control code, parameters in ctl_buf
+; The buffer is complete: the routine in the control code table is entered
+; with A = C = the last character, B = the characters in the buffer, HL =
+; the buffer (the code first). A code with bit 7 of its count byte set is
+; not obeyed while the VDU is disabled.
+oc_exec:
+        ld      a, (ctl_buf)
+        call    ctl_entry
+        bit     7, (hl)
+        jr      z, 1$
+        ld      a, (vdu_off)
+        or      a
+        ret     nz
+1$:     inc     hl
+        ld      e, (hl)
+        inc     hl
+        ld      d, (hl)
+        push    de
+        ld      a, (ctl_n)
+        ld      b, a
         ld      a, c
+        ld      hl, #ctl_buf
+        ret
+ctl_entry:                      ; A = a code -> HL = its table entry (C kept)
+        ld      e, a
         add     a, a
+        add     a, e
         ld      e, a
         ld      d, #0
-        ld      hl, #ctl_jump
+        ld      hl, #ctl_table
         add     hl, de
-        ld      a, (hl)
-        inc     hl
-        ld      h, (hl)
-        ld      l, a
-        ld      a, (ctl_buf)    ; first parameter, for those that take one
-        jp      (hl)
+        ret
+; TXT RESET: the control code table as documented, no code half received.
+txt_reset:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        ld      hl, #ctl_default
+        ld      de, #ctl_table
+        ld      bc, #96
+        ldir
+        xor     a
+        ld      (ctl_need), a
+        jp      txt_pop
+; TXT GET CONTROLS: HL = the control code table (32 entries: the parameter
+; count, bit 7 set if the code is not obeyed while the VDU is disabled; the
+; routine's address).
+txt_get_controls:
+        ld      hl, #ctl_table
+        ret
+; the default table: the documented parameter counts and actions
+ctl_default:
+        .db     0x80
+        .dw     cc_validate
+        .db     0x81
+        .dw     cc_symbol
+        .db     0x80
+        .dw     cc_disable
+        .db     0x80
+        .dw     cc_enable
+        .db     0x81
+        .dw     cc_mode
+        .db     0x81
+        .dw     gra_wr_char
+        .db     0x00
+        .dw     txt_vdu_enable
+        .db     0x80
+        .dw     cc_none
+        .db     0x80
+        .dw     cc_left
+        .db     0x80
+        .dw     cc_right
+        .db     0x80
+        .dw     cc_down
+        .db     0x80
+        .dw     cc_up
+        .db     0x80
+        .dw     cc_clear
+        .db     0x80
+        .dw     cc_return
+        .db     0x81
+        .dw     cc_paper
+        .db     0x81
+        .dw     cc_pen
+        .db     0x80
+        .dw     cc_blank
+        .db     0x80
+        .dw     cc_clr_sol
+        .db     0x80
+        .dw     cc_clr_eol
+        .db     0x80
+        .dw     cc_clr_sow
+        .db     0x80
+        .dw     cc_clr_eow
+        .db     0x80
+        .dw     txt_vdu_disable
+        .db     0x81
+        .dw     cc_back
+        .db     0x81
+        .dw     cc_access
+        .db     0x80
+        .dw     cc_swap
+        .db     0x89
+        .dw     cc_matrix
+        .db     0x84
+        .dw     cc_window
+        .db     0x00
+        .dw     cc_none
+        .db     0x83
+        .dw     cc_ink
+        .db     0x82
+        .dw     cc_border
+        .db     0x80
+        .dw     cc_home
+        .db     0x82
+        .dw     cc_locate
 
-; parameter counts of the control codes &00-&1F, as documented
-ctl_params:
-        .db     0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
-        .db     0, 0, 0, 0, 0, 0, 1, 1, 0, 9, 4, 0, 3, 2, 0, 2
-ctl_jump:
-        .dw     cc_none, cc_symbol, cc_disable, cc_enable, cc_mode, gra_wr_char, cc_none, cc_none
-        .dw     cc_left, cc_right, cc_down, cc_up, cc_clear, cc_return, cc_paper, cc_pen
-        .dw     cc_blank, cc_clr_sol, cc_clr_eol, cc_clr_sow, cc_clr_eow, cc_none, cc_back, cc_access
-        .dw     cc_swap, cc_matrix, cc_window, cc_none, cc_ink, cc_border, cc_home, cc_locate
-
+cc_validate:                    ; 0: the cursor into the window
+        jp      validate
 cc_none:
         ret
 cc_symbol:
@@ -1236,23 +1387,31 @@ cc_paper:
         jp      txt_set_paper
 cc_pen:
         jp      txt_set_pen
+; The cursor moves (8-11) and CR bring the cursor into the window first;
+; the place they move it to is only validated by what comes next (so a line
+; feed on the last line scrolls when the next character is printed).
 cc_left:
+        call    validate
         ld      hl, #cur_x
         dec     (hl)
         ret
 cc_right:
+        call    validate
         ld      hl, #cur_x
         inc     (hl)
         ret
 cc_down:
+        call    validate
         ld      hl, #cur_y
         inc     (hl)
-        jp      fix_y
+        ret
 cc_up:
+        call    validate
         ld      hl, #cur_y
         dec     (hl)
-        jp      fix_y
+        ret
 cc_return:
+        call    validate
         ld      a, (win_l)
         ld      (cur_x), a
         ret
@@ -1333,31 +1492,41 @@ cc_swap:                        ; 24: swap pen and paper
         ld      (txt_paper), a
         jp      txt_colours
 cc_matrix:                      ; 25: character, 8 matrix bytes
-        ld      hl, #ctl_buf + 1
+        ld      a, (ctl_buf + 1)
+        ld      hl, #ctl_buf + 2
         jp      txt_set_matrix
 cc_window:                      ; 26: left, right, top, bottom (from 1)
+        ld      hl, #ctl_buf + 1
+        ld      a, (hl)
         dec     a
-        ld      h, a
-        ld      a, (ctl_buf + 1)
+        ld      d, a            ; (left and right in either order)
+        inc     hl
+        ld      a, (hl)
         dec     a
-        ld      d, a
-        ld      a, (ctl_buf + 2)
-        dec     a
-        ld      l, a
-        ld      a, (ctl_buf + 3)
+        ld      b, a
+        inc     hl
+        ld      a, (hl)
         dec     a
         ld      e, a
+        inc     hl
+        ld      a, (hl)
+        dec     a
+        ld      l, e
+        ld      e, a
+        ld      h, d
+        ld      d, b
         jp      txt_win_enable
 cc_ink:                         ; 28: ink, colour, flash colour
-        ld      a, (ctl_buf + 1)
-        ld      b, a
-        ld      a, (ctl_buf + 2)
+        ld      bc, (ctl_buf + 2)
+        ld      a, b
+        ld      b, c
         ld      c, a
-        ld      a, (ctl_buf)
+        ld      a, (ctl_buf + 1)
         jp      scr_set_ink
 cc_border:                      ; 29: colour, flash colour
-        ld      b, a
-        ld      a, (ctl_buf + 1)
+        ld      bc, (ctl_buf + 1)
+        ld      a, b
+        ld      b, c
         ld      c, a
         jp      scr_set_border
 cc_home:
@@ -1366,15 +1535,19 @@ cc_home:
         ld      a, (win_t)
         ld      (cur_y), a
         ret
-cc_locate:                      ; column, row from 1 within the window
-        ld      hl, #win_l
+cc_locate:                      ; 31: column, row from 1 within the window
+        ld      hl, (ctl_buf + 1)
+        ld      a, l
+        ld      l, h
+        ld      h, a
+locate_hl:                      ; H = column, L = row from 1 in the window
+        ld      a, (win_l)
         dec     a
-        add     a, (hl)
+        add     a, h
         ld      (cur_x), a
-        ld      a, (ctl_buf + 1)
-        ld      hl, #win_t
+        ld      a, (win_t)
         dec     a
-        add     a, (hl)
+        add     a, l
         ld      (cur_y), a
         ret
 
@@ -1423,6 +1596,7 @@ fix_y:                          ; the row alone (line feed, cursor up)
         ld      a, (win_b)      ; below the window: scroll up one line
         ld      (cur_y), a
         pop     bc
+        call    roll_dec
         jp      scroll_up
 fy_top:
         ld      a, (win_t)
@@ -1435,7 +1609,32 @@ fy_top:
         ret     nc
         ld      a, (win_t)      ; above the window: scroll down one line
         ld      (cur_y), a
+        call    roll_inc
         jp      scroll_down
+; the current stream's roll count: one less for a scroll up, one more for a
+; scroll down (TXT GET CURSOR). Every register kept.
+roll_dec:
+        push    af
+        ld      a, #0xFF
+        jr      roll_add
+roll_inc:
+        push    af
+        ld      a, #1
+roll_add:
+        push    hl
+        push    de
+        ld      e, a
+        ld      hl, #roll_tab
+        ld      a, (str_cur)
+        add     a, l
+        ld      l, a
+        ld      a, (hl)
+        add     a, e
+        ld      (hl), a
+        pop     de
+        pop     hl
+        pop     af
+        ret
 
 ; TXT WR CHAR: draw A at the cursor without obeying control codes.
 txt_wr_char:
@@ -1586,10 +1785,7 @@ txt_set_cursor:
         push    de
         push    hl
         call    cur_hide
-        ld      a, l
-        ld      (ctl_buf + 1), a
-        ld      a, h
-        call    cc_locate
+        call    locate_hl
         call    cur_show
         jp      txt_pop
 ; TXT SET COLUMN: A = column from 1. TXT SET ROW: A = row from 1.
@@ -1620,7 +1816,6 @@ txt_set_row:
 
 ; TXT GET CURSOR: H = column, L = row, both from 1 within the window.
 txt_get_cursor:
-        push    af
         push    bc
         ld      a, (win_l)
         ld      b, a
@@ -1634,8 +1829,14 @@ txt_get_cursor:
         sub     b
         inc     a
         ld      l, a
+        push    hl
+        ld      hl, #roll_tab   ; A = the roll count
+        ld      a, (str_cur)
+        add     a, l
+        ld      l, a
+        ld      a, (hl)
+        pop     hl
         pop     bc
-        pop     af
         ret
 
 ; ---- cursor blob ------------------------------------------------------------
@@ -1683,6 +1884,18 @@ txt_place_cursor:
         ret
 txt_remove_cursor:
         jr      cur_hide
+; TXT DRAW CURSOR / TXT UNDRAW CURSOR (indirections): the blob is an
+; inverted patch, so each call inverts the cursor's cell (if the cursor is
+; enabled and on): drawing it twice takes it away again.
+cur_toggle:
+        push    af
+        ld      a, (cur_shown)
+        or      a
+        jr      z, 1$
+        pop     af
+        jr      cur_hide
+1$:     pop     af
+        ; on into cur_show
 
 cur_show:
         push    af
@@ -2459,22 +2672,30 @@ print_str:
 ;     (step count, step size, pause time); a step count of &F0 + n sets the
 ;     period to n * 256 + step size.
 ; Write A to sound chip register C (through PPI port A, control on port C).
-psg_write::
+psg_write::                     ; (every port C value keeps the motor bit)
         push    bc
+        push    hl
+        ld      hl, #cas_mot
         ld      b, #0xF4        ; register number
         out     (c), c
-        ld      bc, #0xF6C0     ; latch address
+        ld      b, #0xF6
+        ld      c, (hl)
+        set     7, c            ; latch address
+        set     6, c
         out     (c), c
-        ld      bc, #0xF600
+        ld      c, (hl)
         out     (c), c
         ld      b, #0xF4        ; data
         out     (c), a
-        ld      bc, #0xF680     ; write
+        ld      b, #0xF6
+        ld      c, (hl)
+        set     7, c            ; write
         out     (c), c
-        ld      bc, #0xF600
+        ld      c, (hl)
         out     (c), c
+        pop     hl
         pop     bc
-        jp      motor_out
+        ret
 
 sound_init:
         ld      a, #3
@@ -2511,6 +2732,8 @@ snd_silence:
 ss_ch:
         xor     a
         ld      C_QN(ix), a
+        ld      C_EVT(ix), a    ; no sound event armed
+        ld      C_EVT + 1(ix), a
         call    ch_stop
         ld      de, #CH_SIZE
         add     ix, de
@@ -2701,6 +2924,42 @@ snd_pop:
         pop     hl
         pop     de
         pop     bc
+        ret
+; SOUND ARM EVENT: A = a channel bit, HL = an event block, kicked (once) as
+; soon as the channel's queue has room: at once if it has room now.
+sound_arm_event:
+        push    bc
+        push    de
+        push    hl
+        push    ix
+        di
+        call    ch_of_bit
+        ld      C_EVT(ix), l
+        ld      C_EVT + 1(ix), h
+        ld      a, C_QN(ix)
+        cp      #QLEN
+        call    c, snd_kick
+        ei
+        jp      snd_pop
+; IX = a channel with room in its queue: kick the event armed for it, once.
+snd_kick:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        ld      l, C_EVT(ix)
+        ld      h, C_EVT + 1(ix)
+        ld      a, h
+        or      l
+        jr      z, 1$
+        xor     a
+        ld      C_EVT(ix), a
+        ld      C_EVT + 1(ix), a
+        call    kl_event
+1$:     pop     hl
+        pop     de
+        pop     bc
+        pop     af
         ret
 ch_of_bit:                      ; A = channel bit -> IX = its block (A, B or C)
         ld      ix, #snd_ch
@@ -2920,6 +3179,7 @@ s_go:                           ; start the sound at the head of IX's queue
         and     #QLEN - 1
         ld      C_QH(ix), a
         dec     C_QN(ix)
+        call    snd_kick        ; room in the queue now
         inc     hl
         ld      a, (hl)         ; amplitude envelope
         and     #15
@@ -3397,10 +3657,51 @@ gra_line_abs:                   ; DE = x, HL = y: line from the current point
         ld      (ly1), hl
         call    cur_hide
         call    rom_off
-        call    line_seg
+        call    line_draw
         call    rom_restore
         call    cur_show
         jp      gra_done
+
+; A line is drawn from the end with the smaller coordinate along its longer
+; axis (pixels), so it is the same set of points, and its line mask starts at
+; the same end, whichever way it is given; GRA SET FIRST still leaves out the
+; point it starts from (the current position).
+line_draw:
+        xor     a
+        ld      (lrev), a
+        ld      (lend), a
+        ld      hl, (lx1)       ; |dx| and the sign of x1 - x0
+        ld      de, (lx0)
+        call    l_absdiff
+        push    bc
+        push    hl
+        ld      hl, (ly1)
+        ld      de, (ly0)
+        call    l_absdiff       ; HL = |dy|, BC = the sign of y1 - y0
+        pop     de              ; DE = |dx|
+        or      a
+        sbc     hl, de          ; carry: |dy| < |dx|, x the longer axis
+        pop     hl              ; H: the sign of x1 - x0
+        jr      c, 1$
+        jr      z, 1$           ; (a tie: x)
+        ld      h, b            ; y the longer axis
+1$:     bit     7, h
+        jp      z, line_seg     ; x0 < x1 (or y0 < y1): as it is
+        ld      hl, (lx0)       ; from the other end
+        ld      de, (lx1)
+        ld      (lx0), de
+        ld      (lx1), hl
+        ld      (lex), hl
+        ld      hl, (ly0)
+        ld      de, (ly1)
+        ld      (ly0), de
+        ld      (ly1), hl
+        ld      (ley), hl
+        ld      a, (lfirst_n)   ; GRA SET FIRST: the last point left out
+        ld      (lend), a
+        ld      a, #1
+        ld      (lrev), a
+        jp      line_seg
 
 ; Draw the line (lx0, ly0)-(lx1, ly1), in pixels: nothing if both ends lie
 ; beyond the same edge of the window; a long line is drawn as two halves,
@@ -3518,8 +3819,13 @@ line_bres:
         add     hl, de
         ld      (lerr), hl
         ld      hl, (lmask_n)   ; L: the mask, H: GRA SET FIRST's flag
-        ld      a, h
-        ld      (lskip), a      ; a solid line with its first point: every
+        ld      a, (lrev)       ; the first segment of a line drawn from
+        or      a               ;   its far end: its first point is drawn
+        ld      a, h            ;   (the last one is left out instead)
+        jr      z, 2$
+        xor     a
+        ld      (lrev), a
+2$:     ld      (lskip), a      ; a solid line with its first point: every
         or      l               ;   point straight to plot_px (no slower
         ld      hl, #plot_px    ;   than before the mask), else line_px
         jr      z, 1$
@@ -3528,17 +3834,18 @@ line_bres:
         ld      (gl_vec), a
         ld      (gl_vec + 1), hl
 gl_loop:
-        call    gl_vec
         ld      hl, (lx0)
         ld      de, (lx1)
         or      a
         sbc     hl, de
-        jr      nz, gl_step
+        jr      nz, gl_plot
         ld      hl, (ly0)
         ld      de, (ly1)
         or      a
         sbc     hl, de
-        jr      z, gl_end
+        jr      z, gl_last
+gl_plot:
+        call    gl_vec
 gl_step:
         ld      hl, (lerr)      ; e2 = 2 * err
         add     hl, hl
@@ -3571,7 +3878,20 @@ gl_noxstep:
         add     hl, de
         ld      (ly0), hl
         jr      gl_loop
-gl_end:
+gl_last:                        ; the segment's last point: left out if it
+        ld      a, (lend)       ;   is where a line drawn from its far end
+        or      a               ;   started and GRA SET FIRST says so
+        jp      z, gl_vec
+        ld      hl, (lex)
+        ld      de, (lx0)
+        or      a
+        sbc     hl, de
+        jp      nz, gl_vec
+        ld      hl, (ley)
+        ld      de, (ly0)
+        or      a
+        sbc     hl, de
+        jp      nz, gl_vec
         ret
 gra_done:
         pop     hl
@@ -3744,8 +4064,9 @@ l_absdiff:
         dec     bc
         dec     bc
         ret
-; A point of a line: left out if it is the first and GRA SET FIRST said so,
-; or if the line mask's next bit (GRA SET LINE MASK, kept inverted) is clear.
+; A point of a line: left out if it is the first and GRA SET FIRST said so;
+; in the graphics paper (or, with a transparent background, left out) if the
+; line mask's next bit (GRA SET LINE MASK, kept inverted) is clear.
 line_px:
         ld      hl, #lskip
         ld      a, (hl)
@@ -3754,7 +4075,12 @@ line_px:
         ret     nz
         ld      hl, #lmask_n
         rlc     (hl)
-        ret     c
+        jr      nc, plot_px     ; a 1 in the mask: the pen
+        ld      a, (gra_back)   ; a 0: the graphics paper (an opaque
+        or      a               ;   background) or nothing
+        ret     nz
+        ld      a, (gra_paper)
+        jr      plot_ink
 ; Set pixel (lx0, ly0) to gra_pen in the SCR ACCESS write mode; points
 ; outside the graphics window are ignored. The upper ROM must be off.
 plot_px:
@@ -4975,7 +5301,7 @@ flash_tick:
         ret
 default_inks:                   ; documented start-up colours of inks 0-15
         .db     1, 1, 24, 24, 20, 20, 6, 6, 26, 26, 0, 0, 2, 2, 8, 8
-        .db     10, 10, 12, 12, 14, 14, 16, 16, 18, 18, 22, 22, 1, 24, 16, 11
+        .db     10, 10, 12, 12, 14, 14, 16, 16, 18, 18, 22, 22, 24, 1, 16, 11
 
 ; ---- documented entries with simple state ---------------------------------------
 ; A = pen -> A masked to the pens of the current mode. Keeps BC, DE, HL.
@@ -5031,8 +5357,9 @@ km_set_locks:
 km_get_state:
         ld      hl, (km_locks)
         ret
-; TXT VDU ENABLE / DISABLE: whether TXT OUTPUT prints characters (control
-; codes are obeyed either way).
+; TXT VDU ENABLE / DISABLE: whether TXT OUTPUT prints characters (and obeys
+; the control codes marked in the control code table; control codes 6 and
+; 21 do the same).
 txt_vdu_enable:
         xor     a
         ld      (vdu_off), a
@@ -5557,23 +5884,22 @@ scr_initialise:
         call    scr_set_mode
         pop     af
         ret
-; TXT RESET: no control code half received. TXT INITIALISE: that, and every
-; stream back to pen 1, paper 0, the whole screen, cursor home and off,
-; stream 0 selected, no user matrix table.
-txt_reset:
-        push    af
-        xor     a
-        ld      (ctl_need), a
-        pop     af
-        ret
+; TXT INITIALISE: TXT RESET, and every stream back to pen 1, paper 0, the
+; whole screen, cursor home and off, roll count 0, stream 0 selected, no
+; user matrix table.
 txt_initialise:
+        call    txt_reset
         push    af
         push    bc
         push    de
         push    hl
         call    cur_hide
+        ld      hl, #roll_tab
+        ld      b, #8
+1$:     ld      (hl), #0
+        inc     hl
+        djnz    1$
         xor     a
-        ld      (ctl_need), a
         ld      (str_cur), a
         ld      (mtab_on), a
         ld      (txt_paper), a
@@ -5619,18 +5945,45 @@ gra_reset:
         ld      (gra_back), a
         pop     af
         ret
-; KM ARM BREAK / KM DISARM BREAK: remembered only (no break events yet).
+; KM ARM BREAK: DE = the break routine, C = its ROM: the break event (an
+; express synchronous event) is set up and break is armed. KM DISARM BREAK:
+; disarmed. KM BREAK EVENT (also when ESC is typed with break armed): if
+; armed, disarm, put the break marker &EF in the key buffer and kick the
+; event.
 km_arm_break:
         push    af
+        push    bc
+        push    de
+        push    hl
+        ld      hl, #brk_block
+        ld      b, #0x40
+        call    kl_init_event
         ld      a, #1
         jr      kab_set
 km_disarm_break:
         push    af
+        push    bc
+        push    de
+        push    hl
         xor     a
 kab_set:
         ld      (brk_armed), a
-        pop     af
-        ret
+        jp      txt_pop
+km_break_event:
+        push    af
+        push    bc
+        push    de
+        push    hl
+        ld      hl, #brk_armed
+        ld      a, (hl)
+        or      a
+        jp      z, txt_pop
+        ld      (hl), #0
+        ld      e, #0xEF
+        call    kb_put
+        ld      hl, #brk_block
+        call    kl_event
+        jp      txt_pop
 ; CAS INITIALISE, CAS NOISY: there is no cassette; nothing to do. CAS START
 ; MOTOR / CAS STOP MOTOR: carry set, A = the previous motor state (off).
 cas_none:
@@ -5690,6 +6043,46 @@ mi_one:
         out     (c), a
         ret
 
+; TXT WRITE CHAR (indirection): A = character, H = physical column, L =
+; physical row (from 0): draw it there in the pen and paper of the current
+; stream; the cursor does not move.
+txt_write_char_ind:
+        ld      bc, (cur_x)     ; C = column, B = row
+        push    bc
+        ld      c, a
+        ld      a, h
+        ld      (cur_x), a
+        ld      a, l
+        ld      (cur_y), a
+        ld      a, c
+        call    draw_char
+        pop     bc
+        ld      (cur_x), bc
+        ret
+; TXT UNWRITE (indirection): H = physical column, L = physical row -> the
+; character there as TXT RD CHAR reads it (carry true, A), or carry false
+; and A = 0; the cursor does not move.
+txt_unwrite:
+        ld      bc, (cur_x)
+        push    bc
+        ld      a, (cur_flags)
+        push    af
+        ld      a, #4           ; no blob at the place read
+        ld      (cur_flags), a
+        ld      a, h
+        ld      (cur_x), a
+        ld      a, l
+        ld      (cur_y), a
+        call    rd_novalid
+        pop     hl              ; H = the cursor flags
+        ld      c, a
+        ld      a, h
+        ld      (cur_flags), a
+        ld      a, c
+        pop     bc
+        ld      (cur_x), bc
+        jp      cur_show
+
 ; TXT RD CHAR: the character at the cursor of the current stream (validated
 ; first) read back from the screen: a pixel is set where it differs from the
 ; paper, and the cell is compared with every matrix, the user table first,
@@ -5702,6 +6095,13 @@ txt_rd_char:
         push    hl
         call    cur_hide
         call    validate
+        jr      rd_go
+rd_novalid:                     ; the same at the cursor as it is
+        push    bc
+        push    de
+        push    hl
+        call    cur_hide
+rd_go:
         call    mode_masks
         ld      a, (cur_x)
         ld      d, a

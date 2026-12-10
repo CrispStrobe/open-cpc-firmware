@@ -48,6 +48,8 @@ out_hdr         = 0xB5BC        ; 64: the write stream's header
 in_hdr          = 0xB8A0        ; 64: the read stream's header
 in_name         = 0xB8E0        ; 17: the read stream's name for the host
 gl_buf          = 0xB8F1        ; 8: a drawn character (font_glyph)
+out_name        = 0xB840        ; 17: the write stream's name for the host
+fh_room         = 0xB851        ; fh_setname: places left in the name part
 
 OP_CAT          = 3
 OP_READ         = 4
@@ -70,6 +72,26 @@ cas_initialise:
         ld      (in_open), a
         ld      (out_open), a
         jp      cas_stop_motor
+
+; CAS READ / CAS CHECK: HL = address, DE = length, A = sync character: a
+; record from the tape. There is no tape (files are the host's), so, as on a
+; machine whose tape plays nothing, the motor runs until ESC is pressed:
+; then carry false, zero true, A = 0 (the break). CAS WRITE: the same, but
+; it does not wait: with nothing to write to, it reports the break at once.
+cas_read:
+cas_check:
+        call    cas_start_motor
+        push    af
+1$:     ld      a, #66          ; ESC
+        call    key_is_down
+        jr      z, 1$
+        pop     af
+        call    cas_restore_motor
+        jr      cas_break
+cas_write:
+cas_break:
+        xor     a               ; A = 0, zero true, carry false
+        ret
 
 ; ---- the doorbell ---------------------------------------------------------------
 ; A = op, HL = address, DE = length, BC = offset, the name in fh_name, the
@@ -97,8 +119,10 @@ fh_call:
         ret
 
 ; the name at HL (B characters, read from RAM even under a ROM) as a
-; header's first 16 bytes at DE (upper case, padded with nulls) and as a
-; CR-terminated host name at fh_name; a leading '!' is dropped
+; header's first 16 bytes at DE, in AMSDOS's form (user 0, the name part and
+; the type part, upper case, padded with spaces, then 4 nulls), and as a
+; CR-terminated host name at fh_name (at most 16 characters); a leading '!'
+; is dropped
 fh_setname:
         push    de
         ld      a, b
@@ -109,16 +133,26 @@ fh_setname:
         jr      nz, 3$
         inc     hl
         dec     b
-3$:     push    hl              ; the header: 16 bytes of nulls first
-        ld      h, d
-        ld      l, e
-        ld      c, #16
-4$:     ld      (hl), #0
+3$:     ex      de, hl          ; the header: 0, 11 spaces, 4 nulls
+        ld      (hl), #0
+        inc     hl
+        ld      c, #11
+4$:     ld      (hl), #' '
         inc     hl
         dec     c
         jr      nz, 4$
-        pop     hl
-        ld      c, #16          ; at most 16 characters
+        ld      c, #4
+8$:     ld      (hl), #0
+        inc     hl
+        dec     c
+        jr      nz, 8$
+        ex      de, hl
+        pop     de
+        push    de
+        inc     de              ; DE = the name part, 8 places
+        ld      a, #8
+        ld      (fh_room), a
+        ld      c, #16          ; at most 16 characters for the host
         ld      ix, #fh_name
 5$:     ld      a, b
         or      a
@@ -132,11 +166,30 @@ fh_setname:
         cp      #'z' + 1
         jr      nc, 7$
         sub     #0x20
-7$:     ld      (de), a
-        ld      0 (ix), a
-        inc     de
+7$:     ld      0 (ix), a
         inc     ix
-        inc     hl
+        cp      #'.'
+        jr      nz, 9$
+        pop     de              ; the type part, 3 places
+        push    de
+        ld      a, e
+        add     a, #9
+        ld      e, a
+        jr      nc, 1$
+        inc     d
+1$:     ld      a, #3
+        ld      (fh_room), a
+        jr      2$
+9$:     push    hl
+        ld      hl, #fh_room
+        dec     (hl)
+        jp      m, 10$
+        ld      (de), a
+        inc     de
+        jr      11$
+10$:    inc     (hl)            ; full: the rest is left out
+11$:    pop     hl
+2$:     inc     hl
         dec     b
         dec     c
         jr      5$
@@ -144,19 +197,11 @@ fh_setname:
         pop     de
         ret
 
-; fh_name from the header at HL (up to 16 characters, to the first null)
-fh_hdrname:
+; fh_name from the 17 bytes at HL (a name kept for a stream)
+fh_kept:
         ld      de, #fh_name
-        ld      b, #16
-1$:     ld      a, (hl)
-        or      a
-        jr      z, 2$
-        ld      (de), a
-        inc     hl
-        inc     de
-        djnz    1$
-2$:     ld      a, #13
-        ld      (de), a
+        ld      bc, #17
+        ldir
         ret
 
 ; error exits: carry false; A = the error number; zero false, or (cas_failz)
@@ -196,9 +241,11 @@ cas_in_open:
         jr      c, 0$           ; 1: no such file
         cp      #0xFF
         jp      nz, cas_failz   ; the host failed: zero true
-0$:     ld      a, #E_HOST      ; no such file, or no host: carry false,
-        or      a               ;   zero false
+        ld      a, #E_HOST      ; no host: carry false, zero false
+        or      a
         ret
+0$:     jp      cas_notfound
+
 1$:     xor     a
         ld      (in_mode), a
         ld      (in_hdrd), a
@@ -251,16 +298,49 @@ cas_in_open:
         ld      (in_hdr + H_FIRST), a
         ld      hl, (in_buf)
         ld      (in_hdr + H_DLOC), hl
-        ld      hl, (FH_BLK + 12)
+        ld      hl, (FH_BLK + 12)       ; (its logical length: 0, unknown)
         ld      (in_len), hl
-        ld      (in_hdr + H_LLEN), hl
 5$:     ld      a, #1
         ld      (in_open), a
         ld      hl, #in_hdr
         ld      de, (in_hdr + H_DLOC)
         ld      bc, (in_hdr + H_LLEN)
+        or      a               ; zero false
         ld      a, (in_hdr + H_TYPE)
         scf
+        ret
+
+cas_notfound:
+        ld      hl, #nf_text    ; no such file, as AMSDOS says it: the
+        call    cas_print       ;   name, "not found"; A = &92 (an error
+        ld      hl, #in_hdr + 1 ;   already reported), carry false, zero
+        ld      b, #8           ;   true
+        call    cas_printb
+        ld      a, #'.'
+        call    TXT_OUTPUT
+        ld      b, #3
+        call    cas_printb
+        ld      hl, #nf_text + 3
+        call    cas_print
+        ld      a, #0x92
+        cp      a
+        ret
+nf_text:
+        .db     13, 10, 0
+        .ascii  " not found"
+        .db     13, 10, 0
+cas_print:                      ; the text at HL to a null
+        ld      a, (hl)
+        or      a
+        ret     z
+        call    TXT_OUTPUT
+        inc     hl
+        jr      cas_print
+cas_printb:                     ; B characters at HL
+        ld      a, (hl)
+        call    TXT_OUTPUT
+        inc     hl
+        djnz    cas_printb
         ret
 
 ; CAS IN CLOSE / CAS IN ABANDON
@@ -271,6 +351,9 @@ cas_in_close:
 cas_in_abandon:
         xor     a
         ld      (in_open), a
+cas_okay:                       ; carry true, zero false (A = &FF)
+        ld      a, #0xFF
+        or      a
         scf
         ret
 
@@ -332,8 +415,15 @@ in_peek:
 9$:     pop     hl
         pop     de
         pop     bc
-        ld      a, #E_EOF
-        or      a
+        ld      a, (in_hdrd)    ; the end of a file without a header whose
+        or      a               ;   length is not a whole number of 128-byte
+        jr      nz, 10$         ;   records: on a disc it is padded with &1A,
+        ld      a, (in_len)     ;   so it ends as that does (A = &1A)
+        and     #0x7F
+        ld      a, #E_SOFTEOF
+        jr      nz, 11$
+10$:    ld      a, #E_EOF
+11$:    or      a
         ret
 
 ; CAS IN CHAR: A = the next character, carry true. Carry false and zero
@@ -437,8 +527,8 @@ cas_in_direct:
         or      a
         jp      nz, cas_failz
         ld      hl, (in_hdr + H_ENTRY)
-        scf
-        ret
+        xor     a
+        jp      cas_okay
 
 ; ---- writing ---------------------------------------------------------------------
 ; CAS OUT OPEN: B = name length, HL = name, DE = a 2K buffer. HL = the
@@ -450,15 +540,19 @@ cas_out_open:
         ld      (out_buf), de
         ld      de, #out_hdr
         call    fh_setname
+        ld      hl, #fh_name    ; kept for the writes
+        ld      de, #out_name
+        ld      bc, #17
+        ldir
         ld      hl, #out_hdr + 16
         ld      b, #48
 1$:     ld      (hl), #0
         inc     hl
         djnz    1$
-        ld      a, #T_ASCII
-        ld      (out_hdr + H_TYPE), a
-        ld      a, #0xFF
-        ld      (out_hdr + H_FIRST), a
+        ld      a, #T_ASCII     ; ASCII, data at the buffer until said
+        ld      (out_hdr + H_TYPE), a   ;   otherwise
+        ld      hl, (out_buf)
+        ld      (out_hdr + H_DLOC), hl
         xor     a
         ld      (out_mode), a
         ld      h, a
@@ -469,16 +563,15 @@ cas_out_open:
         ld      (out_open), a
         ld      (out_first), a
         ld      hl, #out_hdr
-        scf
-        ret
+        jp      cas_okay
 
 ; send HL = address, DE = length at data offset (out_off), the file emptied
 ; on the first write. A = the status.
 out_write:
         push    hl
         push    de
-        ld      hl, #out_hdr
-        call    fh_hdrname
+        ld      hl, #out_name
+        call    fh_kept
         pop     de
         ld      hl, (out_off)
         ld      a, (out_hdrd)
@@ -594,8 +687,8 @@ cas_out_direct:
         or      a
         jp      nz, cas_failz
         ld      (out_off), de
-        scf
-        ret
+        xor     a
+        jp      cas_okay
 
 ; CAS OUT CLOSE: the rest of the characters and the header record go to the
 ; host. Nothing written at all: nothing is kept (as AMSDOS does).
@@ -618,8 +711,8 @@ cas_out_close:
         ld      hl, (out_off)
         ld      (out_hdr + H_LLEN), hl
 1$:     call    hdr_record              ; built in the buffer
-        ld      hl, #out_hdr
-        call    fh_hdrname
+        ld      hl, #out_name
+        call    fh_kept
         ld      hl, (out_buf)
         ld      de, #128
         ld      bc, #0
@@ -632,69 +725,20 @@ cas_out_close:
 cas_out_abandon:
         xor     a
         ld      (out_open), a
-        scf
-        ret
+        jp      cas_okay
 
-; the 128-byte header record of the write stream in its buffer: the AMSDOS
-; name (user 0, name part and type part padded with spaces), the rest of the
-; 64-byte header, the 24-bit length, the sum of bytes 0-66
+; the 128-byte header record of the write stream in its buffer: its 64-byte
+; header (the name already in AMSDOS's form), the 24-bit length, the sum of
+; bytes 0-66
 hdr_record:
-        ld      de, (out_buf)
-        push    de
-        ld      h, d
-        ld      l, e
+        ld      hl, (out_buf)
         ld      b, #128
 1$:     ld      (hl), #0
         inc     hl
         djnz    1$
-        pop     hl              ; user number 0, then 11 spaces
-        inc     hl
-        push    hl
-        ld      b, #11
-2$:     ld      (hl), #' '
-        inc     hl
-        djnz    2$
-        pop     de              ; DE = the name part
         ld      hl, #out_hdr
-        ld      b, #8
-3$:     ld      a, (hl)         ; up to 8 characters, to '.' or the end
-        or      a
-        jr      z, 6$
-        cp      #'.'
-        jr      z, 4$
-        ld      (de), a
-        inc     hl
-        inc     de
-        djnz    3$
-5$:     ld      a, (hl)         ; skip to '.' if longer
-        or      a
-        jr      z, 6$
-        cp      #'.'
-        jr      z, 4$
-        inc     hl
-        jr      5$
-4$:     inc     hl              ; the type part
         ld      de, (out_buf)
-        ld      a, #9
-        add     a, e
-        ld      e, a
-        jr      nc, 7$
-        inc     d
-7$:     ld      b, #3
-8$:     ld      a, (hl)
-        or      a
-        jr      z, 6$
-        ld      (de), a
-        inc     hl
-        inc     de
-        djnz    8$
-6$:     ld      hl, #out_hdr + 16       ; bytes 16-63 as they are
-        ld      de, (out_buf)
-        ex      de, hl
-        ld      bc, #16
-        add     hl, bc
-        ex      de, hl
-        ld      bc, #48
+        ld      bc, #64
         ldir
         ld      hl, (out_off)   ; 64-66: the length
         ex      de, hl
@@ -743,5 +787,6 @@ cas_catalog:
 2$:     call    TXT_OUTPUT
         ld      a, #10
         call    TXT_OUTPUT
-        scf
+        ld      a, #3           ; carry false, zero false, as AMSDOS returns
+        or      a               ;   from its catalogue
         ret

@@ -20,7 +20,16 @@ BSD-3-Clause, same author), itself written from the published 5-byte real
 format; its constants are computed from exact values by `tools/gen_tables.py`.
 Return conventions the published descriptions leave open (for example the
 sign in B after REAL TO BINARY) were taken from black-box observation of the
-original firmware's results in the conformance harness.
+original firmware's results in the conformance harness. So were details the
+published interface states but that were checked against the original's
+behaviour there: the default key translation and repeat tables (as KM GET
+TRANSLATE / SHIFT / CONTROL / REPEAT return them), the control code table's
+parameter counts and flags (as TXT GET CONTROLS shows it), which control codes
+bring the cursor into the window before acting, the start-up order of ink 14's
+two colours, the break event's class, which end of a line it is drawn from,
+and the disc versions of the cassette entries as AMSDOS returns them (exit
+flags, the made-up header of a text file, the "not found" report). Only
+results at the interface were observed; no code was read.
 
 ## Not allowed
 

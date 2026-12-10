@@ -30,12 +30,25 @@ export async function realLowerRom () {
 // The indirections (&BDCD-&BDF6) jump into the lower ROM, which the firmware
 // enables before it calls them; a program calling one directly must do the
 // same. Both firmwares run a foreground ROM with the lower ROM off, so each is
-// reached through a RAM routine that switches the lower ROM on (mode 1, upper
-// ROM on) with interrupts off, calls it, and switches it off again.
+// reached through a RAM routine that tells the firmware: KL U ROM DISABLE (the
+// state before kept), KL L ROM ENABLE, the call, then KL ROM RESTORE, every
+// register passed through both ways. (Switching the ROMs at the gate array
+// behind the firmware's back fails as soon as an interrupt puts back the
+// state the firmware knows of, and with the upper ROM on, screen reads at
+// &C000-&FFFF would see the test ROM.)
 const isIndirection = a => a >= 0xBDCD && a <= 0xBDF6;
-const trampoline = (at, target) => [at, [0xF3, 0xF5, 0xC5, 0x01, 0x81, 0x7F, 0xED, 0x49, 0xC1, 0xF1,
-    0xCD, target & 0xFF, target >> 8, 0xF5, 0xC5, 0x01, 0x85, 0x7F, 0xED, 0x49, 0xC1, 0xF1, 0xFB, 0xC9]];
-const resolve = (sc, gate) => {
+const trampoline = (at, target) => {
+    const save = at + 0x3F;
+    return [at, [0xF5, 0xC5, 0xD5, 0xE5,                    // push af, bc, de, hl
+        0xCD, 0x03, 0xB9, 0x32, save & 0xFF, save >> 8,     // KL U ROM DISABLE; ld (save),a
+        0xCD, 0x06, 0xB9,                                   // KL L ROM ENABLE
+        0xE1, 0xD1, 0xC1, 0xF1,                             // pop hl, de, bc, af
+        0xCD, target & 0xFF, target >> 8,                   // call the indirection
+        0xF5, 0xC5, 0xD5, 0xE5,
+        0x3A, save & 0xFF, save >> 8, 0xCD, 0x0C, 0xB9,     // ld a,(save); KL ROM RESTORE
+        0xE1, 0xD1, 0xC1, 0xF1, 0xC9]];
+};
+export const resolve = (sc, gate) => {
     const ram = Array.isArray(sc.ram) ? [...sc.ram] : Object.entries(sc.ram ?? {}).map(([a, v]) => [+a, [v]]);
     const tramp = new Map();
     const calls = sc.calls.map(([e, r, tag]) => {
@@ -43,7 +56,7 @@ const resolve = (sc, gate) => {
         if (!(e in ADDR)) throw new Error(`unknown entry ${e}`);
         let a = ADDR[e];
         if (gate && isIndirection(a)) {
-            if (!tramp.has(a)) { const at = 0x5280 + 0x20 * tramp.size; tramp.set(a, at); ram.push(trampoline(at, a)); }
+            if (!tramp.has(a)) { const at = 0x6800 + 0x40 * tramp.size; tramp.set(a, at); ram.push(trampoline(at, a)); }
             a = tramp.get(a);
         }
         return [a, r ?? {}, tag];
@@ -53,7 +66,17 @@ const resolve = (sc, gate) => {
 
 const show = v => JSON.stringify(v);
 
-export async function compareAll ({real, ours, oursExt, filter = only}) {
+// AMSDOS for the original firmware's side of the cassette scenarios (read
+// from CPC_REAL_ROMS like the firmware, never stored here)
+export async function realAmsdos () {
+    const dir = process.env.CPC_REAL_ROMS;
+    for (const name of ['amsdos.rom', 'AMSDOS.ROM']) {
+        try { return new Uint8Array(await readFile(path.join(dir, name))).slice(0, 0x4000); } catch {}
+    }
+    return null;
+}
+
+export async function compareAll ({real, ours, oursExt, amsdos, filter = only}) {
     const results = [];
     for (const entry of entries) {
         if (filter && !filter.includes(entry.name)) continue;
@@ -64,25 +87,28 @@ export async function compareAll ({real, ours, oursExt, filter = only}) {
         const scs = [];
         for (const [i, sc0] of entry.scenarios.entries()) {
             const sc = resolve(sc0, true);
-            const a = await runScenario(real, resolve(sc0, true));
+            if (sc0.files && !amsdos) throw new Error(`${entry.name}: the cassette scenarios need amsdos.rom in CPC_REAL_ROMS`);
+            const a = await runScenario(real, {...resolve(sc0, true), amsdos: sc0.files ? amsdos : undefined});
             const b = await runScenario(ours, {...sc, ext: oursExt});
-            const outs = sc.out.map(([label, fn]) => {
+            const outs = sc.out.map(([label, fn, flags]) => {
                 let ra, rb;
                 try { ra = a.timeout ? 'timeout' : fn(a); } catch (e) { ra = 'error: ' + e.message; }
                 try { rb = b.timeout ? 'timeout' : fn(b); } catch (e) { rb = 'error: ' + e.message; }
-                return {label, same: show(ra) === show(rb), real: ra, ours: rb};
+                return {label, same: show(ra) === show(rb), real: ra, ours: rb, info: !!flags?.info};
             });
-            const n = outs.filter(x => x.same).length;
-            let status = n === outs.length ? 'pass' : n ? 'partial' : 'fail';
+            // informational outputs (not documented, shown only) do not count
+            const scored = outs.filter(x => !x.info);
+            const n = scored.filter(x => x.same).length;
+            let status = n === scored.length ? 'pass' : n ? 'partial' : 'fail';
             if (a.timeout) status = 'harness';
             scs.push({index: i, status, realTimeout: a.timeout, oursTimeout: b.timeout, outs});
         }
         const st = scs.map(x => x.status).filter(x => x !== 'harness');
         const status = !st.length ? 'harness' : st.every(x => x === 'pass') ? 'pass' : st.every(x => x === 'fail') ? 'fail' : 'partial';
-        results.push({...entry, status, scenarios: scs, compared: [...new Set(entry.scenarios.flatMap(sc => sc.out.map(([l]) => l)))]});
+        results.push({...entry, status, scenarios: scs, compared: [...new Set(entry.scenarios.flatMap(sc => sc.out.filter(x => !x[2]?.info).map(([l]) => l)))]});
         if (verbose || process.env.CONF_TRACE) {
             console.log(`${status.padEnd(9)} ${entry.name}`);
-            for (const sc of scs) for (const x of sc.outs) if (!x.same) console.log(`    [${sc.index}] ${x.label}: real ${show(x.real)} ours ${show(x.ours)}`);
+            for (const sc of scs) for (const x of sc.outs) if (!x.same) console.log(`    [${sc.index}]${x.info ? ' (not scored)' : ''} ${x.label}: real ${show(x.real)} ours ${show(x.ours)}`);
         }
     }
     return results;
@@ -117,9 +143,18 @@ function report (results, sc, meta) {
         'to set. Text is compared through TXT RD CHAR or user-defined characters, never',
         'through font pixels. The original ROM is read from `CPC_REAL_ROMS` on the',
         'maintainer\'s machine; it is not part of this repository and nothing here is',
-        'derived from its contents, only from the behaviour observed at the interface.', '');
-    L.push(`- Firmware: \`build/cpc-firmware.rom\` sha256 \`${meta.ours}\``);
+        'derived from its contents, only from the behaviour observed at the interface.', '',
+        'The cassette manager\'s file entries are compared on files, as a 6128 uses',
+        'them: the original with AMSDOS (also read from `CPC_REAL_ROMS`) in upper ROM 7',
+        'and the files on a disc in drive A (`test/conformance/disc.mjs` builds it), this',
+        'firmware with the same files served through its `&B580` doorbell. Neither',
+        'machine has a tape (the emulator has no cassette deck): the tape record entries',
+        'are compared on their ESC exit. Outputs marked *(not scored)* are shown for',
+        'information only (undocumented details: the last bits of the maths functions,',
+        'which are compared with the exact values instead).', '');
+    L.push(`- Firmware: \`build/cpc-firmware.rom\` sha256 \`${meta.ours}\`, extension ROM \`build/cpc-ext.rom\` sha256 \`${meta.ext}\``);
     L.push(`- Reference: original 6128 firmware image, sha256 \`${meta.real}\` (not distributed)`);
+    if (meta.amsdos) L.push(`- Reference for the file entries: AMSDOS image, sha256 \`${meta.amsdos}\` (not distributed)`);
     L.push(`- Emulator: bw-chips ${meta.chips}`);
     L.push('');
     L.push('## Score', '');
@@ -138,7 +173,7 @@ function report (results, sc, meta) {
         L.push('| Entry | Address | Result | Compared | Differences |', '|---|---|---|---|---|');
         for (const r of results.filter(x => x.group === g)) {
             const diffs = r.scenarios.flatMap(sc => sc.outs.filter(x => !x.same).map(x =>
-                `${x.label}: original ${brief(x.real)}, this ${brief(x.ours)}`));
+                `${x.info ? '(not scored) ' : ''}${x.label}: original ${x.info ? show(x.real) : brief(x.real)}, this ${x.info ? show(x.ours) : brief(x.ours)}`));
             if (r.scenarios.some(sc => sc.oursTimeout)) diffs.unshift('did not return (timed out)');
             const compared = r.status === 'untestable' ? r.note : r.compared.join('; ');
             L.push(`| ${r.name.replace(/_/g, ' ')} | ${hex(r.addr)} | ${r.status} | ${compared.replace(/\|/g, '/')} | ${diffs.join('<br>').replace(/\|/g, '/')} |`);
@@ -153,17 +188,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!real) { console.log('CPC_REAL_ROMS not set: nothing to compare against.'); process.exit(0); }
     const ours = new Uint8Array(await readFile(new URL('build/cpc-firmware.rom', root)));
     const oursExt = new Uint8Array(await readFile(new URL('build/cpc-ext.rom', root)));
-    const results = await compareAll({real: real.bytes, ours, oursExt});
+    const amsdos = await realAmsdos();
+    const results = await compareAll({real: real.bytes, ours, oursExt, amsdos});
     const sc = score(results);
     console.log(`score ${(sc.score * 100).toFixed(1)}%: ${sc.pass} pass, ${sc.partial} partial, ${sc.fail} fail, ${sc.untestable} not testable, ${sc.harness} harness (${sc.entries} entries)`);
     if (args.includes('--report')) {
         let chips = 'unknown';
         try { chips = JSON.parse(await readFile(path.join(process.env.BW_CHIPS, 'manifest.json'), 'utf8')).files['bw-chips.wasm'].sha256.slice(0, 12); } catch {}
-        const meta = {ours: sha256(ours), real: sha256(real.bytes), chips: 'wasm sha256 ' + chips};
+        const meta = {ours: sha256(ours), ext: sha256(oursExt), real: sha256(real.bytes), amsdos: amsdos && sha256(amsdos), chips: 'wasm sha256 ' + chips};
         await mkdir(new URL('docs/', root), {recursive: true});
         await writeFile(new URL('docs/CONFORMANCE.md', root), report(results, sc, meta) + '\n');
         const json = results.map(r => ({name: r.name, addr: r.addr, group: r.group, status: r.status, compared: r.compared, note: r.note,
-            scenarios: r.scenarios.map(s => ({status: s.status, outs: s.outs.map(x => ({label: x.label, same: x.same, original: x.real, this: x.ours}))}))}));
+            scenarios: r.scenarios.map(s => ({status: s.status, outs: s.outs.map(x => ({label: x.label, same: x.same, original: x.real, this: x.ours, ...(x.info ? {scored: false} : {})}))}))}));
         await writeFile(new URL('docs/conformance.json', root), JSON.stringify({score: sc, meta, results: json}, null, 1) + '\n');
         console.log('wrote docs/CONFORMANCE.md, docs/conformance.json');
     }

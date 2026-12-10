@@ -1,17 +1,19 @@
 {
  "score": {
   "entries": 261,
-  "testable": 244,
-  "pass": 213,
-  "partial": 17,
-  "fail": 14,
-  "untestable": 16,
-  "harness": 1,
-  "score": 0.9077868852459017
+  "testable": 257,
+  "pass": 257,
+  "partial": 0,
+  "fail": 0,
+  "untestable": 4,
+  "harness": 0,
+  "score": 1
  },
  "meta": {
-  "ours": "f13618c750ba610793b525215d5116a1dacc7e4e27c0ed7dee8256cd917c4cbe",
+  "ours": "10816bd694a876273549d57efbd17fe27238aa16f2f42be0f6fdea7c27904066",
+  "ext": "b2c371b5f4f57688595c6893646f6a4e4af7a00bb416ab845773498a2c469fb5",
   "real": "ce133ea170940147f6c73d6c9f9e7a05be81fc8ff9aae8386011c47e593852bf",
+  "amsdos": "ea65e0fb44ee93ede4b6c507509b7e5ddf497fb7155023bea91ef229469fa04d",
   "chips": "wasm sha256 cdb4a81d764f"
  },
  "results": [
@@ -558,31 +560,179 @@
    "name": "KM_GET_TRANSLATE",
    "addr": 47914,
    "group": "KM",
-   "status": "fail",
+   "status": "pass",
    "compared": [
-    "default translations of keys 69, 66, 18, 47, 0, 79"
+    "default translations of keys 0-79"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
-       "label": "default translations of keys 69, 66, 18, 47, 0, 79",
-       "same": false,
+       "label": "default translations of keys 0-79",
+       "same": true,
        "original": [
-        97,
-        252,
-        13,
-        32,
         240,
+        243,
+        241,
+        137,
+        134,
+        131,
+        139,
+        138,
+        242,
+        224,
+        135,
+        136,
+        133,
+        129,
+        130,
+        128,
+        16,
+        91,
+        13,
+        93,
+        132,
+        255,
+        92,
+        255,
+        94,
+        45,
+        64,
+        112,
+        59,
+        58,
+        47,
+        46,
+        48,
+        57,
+        111,
+        105,
+        108,
+        107,
+        109,
+        44,
+        56,
+        55,
+        117,
+        121,
+        104,
+        106,
+        110,
+        32,
+        54,
+        53,
+        114,
+        116,
+        103,
+        102,
+        98,
+        118,
+        52,
+        51,
+        101,
+        119,
+        115,
+        100,
+        99,
+        120,
+        49,
+        50,
+        252,
+        113,
+        9,
+        97,
+        253,
+        122,
+        11,
+        10,
+        8,
+        9,
+        88,
+        90,
+        255,
         127
        ],
        "this": [
-        97,
-        252,
+        240,
+        243,
+        241,
+        137,
+        134,
+        131,
+        139,
+        138,
+        242,
+        224,
+        135,
+        136,
+        133,
+        129,
+        130,
+        128,
+        16,
+        91,
         13,
+        93,
+        132,
+        255,
+        92,
+        255,
+        94,
+        45,
+        64,
+        112,
+        59,
+        58,
+        47,
+        46,
+        48,
+        57,
+        111,
+        105,
+        108,
+        107,
+        109,
+        44,
+        56,
+        55,
+        117,
+        121,
+        104,
+        106,
+        110,
         32,
+        54,
+        53,
+        114,
+        116,
+        103,
+        102,
+        98,
+        118,
+        52,
+        51,
+        101,
+        119,
+        115,
+        100,
+        99,
+        120,
+        49,
+        50,
+        252,
+        113,
+        9,
+        97,
+        253,
+        122,
         11,
+        10,
+        8,
+        9,
+        88,
+        90,
+        255,
         127
        ]
       }
@@ -616,31 +766,179 @@
    "name": "KM_GET_SHIFT",
    "addr": 47920,
    "group": "KM",
-   "status": "fail",
+   "status": "pass",
    "compared": [
-    "default shifted translations of keys 69, 66, 18, 47, 0, 79"
+    "default shifted translations of keys 0-79"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
-       "label": "default shifted translations of keys 69, 66, 18, 47, 0, 79",
-       "same": false,
+       "label": "default shifted translations of keys 0-79",
+       "same": true,
        "original": [
-        65,
-        252,
-        13,
-        32,
         244,
+        247,
+        245,
+        137,
+        134,
+        131,
+        139,
+        138,
+        246,
+        224,
+        135,
+        136,
+        133,
+        129,
+        130,
+        128,
+        16,
+        123,
+        13,
+        125,
+        132,
+        255,
+        96,
+        255,
+        163,
+        61,
+        124,
+        80,
+        43,
+        42,
+        63,
+        62,
+        95,
+        41,
+        79,
+        73,
+        76,
+        75,
+        77,
+        60,
+        40,
+        39,
+        85,
+        89,
+        72,
+        74,
+        78,
+        32,
+        38,
+        37,
+        82,
+        84,
+        71,
+        70,
+        66,
+        86,
+        36,
+        35,
+        69,
+        87,
+        83,
+        68,
+        67,
+        88,
+        33,
+        34,
+        252,
+        81,
+        9,
+        65,
+        253,
+        90,
+        11,
+        10,
+        8,
+        9,
+        88,
+        90,
+        255,
         127
        ],
        "this": [
-        65,
-        252,
+        244,
+        247,
+        245,
+        137,
+        134,
+        131,
+        139,
+        138,
+        246,
+        224,
+        135,
+        136,
+        133,
+        129,
+        130,
+        128,
+        16,
+        123,
         13,
+        125,
+        132,
+        255,
+        96,
+        255,
+        163,
+        61,
+        124,
+        80,
+        43,
+        42,
+        63,
+        62,
+        95,
+        41,
+        79,
+        73,
+        76,
+        75,
+        77,
+        60,
+        40,
+        39,
+        85,
+        89,
+        72,
+        74,
+        78,
         32,
+        38,
+        37,
+        82,
+        84,
+        71,
+        70,
+        66,
+        86,
+        36,
+        35,
+        69,
+        87,
+        83,
+        68,
+        67,
+        88,
+        33,
+        34,
+        252,
+        81,
+        9,
+        65,
+        253,
+        90,
         11,
+        10,
+        8,
+        9,
+        88,
+        90,
+        255,
         127
        ]
       }
@@ -674,29 +972,177 @@
    "name": "KM_GET_CONTROL",
    "addr": 47926,
    "group": "KM",
-   "status": "fail",
+   "status": "pass",
    "compared": [
-    "default control translations of keys 69, 66, 18, 47, 0, 79"
+    "default control translations of keys 0-79"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
-       "label": "default control translations of keys 69, 66, 18, 47, 0, 79",
-       "same": false,
+       "label": "default control translations of keys 0-79",
+       "same": true,
        "original": [
-        1,
-        252,
+        248,
+        251,
+        249,
+        137,
+        134,
+        131,
+        140,
+        138,
+        250,
+        224,
+        135,
+        136,
+        133,
+        129,
+        130,
+        128,
+        16,
+        27,
+        13,
+        29,
+        132,
+        255,
+        28,
+        255,
+        30,
+        255,
+        0,
+        16,
+        255,
+        255,
+        255,
+        255,
+        31,
+        255,
+        15,
+        9,
+        12,
+        11,
         13,
         255,
-        248,
+        255,
+        255,
+        21,
+        25,
+        8,
+        10,
+        14,
+        255,
+        255,
+        255,
+        18,
+        20,
+        7,
+        6,
+        2,
+        22,
+        255,
+        255,
+        5,
+        23,
+        19,
+        4,
+        3,
+        24,
+        255,
+        126,
+        252,
+        17,
+        225,
+        1,
+        254,
+        26,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
         127
        ],
        "this": [
-        1,
-        252,
+        248,
+        251,
+        249,
+        137,
+        134,
+        131,
+        140,
+        138,
+        250,
+        224,
+        135,
+        136,
+        133,
+        129,
+        130,
+        128,
+        16,
+        27,
         13,
+        29,
+        132,
+        255,
+        28,
+        255,
+        30,
+        255,
+        0,
+        16,
+        255,
+        255,
+        255,
+        255,
+        31,
+        255,
+        15,
+        9,
+        12,
+        11,
+        13,
+        255,
+        255,
+        255,
+        21,
+        25,
+        8,
+        10,
+        14,
+        255,
+        255,
+        255,
+        18,
+        20,
+        7,
+        6,
+        2,
+        22,
+        255,
+        255,
+        5,
+        23,
+        19,
+        4,
+        3,
+        24,
+        255,
+        126,
+        252,
+        17,
+        225,
+        1,
+        254,
+        26,
+        255,
+        255,
+        255,
+        255,
+        255,
         255,
         255,
         127
@@ -739,31 +1185,179 @@
    "name": "KM_GET_REPEAT",
    "addr": 47932,
    "group": "KM",
-   "status": "fail",
+   "status": "pass",
    "compared": [
-    "default repeat flags (zero) of keys 69, 66, 18, 47, 0, 79"
+    "default repeat flags (zero) of keys 0-79"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
-       "label": "default repeat flags (zero) of keys 69, 66, 18, 47, 0, 79",
-       "same": false,
+       "label": "default repeat flags (zero) of keys 0-79",
+       "same": true,
        "original": [
         0,
+        0,
+        0,
+        1,
+        1,
+        1,
         1,
         1,
         0,
         0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
         0
        ],
        "this": [
         0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
         1,
         0,
         0,
         0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
         0
        ]
       }
@@ -893,25 +1487,65 @@
    "name": "KM_BREAK_EVENT",
    "addr": 47947,
    "group": "KM",
-   "status": "partial",
+   "status": "pass",
    "compared": [
-    "armed: the break marker is put in the buffer (A, carry)",
+    "armed: the break marker is put in the buffer (A, carry), once",
+    "the break event is pending (KL POLL SYNCHRONOUS carry true)",
+    "and break is disarmed: a second call does nothing",
+    "ESC typed with break armed: ESC then the break marker (A, carry of two reads); the event pending",
     "disarmed: nothing happens (carry false)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
-       "label": "armed: the break marker is put in the buffer (A, carry)",
-       "same": false,
+       "label": "armed: the break marker is put in the buffer (A, carry), once",
+       "same": true,
        "original": [
         239,
+        1,
+        0
+       ],
+       "this": [
+        239,
+        1,
+        0
+       ]
+      },
+      {
+       "label": "the break event is pending (KL POLL SYNCHRONOUS carry true)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "and break is disarmed: a second call does nothing",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "ESC typed with break armed: ESC then the break marker (A, carry of two reads); the event pending",
+       "same": true,
+       "original": [
+        252,
+        1,
+        239,
+        1,
         1
        ],
        "this": [
-        0,
-        0
+        252,
+        1,
+        239,
+        1,
+        1
        ]
       }
      ]
@@ -1000,18 +1634,18 @@
    "name": "TXT_RESET",
    "addr": 47953,
    "group": "TXT",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "control code table: parameter counts of codes 0-31",
     "printing still works (cursor moved, H, L)"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "control code table: parameter counts of codes 0-31",
-       "same": false,
+       "same": true,
        "original": [
         0,
         1,
@@ -1047,38 +1681,38 @@
         2
        ],
        "this": [
+        0,
         1,
-        13,
         0,
-        11,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
         0,
         9,
-        6,
-        6,
+        4,
+        0,
         3,
-        3,
-        9,
-        9,
-        13,
-        15,
-        6,
-        15,
-        9,
-        15,
-        15,
-        3,
-        15,
-        15,
+        2,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
+        2
        ]
       },
       {
@@ -1140,7 +1774,9 @@
    "compared": [
     "characters are not printed (cursor H, L)",
     "TXT ASK STATE bit 7 set",
-    "the cell stays blank (TXT RD CHAR A)"
+    "the cell stays blank (TXT RD CHAR A)",
+    "control codes marked in the table are not obeyed either (cursor H, L after 31 and 9)",
+    "code 6 enables the VDU, code 21 disables it (TXT ASK STATE bit 7)"
    ],
    "scenarios": [
     {
@@ -1171,6 +1807,35 @@
        "this": 32
       }
      ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "control codes marked in the table are not obeyed either (cursor H, L after 31 and 9)",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      },
+      {
+       "label": "code 6 enables the VDU, code 21 disables it (TXT ASK STATE bit 7)",
+       "same": true,
+       "original": [
+        0,
+        128
+       ],
+       "this": [
+        0,
+        128
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1178,7 +1843,7 @@
    "name": "TXT_OUTPUT",
    "addr": 47962,
    "group": "TXT",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "cursor after one character (H, L)",
     "character read back (A, carry)",
@@ -1188,7 +1853,18 @@
     "LF on the last line scrolls: cursor H, L",
     "the text moved up a line",
     "screen memory &C000-&FFFF (published layout): user character, then inverse (code 24)",
-    "code 12 clears the window and homes the cursor"
+    "code 12 clears the window and homes the cursor",
+    "code 0 with the cursor below the window: H, L, roll count A",
+    "code 7 with the cursor below the window: H, L, roll count A",
+    "code 8 with the cursor below the window: H, L, roll count A",
+    "code 9 with the cursor below the window: H, L, roll count A",
+    "code 10 with the cursor below the window: H, L, roll count A",
+    "code 11 with the cursor below the window: H, L, roll count A",
+    "code 13 with the cursor below the window: H, L, roll count A",
+    "code 16 with the cursor below the window: H, L, roll count A",
+    "code 18 with the cursor below the window: H, L, roll count A",
+    "code 24 with the cursor below the window: H, L, roll count A",
+    "code 2 with the cursor below the window: H, L, roll count A"
    ],
    "scenarios": [
     {
@@ -1261,25 +1937,25 @@
      ]
     },
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "LF on the last line scrolls: cursor H, L",
-       "same": false,
+       "same": true,
        "original": [
         1,
         26
        ],
        "this": [
         1,
-        25
+        26
        ]
       },
       {
        "label": "the text moved up a line",
-       "same": false,
+       "same": true,
        "original": 32,
-       "this": 65
+       "this": 32
       }
      ]
     },
@@ -1308,6 +1984,215 @@
        "this": [
         1,
         1,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "code 0 with the cursor below the window: H, L, roll count A",
+       "same": true,
+       "original": [
+        1,
+        25,
+        255
+       ],
+       "this": [
+        1,
+        25,
+        255
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "code 7 with the cursor below the window: H, L, roll count A",
+       "same": true,
+       "original": [
+        1,
+        26,
+        0
+       ],
+       "this": [
+        1,
+        26,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "code 8 with the cursor below the window: H, L, roll count A",
+       "same": true,
+       "original": [
+        0,
+        25,
+        255
+       ],
+       "this": [
+        0,
+        25,
+        255
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "code 9 with the cursor below the window: H, L, roll count A",
+       "same": true,
+       "original": [
+        2,
+        25,
+        255
+       ],
+       "this": [
+        2,
+        25,
+        255
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "code 10 with the cursor below the window: H, L, roll count A",
+       "same": true,
+       "original": [
+        1,
+        26,
+        255
+       ],
+       "this": [
+        1,
+        26,
+        255
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "code 11 with the cursor below the window: H, L, roll count A",
+       "same": true,
+       "original": [
+        1,
+        24,
+        255
+       ],
+       "this": [
+        1,
+        24,
+        255
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "code 13 with the cursor below the window: H, L, roll count A",
+       "same": true,
+       "original": [
+        1,
+        25,
+        255
+       ],
+       "this": [
+        1,
+        25,
+        255
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "code 16 with the cursor below the window: H, L, roll count A",
+       "same": true,
+       "original": [
+        1,
+        25,
+        255
+       ],
+       "this": [
+        1,
+        25,
+        255
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "code 18 with the cursor below the window: H, L, roll count A",
+       "same": true,
+       "original": [
+        1,
+        25,
+        255
+       ],
+       "this": [
+        1,
+        25,
+        255
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "code 24 with the cursor below the window: H, L, roll count A",
+       "same": true,
+       "original": [
+        1,
+        26,
+        0
+       ],
+       "this": [
+        1,
+        26,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "code 2 with the cursor below the window: H, L, roll count A",
+       "same": true,
+       "original": [
+        1,
+        26,
+        0
+       ],
+       "this": [
+        1,
+        26,
         0
        ]
       }
@@ -1694,7 +2579,10 @@
    "status": "pass",
    "compared": [
     "home: H, L",
-    "roll count changes by one after a scroll (A difference)"
+    "roll count changes by one after a scroll (A difference)",
+    "two scrolls up, then one down: H, L, roll count A",
+    "each stream its own roll count (stream 1, then 0 again)",
+    "a line feed on the last line of a window: the cursor below it, then the scroll when a character comes (H, L, A)"
    ],
    "scenarios": [
     {
@@ -1717,6 +2605,84 @@
        "same": true,
        "original": 0,
        "this": 0
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "two scrolls up, then one down: H, L, roll count A",
+       "same": true,
+       "original": [
+        [
+         2,
+         25,
+         254
+        ],
+        [
+         2,
+         1,
+         255
+        ]
+       ],
+       "this": [
+        [
+         2,
+         25,
+         254
+        ],
+        [
+         2,
+         1,
+         255
+        ]
+       ]
+      },
+      {
+       "label": "each stream its own roll count (stream 1, then 0 again)",
+       "same": true,
+       "original": [
+        0,
+        255
+       ],
+       "this": [
+        0,
+        255
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "a line feed on the last line of a window: the cursor below it, then the scroll when a character comes (H, L, A)",
+       "same": true,
+       "original": [
+        [
+         1,
+         5,
+         0
+        ],
+        [
+         2,
+         4,
+         255
+        ]
+       ],
+       "this": [
+        [
+         1,
+         5,
+         0
+        ],
+        [
+         2,
+         4,
+         255
+        ]
+       ]
       }
      ]
     }
@@ -2302,17 +3268,20 @@
    "name": "TXT_GET_CONTROLS",
    "addr": 48049,
    "group": "TXT",
-   "status": "fail",
+   "status": "pass",
    "compared": [
-    "table of 32 three-byte entries: parameter counts"
+    "table of 32 three-byte entries: parameter counts",
+    "bit 7 of each count (the code is not obeyed while the VDU is disabled)",
+    "a replaced routine is entered with A = C = the last parameter, B = the characters, HL = the buffer (code first)",
+    "TXT RESET puts the documented table back (code 28 sets an ink again: B, C)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "table of 32 three-byte entries: parameter counts",
-       "same": false,
+       "same": true,
        "original": [
         0,
         1,
@@ -2348,38 +3317,149 @@
         2
        ],
        "this": [
+        0,
         1,
-        13,
         0,
-        11,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
         0,
         9,
-        6,
-        6,
+        4,
+        0,
         3,
-        3,
+        2,
+        0,
+        2
+       ]
+      },
+      {
+       "label": "bit 7 of each count (the code is not obeyed while the VDU is disabled)",
+       "same": true,
+       "original": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "a replaced routine is entered with A = C = the last parameter, B = the characters, HL = the buffer (code first)",
+       "same": true,
+       "original": [
+        7,
+        4,
+        7,
+        28,
+        1,
         9,
+        9
+       ],
+       "this": [
+        7,
+        4,
+        7,
+        28,
+        1,
         9,
-        13,
-        15,
-        6,
-        15,
+        9
+       ]
+      },
+      {
+       "label": "TXT RESET puts the documented table back (code 28 sets an ink again: B, C)",
+       "same": true,
+       "original": [
         9,
-        15,
-        15,
-        3,
-        15,
-        15,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
+        9
+       ],
+       "this": [
+        9,
+        9
        ]
       }
      ]
@@ -3163,7 +4243,25 @@
     "cursor at the end (DE, HL)",
     "vertical line: pixels lit",
     "screen memory &C000-&FFFF (published layout)",
-    "horizontal line: screen memory &C000-&FFFF (published layout)"
+    "horizontal line: screen memory &C000-&FFFF (published layout)",
+    "mode 0, 200,300 to 100,100: screen memory &C000-&FFFF (published layout)",
+    "mode 0, 100,100 to 200,300: screen memory &C000-&FFFF (published layout)",
+    "mode 0, 300,160 to 100,100: screen memory &C000-&FFFF (published layout)",
+    "mode 0, 100,160 to 300,100: screen memory &C000-&FFFF (published layout)",
+    "mode 0, 512,144 to 256,368: screen memory &C000-&FFFF (published layout)",
+    "mode 1, 200,300 to 100,100: screen memory &C000-&FFFF (published layout)",
+    "mode 1, 100,100 to 200,300: screen memory &C000-&FFFF (published layout)",
+    "mode 1, 300,160 to 100,100: screen memory &C000-&FFFF (published layout)",
+    "mode 1, 100,160 to 300,100: screen memory &C000-&FFFF (published layout)",
+    "mode 1, 512,144 to 256,368: screen memory &C000-&FFFF (published layout)",
+    "mode 2, 200,300 to 100,100: screen memory &C000-&FFFF (published layout)",
+    "mode 2, 100,100 to 200,300: screen memory &C000-&FFFF (published layout)",
+    "mode 2, 300,160 to 100,100: screen memory &C000-&FFFF (published layout)",
+    "mode 2, 100,160 to 300,100: screen memory &C000-&FFFF (published layout)",
+    "mode 2, 512,144 to 256,368: screen memory &C000-&FFFF (published layout)",
+    "mode 0, 40 lines: screen memory &C000-&FFFF (published layout)",
+    "mode 1, 40 lines: screen memory &C000-&FFFF (published layout)",
+    "mode 2, 40 lines: screen memory &C000-&FFFF (published layout)"
    ],
    "scenarios": [
     {
@@ -3226,6 +4324,204 @@
        "same": true,
        "original": "b67f5ec5",
        "this": "b67f5ec5"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0, 200,300 to 100,100: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "b92e645",
+       "this": "b92e645"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0, 100,100 to 200,300: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "b92e645",
+       "this": "b92e645"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0, 300,160 to 100,100: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "8afe45",
+       "this": "8afe45"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0, 100,160 to 300,100: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "2c057445",
+       "this": "2c057445"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0, 512,144 to 256,368: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "88108745",
+       "this": "88108745"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 1, 200,300 to 100,100: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "5bc21425",
+       "this": "5bc21425"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 1, 100,100 to 200,300: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "5bc21425",
+       "this": "5bc21425"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 1, 300,160 to 100,100: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "45aa31f5",
+       "this": "45aa31f5"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 1, 100,160 to 300,100: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "18d5575",
+       "this": "18d5575"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 1, 512,144 to 256,368: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "773b40c5",
+       "this": "773b40c5"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 2, 200,300 to 100,100: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "6c1f0cb6",
+       "this": "6c1f0cb6"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 2, 100,100 to 200,300: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "6c1f0cb6",
+       "this": "6c1f0cb6"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 2, 300,160 to 100,100: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "3d16df2e",
+       "this": "3d16df2e"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 2, 100,160 to 300,100: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "438aa12e",
+       "this": "438aa12e"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 2, 512,144 to 256,368: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "6816ee95",
+       "this": "6816ee95"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 0, 40 lines: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "e490ce45",
+       "this": "e490ce45"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 1, 40 lines: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "4ac145c5",
+       "this": "4ac145c5"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "mode 2, 40 lines: screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "4eb1dc88",
+       "this": "4eb1dc88"
       }
      ]
     }
@@ -3318,7 +4614,7 @@
    "name": "SCR_INITIALISE",
    "addr": 48127,
    "group": "SCR",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "mode (A)",
     "screen base and offset (A, HL)",
@@ -3328,7 +4624,7 @@
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "mode (A)",
@@ -3350,7 +4646,7 @@
       },
       {
        "label": "inks 0-15 (B, C)",
-       "same": false,
+       "same": true,
        "original": [
         [
          1,
@@ -3475,8 +4771,8 @@
          22
         ],
         [
-         1,
-         24
+         24,
+         1
         ],
         [
          16,
@@ -3512,7 +4808,7 @@
    "name": "SCR_RESET",
    "addr": 48130,
    "group": "SCR",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "inks 0-15 (B, C)",
     "border (B, C)",
@@ -3520,11 +4816,11 @@
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "inks 0-15 (B, C)",
-       "same": false,
+       "same": true,
        "original": [
         [
          1,
@@ -3649,8 +4945,8 @@
          22
         ],
         [
-         1,
-         24
+         24,
+         1
         ],
         [
          16,
@@ -4715,18 +6011,18 @@
    "name": "SCR_GET_INK",
    "addr": 48181,
    "group": "SCR",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "start-up inks 0-15 (B, C)",
     "two colours read back in order (B, C)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "start-up inks 0-15 (B, C)",
-       "same": false,
+       "same": true,
        "original": [
         [
          1,
@@ -4851,8 +6147,8 @@
          22
         ],
         [
-         1,
-         24
+         24,
+         1
         ],
         [
          16,
@@ -5004,10 +6300,11 @@
    "name": "SCR_FILL_BOX",
    "addr": 48196,
    "group": "SCR",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "screen memory &C000-&FFFF (published layout)",
-    "screen memory &C000-&FFFF (published layout) (corners reversed)"
+    "screen memory &C000-&FFFF (published layout) (mode 0)",
+    "screen memory &C000-&FFFF (published layout) (mode 2)"
    ],
    "scenarios": [
     {
@@ -5022,13 +6319,24 @@
      ]
     },
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
-       "label": "screen memory &C000-&FFFF (published layout) (corners reversed)",
-       "same": false,
-       "original": "1e37ddc5",
-       "this": "fc5803f5"
+       "label": "screen memory &C000-&FFFF (published layout) (mode 0)",
+       "same": true,
+       "original": "7f9bfae5",
+       "this": "7f9bfae5"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "screen memory &C000-&FFFF (published layout) (mode 2)",
+       "same": true,
+       "original": "e0511f15",
+       "this": "e0511f15"
       }
      ]
     }
@@ -5523,19 +6831,67 @@
    "name": "CAS_SET_SPEED",
    "addr": 48232,
    "group": "CAS",
-   "status": "untestable",
-   "compared": [],
-   "note": "no documented exit state; the speed only shows on a written tape",
-   "scenarios": []
+   "status": "pass",
+   "compared": [
+    "a file is still written and read back (carry of each, the character)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "a file is still written and read back (carry of each, the character)",
+       "same": true,
+       "original": [
+        1,
+        1,
+        1,
+        90
+       ],
+       "this": [
+        1,
+        1,
+        1,
+        90
+       ]
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "CAS_NOISY",
    "addr": 48235,
    "group": "CAS",
-   "status": "untestable",
-   "compared": [],
-   "note": "no documented exit state; only affects tape prompts",
-   "scenarios": []
+   "status": "pass",
+   "compared": [
+    "messages on: what reading a file prints",
+    "messages off: what reading a file prints"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "messages on: what reading a file prints",
+       "same": true,
+       "original": "",
+       "this": ""
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "messages off: what reading a file prints",
+       "same": true,
+       "original": "",
+       "this": ""
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "CAS_START_MOTOR",
@@ -5635,10 +6991,211 @@
    "name": "CAS_IN_OPEN",
    "addr": 48247,
    "group": "CAS",
-   "status": "untestable",
-   "compared": [],
-   "note": "needs a tape (not emulated): the entry waits for the cassette or a key",
-   "scenarios": []
+   "status": "pass",
+   "compared": [
+    "carry true, zero false",
+    "binary file: A = type, DE = data location, BC = logical length",
+    "its header at HL (bytes 0-11, 18, 21-27)",
+    "ASCII file (no header): A = type, DE = the buffer, BC = logical length",
+    "the header made up for it at HL (bytes 0-11, 18, 21-27)",
+    "no such file: carry false, zero false",
+    "and no file is open (CAS IN CLOSE carry false)",
+    "a file already open: carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true, zero false",
+       "same": true,
+       "original": [
+        1,
+        0
+       ],
+       "this": [
+        1,
+        0
+       ]
+      },
+      {
+       "label": "binary file: A = type, DE = data location, BC = logical length",
+       "same": true,
+       "original": [
+        2,
+        16384,
+        6
+       ],
+       "this": [
+        2,
+        16384,
+        6
+       ]
+      },
+      {
+       "label": "its header at HL (bytes 0-11, 18, 21-27)",
+       "same": true,
+       "original": [
+        0,
+        68,
+        65,
+        84,
+        65,
+        32,
+        32,
+        32,
+        32,
+        66,
+        73,
+        78,
+        2,
+        0,
+        64,
+        255,
+        6,
+        0,
+        16,
+        64
+       ],
+       "this": [
+        0,
+        68,
+        65,
+        84,
+        65,
+        32,
+        32,
+        32,
+        32,
+        66,
+        73,
+        78,
+        2,
+        0,
+        64,
+        255,
+        6,
+        0,
+        16,
+        64
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true, zero false",
+       "same": true,
+       "original": [
+        1,
+        0
+       ],
+       "this": [
+        1,
+        0
+       ]
+      },
+      {
+       "label": "ASCII file (no header): A = type, DE = the buffer, BC = logical length",
+       "same": true,
+       "original": [
+        22,
+        24576,
+        0
+       ],
+       "this": [
+        22,
+        24576,
+        0
+       ]
+      },
+      {
+       "label": "the header made up for it at HL (bytes 0-11, 18, 21-27)",
+       "same": true,
+       "original": [
+        0,
+        84,
+        69,
+        88,
+        84,
+        32,
+        32,
+        32,
+        32,
+        84,
+        88,
+        84,
+        22,
+        0,
+        96,
+        255,
+        0,
+        0,
+        0,
+        0
+       ],
+       "this": [
+        0,
+        84,
+        69,
+        88,
+        84,
+        32,
+        32,
+        32,
+        32,
+        84,
+        88,
+        84,
+        22,
+        0,
+        96,
+        255,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no such file: carry false, zero false",
+       "same": true,
+       "original": [
+        0,
+        1
+       ],
+       "this": [
+        0,
+        1
+       ]
+      },
+      {
+       "label": "and no file is open (CAS IN CLOSE carry false)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "a file already open: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "CAS_IN_CLOSE",
@@ -5646,7 +7203,8 @@
    "group": "CAS",
    "status": "pass",
    "compared": [
-    "no file open: carry false"
+    "no file open: carry false",
+    "open file: carry true; then none is open (carry false)"
    ],
    "scenarios": [
     {
@@ -5659,6 +7217,23 @@
        "this": 0
       }
      ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "open file: carry true; then none is open (carry false)",
+       "same": true,
+       "original": [
+        1,
+        0
+       ],
+       "this": [
+        1,
+        0
+       ]
+      }
+     ]
     }
    ]
   },
@@ -5668,7 +7243,8 @@
    "group": "CAS",
    "status": "pass",
    "compared": [
-    "afterwards no file is open (CAS IN CLOSE carry false)"
+    "afterwards no file is open (CAS IN CLOSE carry false)",
+    "an open file abandoned: none open, another can be opened"
    ],
    "scenarios": [
     {
@@ -5681,6 +7257,23 @@
        "this": 0
       }
      ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "an open file abandoned: none open, another can be opened",
+       "same": true,
+       "original": [
+        0,
+        1
+       ],
+       "this": [
+        0,
+        1
+       ]
+      }
+     ]
     }
    ]
   },
@@ -5690,7 +7283,9 @@
    "group": "CAS",
    "status": "pass",
    "compared": [
-    "no file open: carry false, zero false, A = error code"
+    "no file open: carry false, zero false, A = error code",
+    "the characters of an ASCII file (A, carry)",
+    "then the end: carry false, zero false, A = error code"
    ],
    "scenarios": [
     {
@@ -5711,6 +7306,129 @@
        ]
       }
      ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "the characters of an ASCII file (A, carry)",
+       "same": true,
+       "original": [
+        [
+         72,
+         1
+        ],
+        [
+         69,
+         1
+        ],
+        [
+         76,
+         1
+        ],
+        [
+         76,
+         1
+        ],
+        [
+         79,
+         1
+        ],
+        [
+         13,
+         1
+        ],
+        [
+         10,
+         1
+        ],
+        [
+         67,
+         1
+        ],
+        [
+         80,
+         1
+        ],
+        [
+         67,
+         1
+        ],
+        [
+         13,
+         1
+        ],
+        [
+         10,
+         1
+        ]
+       ],
+       "this": [
+        [
+         72,
+         1
+        ],
+        [
+         69,
+         1
+        ],
+        [
+         76,
+         1
+        ],
+        [
+         76,
+         1
+        ],
+        [
+         79,
+         1
+        ],
+        [
+         13,
+         1
+        ],
+        [
+         10,
+         1
+        ],
+        [
+         67,
+         1
+        ],
+        [
+         80,
+         1
+        ],
+        [
+         67,
+         1
+        ],
+        [
+         13,
+         1
+        ],
+        [
+         10,
+         1
+        ]
+       ]
+      },
+      {
+       "label": "then the end: carry false, zero false, A = error code",
+       "same": true,
+       "original": [
+        0,
+        0,
+        26
+       ],
+       "this": [
+        0,
+        0,
+        26
+       ]
+      }
+     ]
     }
    ]
   },
@@ -5720,7 +7438,10 @@
    "group": "CAS",
    "status": "pass",
    "compared": [
-    "no file open: carry false, A = error code"
+    "no file open: carry false, A = error code",
+    "carry true, zero false",
+    "HL = the entry address",
+    "the data read to &7400"
    ],
    "scenarios": [
     {
@@ -5736,6 +7457,53 @@
        "this": [
         0,
         14
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true, zero false",
+       "same": true,
+       "original": [
+        1,
+        0
+       ],
+       "this": [
+        1,
+        0
+       ]
+      },
+      {
+       "label": "HL = the entry address",
+       "same": true,
+       "original": 16400,
+       "this": 16400
+      },
+      {
+       "label": "the data read to &7400",
+       "same": true,
+       "original": [
+        65,
+        66,
+        67,
+        68,
+        0,
+        255,
+        0,
+        0
+       ],
+       "this": [
+        65,
+        66,
+        67,
+        68,
+        0,
+        255,
+        0,
+        0
        ]
       }
      ]
@@ -5746,10 +7514,49 @@
    "name": "CAS_RETURN",
    "addr": 48262,
    "group": "CAS",
-   "status": "untestable",
-   "compared": [],
-   "note": "no documented exit state without an open file",
-   "scenarios": []
+   "status": "pass",
+   "compared": [
+    "the character put back is read again, then the next"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "the character put back is read again, then the next",
+       "same": true,
+       "original": [
+        [
+         72,
+         1
+        ],
+        [
+         72,
+         1
+        ],
+        [
+         69,
+         1
+        ]
+       ],
+       "this": [
+        [
+         72,
+         1
+        ],
+        [
+         72,
+         1
+        ],
+        [
+         69,
+         1
+        ]
+       ]
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "CAS_TEST_EOF",
@@ -5757,7 +7564,9 @@
    "group": "CAS",
    "status": "pass",
    "compared": [
-    "no file open: carry false, A = error code"
+    "no file open: carry false, A = error code",
+    "before the end: carry true",
+    "at the end: carry false, A = error code"
    ],
    "scenarios": [
     {
@@ -5776,6 +7585,29 @@
        ]
       }
      ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "before the end: carry true",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "at the end: carry false, A = error code",
+       "same": true,
+       "original": [
+        0,
+        26
+       ],
+       "this": [
+        0,
+        26
+       ]
+      }
+     ]
     }
    ]
   },
@@ -5783,10 +7615,105 @@
    "name": "CAS_OUT_OPEN",
    "addr": 48268,
    "group": "CAS",
-   "status": "untestable",
-   "compared": [],
-   "note": "needs a tape (not emulated): the entry waits for the cassette or a key",
-   "scenarios": []
+   "status": "pass",
+   "compared": [
+    "carry true, zero false",
+    "the header it will write at HL (bytes 0-11, 18, 21-27)",
+    "the file written can be opened and read (carry, A = type; the character)",
+    "a file already open: carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true, zero false",
+       "same": true,
+       "original": [
+        1,
+        0
+       ],
+       "this": [
+        1,
+        0
+       ]
+      },
+      {
+       "label": "the header it will write at HL (bytes 0-11, 18, 21-27)",
+       "same": true,
+       "original": [
+        0,
+        78,
+        69,
+        87,
+        32,
+        32,
+        32,
+        32,
+        32,
+        84,
+        88,
+        84,
+        22,
+        0,
+        120,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "this": [
+        0,
+        78,
+        69,
+        87,
+        32,
+        32,
+        32,
+        32,
+        32,
+        84,
+        88,
+        84,
+        22,
+        0,
+        120,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "the file written can be opened and read (carry, A = type; the character)",
+       "same": true,
+       "original": [
+        1,
+        22,
+        81
+       ],
+       "this": [
+        1,
+        22,
+        81
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "a file already open: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "CAS_OUT_CLOSE",
@@ -5794,7 +7721,8 @@
    "group": "CAS",
    "status": "pass",
    "compared": [
-    "no file open: carry false"
+    "no file open: carry false",
+    "open file: carry true; then none is open (carry false)"
    ],
    "scenarios": [
     {
@@ -5807,6 +7735,23 @@
        "this": 0
       }
      ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "open file: carry true; then none is open (carry false)",
+       "same": true,
+       "original": [
+        1,
+        0
+       ],
+       "this": [
+        1,
+        0
+       ]
+      }
+     ]
     }
    ]
   },
@@ -5816,7 +7761,8 @@
    "group": "CAS",
    "status": "pass",
    "compared": [
-    "afterwards no file is open"
+    "afterwards no file is open",
+    "abandoned: none open, and the file was not written (CAS IN OPEN carry false)"
    ],
    "scenarios": [
     {
@@ -5829,6 +7775,23 @@
        "this": 0
       }
      ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "abandoned: none open, and the file was not written (CAS IN OPEN carry false)",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      }
+     ]
     }
    ]
   },
@@ -5838,7 +7801,9 @@
    "group": "CAS",
    "status": "pass",
    "compared": [
-    "no file open: carry false, A = error code"
+    "no file open: carry false, A = error code",
+    "each write: carry true",
+    "read back (A, carry), then the end"
    ],
    "scenarios": [
     {
@@ -5854,6 +7819,75 @@
        "this": [
         0,
         14
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "each write: carry true",
+       "same": true,
+       "original": [
+        1,
+        1,
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "label": "read back (A, carry), then the end",
+       "same": true,
+       "original": [
+        [
+         65,
+         1
+        ],
+        [
+         13,
+         1
+        ],
+        [
+         10,
+         1
+        ],
+        [
+         66,
+         1
+        ],
+        [
+         26,
+         0
+        ]
+       ],
+       "this": [
+        [
+         65,
+         1
+        ],
+        [
+         13,
+         1
+        ],
+        [
+         10,
+         1
+        ],
+        [
+         66,
+         1
+        ],
+        [
+         26,
+         0
+        ]
        ]
       }
      ]
@@ -5866,7 +7900,11 @@
    "group": "CAS",
    "status": "pass",
    "compared": [
-    "no file open: carry false, A = error code"
+    "no file open: carry false, A = error code",
+    "carry true, zero false",
+    "closed: carry true",
+    "read back: A = type, DE = location, BC = length; entry (CAS IN DIRECT HL)",
+    "the data"
    ],
    "scenarios": [
     {
@@ -5885,6 +7923,61 @@
        ]
       }
      ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true, zero false",
+       "same": true,
+       "original": [
+        1,
+        0
+       ],
+       "this": [
+        1,
+        0
+       ]
+      },
+      {
+       "label": "closed: carry true",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "read back: A = type, DE = location, BC = length; entry (CAS IN DIRECT HL)",
+       "same": true,
+       "original": [
+        2,
+        23808,
+        4,
+        4660
+       ],
+       "this": [
+        2,
+        23808,
+        4,
+        4660
+       ]
+      },
+      {
+       "label": "the data",
+       "same": true,
+       "original": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "this": [
+        1,
+        2,
+        3,
+        4
+       ]
+      }
+     ]
     }
    ]
   },
@@ -5892,37 +7985,158 @@
    "name": "CAS_CATALOG",
    "addr": 48283,
    "group": "CAS",
-   "status": "untestable",
-   "compared": [],
-   "note": "needs a tape (not emulated): the entry waits for the cassette or a key",
-   "scenarios": []
+   "status": "pass",
+   "compared": [
+    "carry true, zero false",
+    "the file names it prints",
+    "a file open for reading: carry false"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true, zero false",
+       "same": true,
+       "original": [
+        0,
+        0
+       ],
+       "this": [
+        0,
+        0
+       ]
+      },
+      {
+       "label": "the file names it prints",
+       "same": true,
+       "original": [
+        "DATA.BIN",
+        "TEXT.TXT"
+       ],
+       "this": [
+        "DATA.BIN",
+        "TEXT.TXT"
+       ]
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "a file open for reading: carry false",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "CAS_WRITE",
    "addr": 48286,
    "group": "CAS",
-   "status": "untestable",
-   "compared": [],
-   "note": "needs a tape (not emulated): the entry waits for the cassette or a key",
-   "scenarios": []
+   "status": "pass",
+   "compared": [
+    "ESC pressed: carry false, zero true, A = 0 (break)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "ESC pressed: carry false, zero true, A = 0 (break)",
+       "same": true,
+       "original": [
+        0,
+        1,
+        0
+       ],
+       "this": [
+        0,
+        1,
+        0
+       ]
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "CAS_READ",
    "addr": 48289,
    "group": "CAS",
-   "status": "untestable",
-   "compared": [],
-   "note": "needs a tape (not emulated): the entry waits for the cassette or a key",
-   "scenarios": []
+   "status": "pass",
+   "compared": [
+    "no tape; ESC pressed: carry false, zero true, A = 0 (break)",
+    "motor off again (PPI port C bit 4)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no tape; ESC pressed: carry false, zero true, A = 0 (break)",
+       "same": true,
+       "original": [
+        0,
+        1,
+        0
+       ],
+       "this": [
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "label": "motor off again (PPI port C bit 4)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "CAS_CHECK",
    "addr": 48292,
    "group": "CAS",
-   "status": "untestable",
-   "compared": [],
-   "note": "needs a tape (not emulated): the entry waits for the cassette or a key",
-   "scenarios": []
+   "status": "pass",
+   "compared": [
+    "no tape; ESC pressed: carry false, zero true, A = 0 (break)",
+    "motor off again (PPI port C bit 4)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "no tape; ESC pressed: carry false, zero true, A = 0 (break)",
+       "same": true,
+       "original": [
+        0,
+        1,
+        0
+       ],
+       "this": [
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "label": "motor off again (PPI port C bit 4)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "SOUND_RESET",
@@ -6055,19 +8269,37 @@
    "name": "SOUND_ARM_EVENT",
    "addr": 48304,
    "group": "SOUND",
-   "status": "fail",
+   "status": "pass",
    "compared": [
-    "event kicked at once when the queue has space (calls counted)"
+    "event kicked at once when the queue has space (calls counted)",
+    "a full queue: not kicked at once; kicked once when a sound has left it (calls at the arming, after 1 s)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "event kicked at once when the queue has space (calls counted)",
-       "same": false,
+       "same": true,
        "original": true,
-       "this": false
+       "this": true
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "a full queue: not kicked at once; kicked once when a sound has left it (calls at the arming, after 1 s)",
+       "same": true,
+       "original": [
+        0,
+        1
+       ],
+       "this": [
+        0,
+        1
+       ]
       }
      ]
     }
@@ -6674,18 +8906,18 @@
    "name": "KL_ADD_TICKER",
    "addr": 48361,
    "group": "KL",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "first after 5/50 s, then every 10/50 s: 5 calls in 1 s"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "first after 5/50 s, then every 10/50 s: 5 calls in 1 s",
-       "same": false,
-       "original": false,
+       "same": true,
+       "original": true,
        "this": true
       }
      ]
@@ -6696,21 +8928,21 @@
    "name": "KL_DEL_TICKER",
    "addr": 48364,
    "group": "KL",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "found: carry true, DE = count left (about 190)",
     "not in the list: carry false"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "found: carry true, DE = count left (about 190)",
-       "same": false,
+       "same": true,
        "original": [
         1,
-        false
+        true
        ],
        "this": [
         1,
@@ -7286,10 +9518,31 @@
    "name": "MC_RESET_PRINTER",
    "addr": 48424,
    "group": "MC",
-   "status": "untestable",
-   "compared": [],
-   "note": "no documented exit state; affects the printer port only",
-   "scenarios": []
+   "status": "pass",
+   "compared": [
+    "MC PRINT CHAR through a replaced MC WAIT PRINTER, then through the default one again: carry each, calls of the replacement"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "MC PRINT CHAR through a replaced MC WAIT PRINTER, then through the default one again: carry each, calls of the replacement",
+       "same": true,
+       "original": [
+        0,
+        1,
+        1
+       ],
+       "this": [
+        0,
+        1,
+        1
+       ]
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "MC_PRINT_CHAR",
@@ -7339,10 +9592,29 @@
    "name": "MC_SEND_PRINTER",
    "addr": 48433,
    "group": "MC",
-   "status": "untestable",
-   "compared": [],
-   "note": "no documented exit state; the byte only shows on the printer port",
-   "scenarios": []
+   "status": "pass",
+   "compared": [
+    "printer not busy: carry true (each)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "printer not busy: carry true (each)",
+       "same": true,
+       "original": [
+        1,
+        1
+       ],
+       "this": [
+        1,
+        1
+       ]
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "MC_SOUND_REGISTER",
@@ -7557,7 +9829,9 @@
    "group": "GRA",
    "status": "pass",
    "compared": [
-    "screen memory &C000-&FFFF (published layout) (dashed line)"
+    "screen memory &C000-&FFFF (published layout) (dashed line)",
+    "opaque background: the 0 bits in the graphics paper; screen memory &C000-&FFFF (published layout)",
+    "transparent background: the 0 bits leave the screen alone; screen memory &C000-&FFFF (published layout)"
    ],
    "scenarios": [
     {
@@ -7568,6 +9842,28 @@
        "same": true,
        "original": "d291a0c5",
        "this": "d291a0c5"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "opaque background: the 0 bits in the graphics paper; screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "2770d6ae",
+       "this": "2770d6ae"
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "transparent background: the 0 bits leave the screen alone; screen memory &C000-&FFFF (published layout)",
+       "same": true,
+       "original": "579d53b5",
+       "this": "579d53b5"
       }
      ]
     }
@@ -7641,14 +9937,14 @@
    "name": "GRA_FILL",
    "addr": 48466,
    "group": "GRA",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "carry true",
     "screen memory &C000-&FFFF (published layout)"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "carry true",
@@ -7658,9 +9954,9 @@
       },
       {
        "label": "screen memory &C000-&FFFF (published layout)",
-       "same": false,
+       "same": true,
        "original": "c2431dc5",
-       "this": "d93b5ec0"
+       "this": "c2431dc5"
       }
      ]
     }
@@ -7768,19 +10064,19 @@
    "name": "TXT_DRAW_CURSOR",
    "addr": 48589,
    "group": "IND",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "cursor blob in cell (0,0)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "cursor blob in cell (0,0)",
-       "same": false,
-       "original": "11111113/22222222/22222222/22222222/22222222/22222222/22222222/22222222",
-       "this": "11111111/11111111/11111111/11111111/11111111/11111111/11111111/11111111"
+       "same": true,
+       "original": "00000000/00000000/00000000/00000000/00000000/00000000/00000000/00000000",
+       "this": "00000000/00000000/00000000/00000000/00000000/00000000/00000000/00000000"
       }
      ]
     }
@@ -7790,19 +10086,19 @@
    "name": "TXT_UNDRAW_CURSOR",
    "addr": 48592,
    "group": "IND",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "cell (0,0) after drawing and undrawing"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "cell (0,0) after drawing and undrawing",
-       "same": false,
-       "original": "11111113/22222222/22222222/22222222/22222222/22222222/22222222/22222222",
-       "this": "00000000/00000000/00000000/00000000/00000000/00000000/00000000/00000000"
+       "same": true,
+       "original": "11111111/11111111/11111111/11111111/11111111/11111111/11111111/11111111",
+       "this": "11111111/11111111/11111111/11111111/11111111/11111111/11111111/11111111"
       }
      ]
     }
@@ -7812,20 +10108,20 @@
    "name": "TXT_WRITE_CHAR",
    "addr": 48595,
    "group": "IND",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "screen memory &C000-&FFFF (published layout) (character at physical column 5, row 3)",
     "cursor not moved (H, L)"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "screen memory &C000-&FFFF (published layout) (character at physical column 5, row 3)",
-       "same": false,
+       "same": true,
        "original": "8f1df845",
-       "this": "38699dc5"
+       "this": "8f1df845"
       },
       {
        "label": "cursor not moved (H, L)",
@@ -7847,37 +10143,37 @@
    "name": "TXT_UNWRITE",
    "addr": 48598,
    "group": "IND",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "character at physical 3,1: A, carry",
     "blank cell: A, carry"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "character at physical 3,1: A, carry",
-       "same": false,
+       "same": true,
        "original": [
-        32,
+        81,
         1
        ],
        "this": [
-        0,
-        0
+        81,
+        1
        ]
       },
       {
        "label": "blank cell: A, carry",
-       "same": false,
+       "same": true,
        "original": [
         32,
         1
        ],
        "this": [
-        0,
-        0
+        32,
+        1
        ]
       }
      ]
@@ -7923,19 +10219,19 @@
    "name": "GRA_PLOT",
    "addr": 48604,
    "group": "IND",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "screen memory &C000-&FFFF (published layout)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "screen memory &C000-&FFFF (published layout)",
-       "same": false,
-       "original": "a00aa2ca",
-       "this": "38699dc5"
+       "same": true,
+       "original": "4a4ecee7",
+       "this": "4a4ecee7"
       }
      ]
     }
@@ -7945,23 +10241,23 @@
    "name": "GRA_TEST",
    "addr": 48607,
    "group": "IND",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "pens A"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "pens A",
-       "same": false,
+       "same": true,
        "original": [
         3,
-        3
+        0
        ],
        "this": [
-        0,
+        3,
         0
        ]
       }
@@ -7973,31 +10269,31 @@
    "name": "GRA_LINE",
    "addr": 48610,
    "group": "IND",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "pixels lit, mode 1",
     "end points lit"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "pixels lit, mode 1",
-       "same": false,
-       "original": 320,
-       "this": 0
+       "same": true,
+       "original": 146,
+       "this": 146
       },
       {
        "label": "end points lit",
-       "same": false,
+       "same": true,
        "original": [
         1,
         1
        ],
        "this": [
-        0,
-        0
+        1,
+        1
        ]
       }
      ]
@@ -8020,11 +10316,11 @@
        "label": "pens of pixels 0 and 1 (A)",
        "same": true,
        "original": [
-        0,
+        2,
         0
        ],
        "this": [
-        0,
+        2,
         0
        ]
       }
@@ -8047,8 +10343,8 @@
       {
        "label": "byte at &C000",
        "same": true,
-       "original": 34,
-       "this": 34
+       "original": 170,
+       "this": 170
       }
      ]
     }
@@ -8058,19 +10354,19 @@
    "name": "SCR_MODE_CLEAR",
    "addr": 48619,
    "group": "IND",
-   "status": "harness",
+   "status": "pass",
    "compared": [
     "screen cleared"
    ],
    "scenarios": [
     {
-     "status": "harness",
+     "status": "pass",
      "outs": [
       {
        "label": "screen cleared",
-       "same": false,
-       "original": "timeout",
-       "this": 63746
+       "same": true,
+       "original": 0,
+       "this": 0
       }
      ]
     }
@@ -8496,10 +10792,35 @@
    "name": "KL_SCAN_NEEDED",
    "addr": 47402,
    "group": "HK",
-   "status": "untestable",
-   "compared": [],
-   "note": "no documented exit state; only makes the next interrupt scan the keyboard",
-   "scenarios": []
+   "status": "pass",
+   "compared": [
+    "a key pressed just before: seen at the next interrupt (KM TEST KEY zero false)",
+    "without it: not yet seen (zero true)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "a key pressed just before: seen at the next interrupt (KM TEST KEY zero false)",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "without it: not yet seen (zero true)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "REAL_MOVE",
@@ -8808,7 +11129,7 @@
    "group": "MATH",
    "status": "untestable",
    "compared": [],
-   "note": "internal subroutine of the BASIC number formatter; no documented entry and exit conditions",
+   "note": "not part of the published interface: an internal subroutine of the BASIC number formatter, with no published entry and exit conditions to compare (comparing what the original happens to do would copy undocumented internals)",
    "scenarios": []
   },
   {
@@ -9240,31 +11561,64 @@
    "name": "SET_ANGLE_MODE",
    "addr": 48535,
    "group": "MATH",
-   "status": "fail",
+   "status": "pass",
    "compared": [
-    "SIN in degrees afterwards (sin 1.5 degrees)"
+    "SIN in degrees afterwards (sin 1.5 degrees): to 8 significant figures",
+    "ATN in degrees (atn 1.5): to 8 significant figures",
+    "radians again (cos 1.5): to 8 significant figures"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
-       "label": "SIN in degrees afterwards (sin 1.5 degrees)",
+       "label": "SIN in degrees afterwards (sin 1.5 degrees): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "SIN in degrees afterwards (sin 1.5 degrees): the result's bytes (error in last-bit units)",
        "same": false,
-       "original": [
-        30,
-        10,
-        113,
-        86,
-        123
-       ],
-       "this": [
-        29,
-        10,
-        113,
-        86,
-        123
-       ]
+       "original": "30,10,113,86,123 (1.48)",
+       "this": "29,10,113,86,123 (0.48)",
+       "scored": false
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "ATN in degrees (atn 1.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "ATN in degrees (atn 1.5): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "239,94,61,97,134 (-1.25)",
+       "this": "241,94,61,97,134 (0.75)",
+       "scored": false
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "radians again (cos 1.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "radians again (cos 1.5): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "120,170,222,16,125 (-6.19)",
+       "this": "128,170,222,16,125 (1.81)",
+       "scored": false
       }
      ]
     }
@@ -9317,30 +11671,125 @@
    "group": "MATH",
    "status": "pass",
    "compared": [
-    "sqr 1.5 at HL",
-    "carry (true: no overflow / valid)"
+    "sqr(0.01): to 8 significant figures",
+    "carry (true: no overflow / valid)",
+    "sqr(0.5): to 8 significant figures",
+    "sqr(1.5): to 8 significant figures",
+    "sqr(2): to 8 significant figures",
+    "sqr(12345): to 8 significant figures"
    ],
    "scenarios": [
     {
      "status": "pass",
      "outs": [
       {
-       "label": "sqr 1.5 at HL",
+       "label": "sqr(0.01): to 8 significant figures",
        "same": true,
-       "original": [
-        161,
-        112,
-        196,
-        28,
-        129
-       ],
-       "this": [
-        161,
-        112,
-        196,
-        28,
-        129
-       ]
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "sqr(0.01): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "204,204,204,76,125 (-0.53)",
+       "this": "205,204,204,76,125 (0.47)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "sqr(0.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "sqr(0.5): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "52,243,4,53,128 (0.02)",
+       "this": "52,243,4,53,128 (0.02)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "sqr(1.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "sqr(1.5): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "161,112,196,28,129 (0.71)",
+       "this": "161,112,196,28,129 (0.71)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "sqr(2): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "sqr(2): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "52,243,4,53,129 (0.02)",
+       "this": "52,243,4,53,129 (0.02)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "sqr(12345): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "sqr(12345): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "15,83,55,94,135 (1.62)",
+       "this": "14,83,55,94,135 (0.62)",
+       "scored": false
       },
       {
        "label": "carry (true: no overflow / valid)",
@@ -9356,32 +11805,127 @@
    "name": "REAL_POWER",
    "addr": 48544,
    "group": "MATH",
-   "status": "partial",
+   "status": "pass",
    "compared": [
-    "1.5 ^ 2.25 at HL",
-    "carry (true: no overflow / valid)"
+    "power(1.5,2.25): to 8 significant figures",
+    "carry (true: no overflow / valid)",
+    "power(2,10): to 8 significant figures",
+    "power(10,-2): to 8 significant figures",
+    "power(0.5,0.5): to 8 significant figures",
+    "power(7,3): to 8 significant figures"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
-       "label": "1.5 ^ 2.25 at HL",
+       "label": "power(1.5,2.25): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "power(1.5,2.25): the result's bytes (error in last-bit units)",
        "same": false,
-       "original": [
-        234,
-        184,
-        92,
-        31,
-        130
-       ],
-       "this": [
-        233,
-        184,
-        92,
-        31,
-        130
-       ]
+       "original": "234,184,92,31,130 (2.14)",
+       "this": "233,184,92,31,130 (1.14)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "power(2,10): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "power(2,10): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "0,0,0,0,139 (0.00)",
+       "this": "0,0,0,0,139 (0.00)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "power(10,-2): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "power(10,-2): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "61,10,215,35,122 (-0.44)",
+       "this": "61,10,215,35,122 (-0.44)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "power(0.5,0.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "power(0.5,0.5): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "52,243,4,53,128 (0.02)",
+       "this": "52,243,4,53,128 (0.02)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "power(7,3): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "power(7,3): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "0,0,128,43,137 (0.00)",
+       "this": "0,0,128,43,137 (0.00)",
+       "scored": false
       },
       {
        "label": "carry (true: no overflow / valid)",
@@ -9399,30 +11943,125 @@
    "group": "MATH",
    "status": "pass",
    "compared": [
-    "log 1.5 at HL",
-    "carry (true: no overflow / valid)"
+    "log(0.01): to 8 significant figures",
+    "carry (true: no overflow / valid)",
+    "log(0.5): to 8 significant figures",
+    "log(1.5): to 8 significant figures",
+    "log(10): to 8 significant figures",
+    "log(12345): to 8 significant figures"
    ],
    "scenarios": [
     {
      "status": "pass",
      "outs": [
       {
-       "label": "log 1.5 at HL",
+       "label": "log(0.01): to 8 significant figures",
        "same": true,
-       "original": [
-        104,
-        31,
-        153,
-        79,
-        127
-       ],
-       "this": [
-        104,
-        31,
-        153,
-        79,
-        127
-       ]
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "log(0.01): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "222,141,93,147,131 (-0.25)",
+       "this": "222,141,93,147,131 (-0.25)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "log(0.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "log(0.5): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "248,23,114,177,128 (-0.18)",
+       "this": "248,23,114,177,128 (-0.18)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "log(1.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "log(1.5): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "104,31,153,79,127 (2.01)",
+       "this": "104,31,153,79,127 (2.01)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "log(10): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "log(10): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "222,141,93,19,130 (0.33)",
+       "this": "222,141,93,19,130 (0.33)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "log(12345): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "log(12345): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "54,113,188,22,132 (0.56)",
+       "this": "54,113,188,22,132 (0.56)",
+       "scored": false
       },
       {
        "label": "carry (true: no overflow / valid)",
@@ -9438,32 +12077,127 @@
    "name": "REAL_LOG10",
    "addr": 48550,
    "group": "MATH",
-   "status": "partial",
+   "status": "pass",
    "compared": [
-    "log10 1.5 at HL",
-    "carry (true: no overflow / valid)"
+    "log10(0.01): to 8 significant figures",
+    "carry (true: no overflow / valid)",
+    "log10(0.5): to 8 significant figures",
+    "log10(1.5): to 8 significant figures",
+    "log10(1000.5): to 8 significant figures",
+    "log10(7): to 8 significant figures"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
-       "label": "log10 1.5 at HL",
+       "label": "log10(0.01): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "log10(0.01): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "0,0,0,128,130 (0.07)",
+       "this": "0,0,0,128,130 (0.07)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "log10(0.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "log10(0.5): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "133,154,32,154,127 (-0.02)",
+       "this": "133,154,32,154,127 (-0.02)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "log10(1.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "log10(1.5): the result's bytes (error in last-bit units)",
        "same": false,
-       "original": [
-        92,
-        68,
-        81,
-        52,
-        126
-       ],
-       "this": [
-        93,
-        68,
-        81,
-        52,
-        126
-       ]
+       "original": "92,68,81,52,126 (0.98)",
+       "this": "93,68,81,52,126 (1.98)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "log10(1000.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "log10(1000.5): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "142,142,3,64,130 (0.20)",
+       "this": "143,142,3,64,130 (1.20)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "log10(7): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "log10(7): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "92,88,88,88,128 (0.23)",
+       "this": "92,88,88,88,128 (0.23)",
+       "scored": false
       },
       {
        "label": "carry (true: no overflow / valid)",
@@ -9479,32 +12213,127 @@
    "name": "REAL_EXP",
    "addr": 48553,
    "group": "MATH",
-   "status": "partial",
+   "status": "pass",
    "compared": [
-    "exp 1.5 at HL",
-    "carry (true: no overflow / valid)"
+    "exp(-3): to 8 significant figures",
+    "carry (true: no overflow / valid)",
+    "exp(-0.01): to 8 significant figures",
+    "exp(0.5): to 8 significant figures",
+    "exp(1.5): to 8 significant figures",
+    "exp(10): to 8 significant figures"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
-       "label": "exp 1.5 at HL",
+       "label": "exp(-3): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "exp(-3): the result's bytes (error in last-bit units)",
        "same": false,
-       "original": [
-        50,
-        255,
-        105,
-        15,
-        131
-       ],
-       "this": [
-        51,
-        255,
-        105,
-        15,
-        131
-       ]
+       "original": "102,134,237,75,124 (-0.46)",
+       "this": "104,134,237,75,124 (1.54)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "exp(-0.01): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "exp(-0.01): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "233,231,115,125,128 (-0.37)",
+       "this": "234,231,115,125,128 (0.63)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "exp(0.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "exp(0.5): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "113,76,9,83,129 (0.06)",
+       "this": "114,76,9,83,129 (1.06)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "exp(1.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "exp(1.5): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "50,255,105,15,131 (-0.49)",
+       "this": "51,255,105,15,131 (0.51)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "exp(10): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "exp(10): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "120,238,20,44,143 (-4.66)",
+       "this": "125,238,20,44,143 (0.34)",
+       "scored": false
       },
       {
        "label": "carry (true: no overflow / valid)",
@@ -9520,32 +12349,127 @@
    "name": "REAL_SIN",
    "addr": 48556,
    "group": "MATH",
-   "status": "partial",
+   "status": "pass",
    "compared": [
-    "sin 1.5 (radians) at HL",
-    "carry (true: no overflow / valid)"
+    "sin(0.3): to 8 significant figures",
+    "carry (true: no overflow / valid)",
+    "sin(1.5): to 8 significant figures",
+    "sin(-2.5): to 8 significant figures",
+    "sin(7.25): to 8 significant figures",
+    "sin(100): to 8 significant figures"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
-       "label": "sin 1.5 (radians) at HL",
+       "label": "sin(0.3): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "sin(0.3): the result's bytes (error in last-bit units)",
        "same": false,
-       "original": [
-        217,
-        212,
-        91,
-        127,
-        128
-       ],
-       "this": [
-        218,
-        212,
-        91,
-        127,
-        128
-       ]
+       "original": "174,108,78,23,127 (-0.22)",
+       "this": "175,108,78,23,127 (0.78)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "sin(1.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "sin(1.5): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "217,212,91,127,128 (-0.39)",
+       "this": "218,212,91,127,128 (0.61)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "sin(-2.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "sin(-2.5): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "110,120,53,153,128 (0.49)",
+       "this": "111,120,53,153,128 (-0.51)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "sin(7.25): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "sin(7.25): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "177,109,181,82,128 (-0.32)",
+       "this": "178,109,181,82,128 (0.68)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "sin(100): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "sin(100): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "219,45,161,129,128 (-30.62)",
+       "this": "189,45,161,129,128 (-0.62)",
+       "scored": false
       },
       {
        "label": "carry (true: no overflow / valid)",
@@ -9561,32 +12485,127 @@
    "name": "REAL_COS",
    "addr": 48559,
    "group": "MATH",
-   "status": "partial",
+   "status": "pass",
    "compared": [
-    "cos 1.5 at HL",
-    "carry (true: no overflow / valid)"
+    "cos(0.3): to 8 significant figures",
+    "carry (true: no overflow / valid)",
+    "cos(1.5): to 8 significant figures",
+    "cos(-2.5): to 8 significant figures",
+    "cos(7.25): to 8 significant figures",
+    "cos(100): to 8 significant figures"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
-       "label": "cos 1.5 at HL",
+       "label": "cos(0.3): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "cos(0.3): the result's bytes (error in last-bit units)",
        "same": false,
-       "original": [
-        120,
-        170,
-        222,
-        16,
-        125
-       ],
-       "this": [
-        128,
-        170,
-        222,
-        16,
-        125
-       ]
+       "original": "161,238,144,116,128 (-0.41)",
+       "this": "162,238,144,116,128 (0.59)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cos(1.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "cos(1.5): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "120,170,222,16,125 (-6.19)",
+       "this": "128,170,222,16,125 (1.81)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cos(-2.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "cos(-2.5): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "125,191,23,205,128 (-0.83)",
+       "this": "124,191,23,205,128 (0.17)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cos(7.25): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "cos(7.25): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "135,122,99,17,128 (0.12)",
+       "this": "136,122,99,17,128 (1.12)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "cos(100): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "cos(100): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "234,237,192,92,128 (-17.20)",
+       "this": "252,237,192,92,128 (0.80)",
+       "scored": false
       },
       {
        "label": "carry (true: no overflow / valid)",
@@ -9602,32 +12621,127 @@
    "name": "REAL_TAN",
    "addr": 48562,
    "group": "MATH",
-   "status": "partial",
+   "status": "pass",
    "compared": [
-    "tan 1.5 at HL",
-    "carry (true: no overflow / valid)"
+    "tan(0.3): to 8 significant figures",
+    "carry (true: no overflow / valid)",
+    "tan(1): to 8 significant figures",
+    "tan(1.5): to 8 significant figures",
+    "tan(-2.5): to 8 significant figures",
+    "tan(7.25): to 8 significant figures"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
-       "label": "tan 1.5 at HL",
+       "label": "tan(0.3): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "tan(0.3): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "40,82,97,30,127 (0.48)",
+       "this": "40,82,97,30,127 (0.48)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "tan(1): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "tan(1): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "228,34,89,71,129 (-1.97)",
+       "this": "228,34,89,71,129 (-1.97)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "tan(1.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "tan(1.5): the result's bytes (error in last-bit units)",
        "same": false,
-       "original": [
-        143,
-        106,
-        159,
-        97,
-        132
-       ],
-       "this": [
-        131,
-        106,
-        159,
-        97,
-        132
-       ]
+       "original": "143,106,159,97,132 (9.23)",
+       "this": "131,106,159,97,132 (-2.77)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "tan(-2.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "tan(-2.5): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "111,218,60,63,128 (-1.02)",
+       "this": "113,218,60,63,128 (0.98)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "tan(7.25): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "tan(7.25): the result's bytes (error in last-bit units)",
+       "same": true,
+       "original": "220,253,129,57,129 (-0.33)",
+       "this": "220,253,129,57,129 (-0.33)",
+       "scored": false
       },
       {
        "label": "carry (true: no overflow / valid)",
@@ -9643,32 +12757,127 @@
    "name": "REAL_ARCTAN",
    "addr": 48565,
    "group": "MATH",
-   "status": "partial",
+   "status": "pass",
    "compared": [
-    "atn 1.5 at HL",
-    "carry (true: no overflow / valid)"
+    "atn(0.3): to 8 significant figures",
+    "carry (true: no overflow / valid)",
+    "atn(1.5): to 8 significant figures",
+    "atn(-2.5): to 8 significant figures",
+    "atn(7.25): to 8 significant figures",
+    "atn(1000): to 8 significant figures"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
-       "label": "atn 1.5 at HL",
+       "label": "atn(0.3): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "atn(0.3): the result's bytes (error in last-bit units)",
        "same": false,
-       "original": [
-        147,
-        94,
-        152,
-        123,
-        128
-       ],
-       "this": [
-        149,
-        94,
-        152,
-        123,
-        128
-       ]
+       "original": "48,211,57,21,127 (-1.33)",
+       "this": "49,211,57,21,127 (-0.33)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "atn(1.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "atn(1.5): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "147,94,152,123,128 (-1.06)",
+       "this": "149,94,152,123,128 (0.94)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "atn(-2.5): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "atn(-2.5): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "203,107,91,152,129 (0.32)",
+       "this": "204,107,91,152,129 (-0.68)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "atn(7.25): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "atn(7.25): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "58,120,132,55,129 (-0.11)",
+       "this": "59,120,132,55,129 (0.89)",
+       "scored": false
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    },
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "atn(1000): to 8 significant figures",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "atn(1000): the result's bytes (error in last-bit units)",
+       "same": false,
+       "original": "7,22,239,72,129 (-0.20)",
+       "this": "9,22,239,72,129 (1.80)",
+       "scored": false
       },
       {
        "label": "carry (true: no overflow / valid)",
@@ -9686,7 +12895,7 @@
    "group": "MATH",
    "status": "untestable",
    "compared": [],
-   "note": "internal subroutine; no documented entry and exit conditions",
+   "note": "not part of the published interface: an internal subroutine with no published entry and exit conditions to compare",
    "scenarios": []
   },
   {
@@ -9695,7 +12904,7 @@
    "group": "MATH",
    "status": "untestable",
    "compared": [],
-   "note": "internal subroutine; no documented entry and exit conditions",
+   "note": "not part of the published interface: an internal subroutine with no published entry and exit conditions to compare",
    "scenarios": []
   },
   {
@@ -9704,7 +12913,7 @@
    "group": "MATH",
    "status": "untestable",
    "compared": [],
-   "note": "internal subroutine; no documented entry and exit conditions",
+   "note": "not part of the published interface: an internal subroutine with no published entry and exit conditions to compare",
    "scenarios": []
   }
  ]

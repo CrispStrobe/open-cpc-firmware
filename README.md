@@ -31,15 +31,23 @@ Milestone 3:
   mode 2 (640x200, 2 pens, 80 columns); pens are masked to the mode
 - text in its own 8x8 font in a text pen on a text paper, inside a text
   window (TXT WIN ENABLE) that wraps and scrolls up and down; the cursor is
-  validated just before a character is written, as documented, so a
-  character in the last column does not force an empty line; a cursor blob
+  validated (brought into the window, scrolling it) just before a character
+  is written and before the cursor-moving control codes act, as documented,
+  so a character in the last column leaves the cursor one past it and a line
+  feed on the last line scrolls only when something follows; a roll count
+  for each stream (TXT GET CURSOR); a cursor blob
   (TXT CUR ON / OFF, ENABLE / DISABLE, PLACE / REMOVE); an opaque or
   transparent background (TXT SET BACK)
-- control codes 1-5, 7-20, 22-26, 28-31 are obeyed (5 prints at the
-  graphics cursor; 17-20 clear to/from the cursor; 22 transparency; 23 the
-  graphics write mode; 24 swaps pen and paper; 25 sets a character matrix;
-  26 a window; 28 an ink; 29 the border); the others are consumed with
-  their parameters and ignored
+- control codes 0-6, 8-26, 28-31 are obeyed (0 brings the cursor into the
+  window; 5 prints at the graphics cursor; 6 and 21 enable and disable the
+  VDU; 17-20 clear to/from the cursor; 22 transparency; 23 the graphics
+  write mode; 24 swaps pen and paper; 25 sets a character matrix; 26 a
+  window; 28 an ink; 29 the border); 7 and 27 are consumed and ignored.
+  They are dispatched through the documented control code table in RAM
+  (TXT GET CONTROLS: parameter count, bit 7 = not obeyed while the VDU is
+  disabled, routine address; a replaced routine is entered with A = C = the
+  last character, B = the characters received, HL = the buffer, the code
+  first; TXT RESET puts it back)
 - eight text streams (TXT STR SELECT), each with its own window, cursor,
   pen, paper, cursor flags, background mode and graphic-character mode
 - user-defined characters: a matrix table in RAM (TXT SET M TABLE, filled
@@ -62,16 +70,25 @@ Milestone 3:
   scan later, as its character with Shift if either scan saw Shift down (a
   Shift the matrix shows a scan after the key still applies), which KM READ
   CHAR / WAIT CHAR / READ KEY / WAIT KEY take from, so keys typed while a program is
-  busy are not lost (no auto-repeat yet); ESC reads as `&FC`, as the
-  documented key table has it; KM FLUSH, KM RESET and KM INITIALISE empty
+  busy are not lost (no auto-repeat yet); the key translation tables
+  (normal, shifted, with Control) and the repeat table start as the
+  published defaults: ESC `&FC`, the cursor keys `&F0-&FB`, COPY `&E0`,
+  the keypad the expansion tokens `&80-&8C`, CAPS LOCK `&FD` (and, with
+  Control, shift lock `&FE`; both toggle the locks of KM GET STATE, caps
+  lock gives capitals); ESC with break armed also puts the break marker
+  `&EF` in the buffer and kicks the break event (KM ARM BREAK, KM BREAK
+  EVENT); KM FLUSH, KM RESET and KM INITIALISE empty
   the buffer (and forget unreported taps); KM GET JOYSTICK (matrix columns 9 and 6)
 - 300 Hz interrupt time base; MC WAIT FLYBACK (frame flyback on PPI port B)
 - inks with two colours that flash (SCR SET INK, SCR SET BORDER with B and
   C; SCR SET FLASHING, default 10/50 s each), SCR GET INK / GET BORDER /
   GET FLASHING
 - graphics in every mode in user coordinates (640x400, relative to a
-  graphics origin, GRA SET ORIGIN): points, Bresenham lines, GRA TEST,
-  absolute and relative; a graphics window (GRA WIN WIDTH, widened to whole
+  graphics origin, GRA SET ORIGIN): points, Bresenham lines (drawn from the
+  end with the smaller coordinate along the longer axis, so a line is the
+  same points given either way round; the line mask starts there; 0 bits
+  of the mask plot the graphics paper unless the background is
+  transparent), GRA TEST, absolute and relative; a graphics window (GRA WIN WIDTH, widened to whole
   screen bytes, and GRA WIN HEIGHT) that clips everything drawn, where
   GRA TEST reads the graphics paper outside it; graphics paper and GRA CLEAR
   WINDOW; write modes fill, XOR, AND, OR (SCR ACCESS)
@@ -90,8 +107,9 @@ Milestone 3:
   6 and the mixer), hold and SOUND RELEASE, rendezvous (channel byte bits
   3-5: a sound waits at the head of its queue until every channel it names
   has a sound at its head naming it back, then they start together), flush,
-  SOUND CHECK, SOUND RESET, SOUND HOLD / SOUND CONTINUE. Not yet: hardware
-  envelope sections (passed over), sound events
+  SOUND CHECK, SOUND RESET, SOUND HOLD / SOUND CONTINUE, SOUND ARM EVENT
+  (the event kicked once when the channel's queue has room: at once if it
+  has now). Not yet: hardware envelope sections (passed over)
 - a foreground ROM in upper slot 0 (type byte 0 at `&C000`, JP at `&C006`)
   starts at boot as documented: upper ROM selected and on, lower ROM off,
   SP = `&C000`, BC = `&B0FF` (highest usable byte), DE = `&0040` and HL =
@@ -115,10 +133,17 @@ Milestone 3:
   INITIALISE (origin, window, pen, paper), KM RESET / KM INITIALISE (no keys
   waiting), MC JUMP RESTORE (the jumpblock put back); TXT INVERSE; KM WAIT
   KEY / KM READ KEY (WAIT / READ CHAR without the expansions);
-  KM ARM BREAK / DISARM BREAK (remembered; no break events yet); MC SET MODE
+  KM ARM BREAK / DISARM BREAK / BREAK EVENT (an express synchronous break
+  event); MC SET MODE
   (gate array only) and MC SET INKS (17 hardware colours, border first);
   the cassette entries CAS INITIALISE, CAS NOISY, CAS START / STOP MOTOR
-  return harmlessly (motor: carry set, A = 0, it was off)
+  return harmlessly (motor: carry set, A = 0, it was off); there is no
+  tape, so CAS READ and CAS CHECK run the motor until ESC and CAS WRITE
+  stops at once, all with the break exit (carry false, zero true, A = 0)
+- the indirections TXT DRAW / UNDRAW CURSOR (each inverts the cursor's
+  cell), TXT WRITE CHAR, TXT UNWRITE, TXT OUT ACTION (TXT OUTPUT goes
+  through it), GRA PLOT, GRA TEST, GRA LINE, SCR READ / WRITE / MODE CLEAR,
+  KM TEST KEY, MC WAIT PRINTER, KM SCAN KEYS
 - lines are clipped: a line with both ends beyond one window edge draws
   nothing, and long lines are drawn in halves, so far-off coordinates never
   wrap; every entry returns whatever registers a BASIC CALL leaves (except
@@ -130,8 +155,9 @@ Milestone 3:
   5-byte real; errors return carry false. The arithmetic core comes from
   CrispBASIC Compact (same author, BSD-3); the functions use argument
   reduction and short series with constants generated from exact values
-  (`tools/gen_tables.py`). Results agree with the original to a few units in
-  the last place (`docs/CONFORMANCE.md`)
+  (`tools/gen_tables.py`). Results agree with the exact values to within
+  about 3 units in the last place (the original's are within about 30;
+  `docs/CONFORMANCE.md` lists both)
 - in the extension ROM: key expansions (KM SET / GET EXPAND, KM EXP BUFFER
   with the default strings of Appendix IV in a 107-byte buffer; the lower
   ROM's KM READ CHAR and KM WAIT CHAR then give an expansion token's string a
@@ -295,11 +321,18 @@ caller's RAM.
 Files: CAS IN OPEN / CLOSE / ABANDON / CHAR / DIRECT, CAS RETURN, CAS TEST
 EOF, CAS OUT OPEN / CLOSE / ABANDON / CHAR / DIRECT and CAS CATALOG work on
 files an emulator host keeps, with the documented entry and exit conditions
-(the disc versions where they differ: `&1A` ends a text file read with CAS IN
-CHAR, a file is read and written whole rather than in tape blocks). Files are
-kept as on an AMSDOS disc: anything but unprotected ASCII starts with the
-128-byte header record (type, data location, logical length, entry, 24-bit
-length, checksum), so `.BIN` files from disc images load as they are.
+(the disc versions, as AMSDOS gives them, where they differ: `&1A` ends a text
+file read with CAS IN CHAR, and a text file whose length is no whole number of
+128-byte records ends as `&1A` too, as its last record would on a disc; a
+header made up for a text file has logical length 0; a missing file is
+reported as AMSDOS does, "NAME    .EXT not found", with carry false, zero
+true and A = `&92`, an error already reported; CAS CATALOG returns carry
+false; a file is read and written whole rather than in tape blocks). Headers
+hold the name in AMSDOS's form (user 0, the name and type parts padded with
+spaces). Files are kept as on an AMSDOS disc: anything but unprotected ASCII
+starts with the 128-byte header record (type, data location, logical length,
+entry, 24-bit length, checksum), so `.BIN` files from disc images load as they
+are.
 
 The host is reached through a request block at `&B580`, the same doorbell
 CrispBASIC CPC uses for its files (`rom/cpc/src/os.s` `host_call`, served by
@@ -323,7 +356,7 @@ address (at most length bytes). READ copies up to length bytes from offset to
 the address; WRITE stores length bytes from the address at offset (a gap reads
 as zeros). `test/hostfiles.mjs` is a complete host for tests.
 
-Next: break events (KM ARM BREAKS), key auto-repeat, sound events, more of the jumpblock.
+Next: key auto-repeat, more of the jumpblock.
 
 ## Build and test
 

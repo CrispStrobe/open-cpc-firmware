@@ -5,6 +5,7 @@
 ;   1. inks 0..15 set to distinct colours, text pen 3 on paper 0
 ;   2. "AB" at column 2, row 3; "XY" from the last column of row 5 (X ends
 ;      the row, Y wraps to row 6); a full row of "Z" on row 8, CR LF, "W"
+;      (on row 10: CR first brings the cursor, one past row 8, to row 9)
 ;   3. control codes: 31,5,7 (move to column 5, row 7), "C", 15,2 (pen 2),
 ;      "D", 15,3; 1,13 (symbol 13 printed, not obeyed)
 ;   4. graphics: points at (0,0) and (639,399), a line from (0,100) to

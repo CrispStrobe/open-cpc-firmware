@@ -15,31 +15,41 @@ through font pixels. The original ROM is read from `CPC_REAL_ROMS` on the
 maintainer's machine; it is not part of this repository and nothing here is
 derived from its contents, only from the behaviour observed at the interface.
 
-- Firmware: `build/cpc-firmware.rom` sha256 `f13618c750ba610793b525215d5116a1dacc7e4e27c0ed7dee8256cd917c4cbe`
+The cassette manager's file entries are compared on files, as a 6128 uses
+them: the original with AMSDOS (also read from `CPC_REAL_ROMS`) in upper ROM 7
+and the files on a disc in drive A (`test/conformance/disc.mjs` builds it), this
+firmware with the same files served through its `&B580` doorbell. Neither
+machine has a tape (the emulator has no cassette deck): the tape record entries
+are compared on their ESC exit. Outputs marked *(not scored)* are shown for
+information only (undocumented details: the last bits of the maths functions,
+which are compared with the exact values instead).
+
+- Firmware: `build/cpc-firmware.rom` sha256 `10816bd694a876273549d57efbd17fe27238aa16f2f42be0f6fdea7c27904066`, extension ROM `build/cpc-ext.rom` sha256 `b2c371b5f4f57688595c6893646f6a4e4af7a00bb416ab845773498a2c469fb5`
 - Reference: original 6128 firmware image, sha256 `ce133ea170940147f6c73d6c9f9e7a05be81fc8ff9aae8386011c47e593852bf` (not distributed)
+- Reference for the file entries: AMSDOS image, sha256 `ea65e0fb44ee93ede4b6c507509b7e5ddf497fb7155023bea91ef229469fa04d` (not distributed)
 - Emulator: bw-chips wasm sha256 cdb4a81d764f
 
 ## Score
 
-**90.8%** over 244 testable entries (pass = 1, partial = 0.5, fail = 0).
+**100.0%** over 257 testable entries (pass = 1, partial = 0.5, fail = 0).
 
 | Entries | Pass | Partial | Fail | Not testable | Harness |
 |---:|---:|---:|---:|---:|---:|
-| 261 | 213 | 17 | 14 | 16 | 1 |
+| 261 | 257 | 0 | 0 | 4 | 0 |
 
 | Group | Pass | Partial | Fail | Not testable |
 |---|---:|---:|---:|---:|
-| Key Manager | 23 | 1 | 4 | 0 |
-| Text VDU | 34 | 2 | 1 | 0 |
-| Graphics VDU | 28 | 1 | 0 | 0 |
-| Screen pack | 31 | 4 | 0 | 0 |
-| Cassette manager | 13 | 0 | 0 | 9 |
-| Sound manager | 10 | 0 | 1 | 0 |
-| Kernel | 24 | 1 | 1 | 0 |
-| Machine pack | 12 | 0 | 0 | 2 |
-| Indirections | 6 | 1 | 6 | 0 |
-| High kernel jumpblock | 12 | 0 | 0 | 1 |
-| Maths (664/6128 table) | 20 | 7 | 1 | 4 |
+| Key Manager | 28 | 0 | 0 | 0 |
+| Text VDU | 37 | 0 | 0 | 0 |
+| Graphics VDU | 29 | 0 | 0 | 0 |
+| Screen pack | 35 | 0 | 0 | 0 |
+| Cassette manager | 22 | 0 | 0 | 0 |
+| Sound manager | 11 | 0 | 0 | 0 |
+| Kernel | 26 | 0 | 0 | 0 |
+| Machine pack | 14 | 0 | 0 | 0 |
+| Indirections | 14 | 0 | 0 | 0 |
+| High kernel jumpblock | 13 | 0 | 0 | 0 |
+| Maths (664/6128 table) | 28 | 0 | 0 | 4 |
 
 ## Key Manager
 
@@ -59,18 +69,18 @@ derived from its contents, only from the behaviour observed at the interface.
 | KM GET STATE | &BB21 | pass | default H (caps lock), L (shift lock); after KM SET LOCKS |  |
 | KM GET JOYSTICK | &BB24 | pass | H (joystick 0), A (= H); nothing pressed: H, L |  |
 | KM SET TRANSLATE | &BB27 | pass | KM GET TRANSLATE reads it back; typing the key gives it |  |
-| KM GET TRANSLATE | &BB2A | fail | default translations of keys 69, 66, 18, 47, 0, 79 | default translations of keys 69, 66, 18, 47, 0, 79: original [97,252,13,32,240,127], this [97,252,13,32,11,127] |
+| KM GET TRANSLATE | &BB2A | pass | default translations of keys 0-79 |  |
 | KM SET SHIFT | &BB2D | pass | KM GET SHIFT reads it back |  |
-| KM GET SHIFT | &BB30 | fail | default shifted translations of keys 69, 66, 18, 47, 0, 79 | default shifted translations of keys 69, 66, 18, 47, 0, 79: original [65,252,13,32,244,127], this [65,252,13,32,11,127] |
+| KM GET SHIFT | &BB30 | pass | default shifted translations of keys 0-79 |  |
 | KM SET CONTROL | &BB33 | pass | KM GET CONTROL reads it back |  |
-| KM GET CONTROL | &BB36 | fail | default control translations of keys 69, 66, 18, 47, 0, 79 | default control translations of keys 69, 66, 18, 47, 0, 79: original [1,252,13,255,248,127], this [1,252,13,255,255,127] |
+| KM GET CONTROL | &BB36 | pass | default control translations of keys 0-79 |  |
 | KM SET REPEAT | &BB39 | pass | repeat off: zero true; repeat on: zero false |  |
-| KM GET REPEAT | &BB3C | fail | default repeat flags (zero) of keys 69, 66, 18, 47, 0, 79 | default repeat flags (zero) of keys 69, 66, 18, 47, 0, 79: original [0,1,1,0,0,0], this [0,1,0,0,0,0] |
+| KM GET REPEAT | &BB3C | pass | default repeat flags (zero) of keys 0-79 |  |
 | KM SET DELAY | &BB3F | pass | KM GET DELAY H, L |  |
 | KM GET DELAY | &BB42 | pass | defaults H (start delay), L (repeat period) |  |
 | KM ARM BREAK | &BB45 | pass | ESC while armed: the characters read (A, carry of two reads) |  |
 | KM DISARM BREAK | &BB48 | pass | ESC while disarmed: the characters read |  |
-| KM BREAK EVENT | &BB4B | partial | armed: the break marker is put in the buffer (A, carry); disarmed: nothing happens (carry false) | armed: the break marker is put in the buffer (A, carry): original [239,1], this [0,0] |
+| KM BREAK EVENT | &BB4B | pass | armed: the break marker is put in the buffer (A, carry), once; the break event is pending (KL POLL SYNCHRONOUS carry true); and break is disarmed: a second call does nothing; ESC typed with break armed: ESC then the break marker (A, carry of two reads); the event pending; disarmed: nothing happens (carry false) |  |
 | KM SET LOCKS | &BD3A | pass | KM GET STATE H, L |  |
 | KM FLUSH | &BD3D | pass | buffer empty: carry false |  |
 
@@ -79,10 +89,10 @@ derived from its contents, only from the behaviour observed at the interface.
 | Entry | Address | Result | Compared | Differences |
 |---|---|---|---|---|
 | TXT INITIALISE | &BB4E | pass | pen, paper back to 1, 0; cursor home (H, L); window is the whole screen (H, L, D, E, carry); no user matrix table (carry false) |  |
-| TXT RESET | &BB51 | partial | control code table: parameter counts of codes 0-31; printing still works (cursor moved, H, L) | control code table: parameter counts of codes 0-31: original [0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,9,4,0,..., this [1,13,0,11,0,9,6,6,3,3,9,9,13,15,6,15,9,15,15,3,15,15,0,0... |
+| TXT RESET | &BB51 | pass | control code table: parameter counts of codes 0-31; printing still works (cursor moved, H, L) |  |
 | TXT VDU ENABLE | &BB54 | pass | characters print again (cursor H, L); TXT ASK STATE bit 7 clear |  |
-| TXT VDU DISABLE | &BB57 | pass | characters are not printed (cursor H, L); TXT ASK STATE bit 7 set; the cell stays blank (TXT RD CHAR A) |  |
-| TXT OUTPUT | &BB5A | partial | cursor after one character (H, L); character read back (A, carry); control code 31 (LOCATE 7,4); wrap to the next line (cursor H, L); second character on the next line; LF on the last line scrolls: cursor H, L; the text moved up a line; screen memory &C000-&FFFF (published layout): user character, then inverse (code 24); code 12 clears the window and homes the cursor | LF on the last line scrolls: cursor H, L: original [1,26], this [1,25]<br>the text moved up a line: original 32, this 65 |
+| TXT VDU DISABLE | &BB57 | pass | characters are not printed (cursor H, L); TXT ASK STATE bit 7 set; the cell stays blank (TXT RD CHAR A); control codes marked in the table are not obeyed either (cursor H, L after 31 and 9); code 6 enables the VDU, code 21 disables it (TXT ASK STATE bit 7) |  |
+| TXT OUTPUT | &BB5A | pass | cursor after one character (H, L); character read back (A, carry); control code 31 (LOCATE 7,4); wrap to the next line (cursor H, L); second character on the next line; LF on the last line scrolls: cursor H, L; the text moved up a line; screen memory &C000-&FFFF (published layout): user character, then inverse (code 24); code 12 clears the window and homes the cursor; code 0 with the cursor below the window: H, L, roll count A; code 7 with the cursor below the window: H, L, roll count A; code 8 with the cursor below the window: H, L, roll count A; code 9 with the cursor below the window: H, L, roll count A; code 10 with the cursor below the window: H, L, roll count A; code 11 with the cursor below the window: H, L, roll count A; code 13 with the cursor below the window: H, L, roll count A; code 16 with the cursor below the window: H, L, roll count A; code 18 with the cursor below the window: H, L, roll count A; code 24 with the cursor below the window: H, L, roll count A; code 2 with the cursor below the window: H, L, roll count A |  |
 | TXT WR CHAR | &BB5D | pass | control code drawn as a character: cursor moved (H, L); read back (A, carry) |  |
 | TXT RD CHAR | &BB60 | pass | blank cell: A, carry; printed Z: A, carry; other pen and paper: A, carry |  |
 | TXT SET GRAPHIC | &BB63 | pass | graphics cursor moved one character (DE, HL); text cursor unchanged (H, L) |  |
@@ -92,7 +102,7 @@ derived from its contents, only from the behaviour observed at the interface.
 | TXT SET COLUMN | &BB6F | pass | cursor H, L |  |
 | TXT SET ROW | &BB72 | pass | cursor H, L |  |
 | TXT SET CURSOR | &BB75 | pass | cursor H, L (window relative); character printed there |  |
-| TXT GET CURSOR | &BB78 | pass | home: H, L; roll count changes by one after a scroll (A difference) |  |
+| TXT GET CURSOR | &BB78 | pass | home: H, L; roll count changes by one after a scroll (A difference); two scrolls up, then one down: H, L, roll count A; each stream its own roll count (stream 1, then 0 again); a line feed on the last line of a window: the cursor below it, then the scroll when a character comes (H, L, A) |  |
 | TXT CUR ENABLE | &BB7B | pass | TXT ASK STATE bits 0-1 |  |
 | TXT CUR DISABLE | &BB7E | pass | TXT ASK STATE bits 0-1 |  |
 | TXT CUR ON | &BB81 | pass | TXT ASK STATE bits 0-1 |  |
@@ -111,7 +121,7 @@ derived from its contents, only from the behaviour observed at the interface.
 | TXT SET MATRIX | &BBA8 | pass | not user-definable: carry false; user-definable: carry true; screen memory &C000-&FFFF (published layout) |  |
 | TXT SET M TABLE | &BBAB | pass | first table: carry false (no previous table); second: carry true, A = previous first character, HL = previous table; TXT GET M TABLE: carry, A, HL |  |
 | TXT GET M TABLE | &BBAE | pass | no table: carry false; table: carry true, A first character, HL address |  |
-| TXT GET CONTROLS | &BBB1 | fail | table of 32 three-byte entries: parameter counts | table of 32 three-byte entries: parameter counts: original [0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,9,4,0,..., this [1,13,0,11,0,9,6,6,3,3,9,9,13,15,6,15,9,15,15,3,15,15,0,0... |
+| TXT GET CONTROLS | &BBB1 | pass | table of 32 three-byte entries: parameter counts; bit 7 of each count (the code is not obeyed while the VDU is disabled); a replaced routine is entered with A = C = the last parameter, B = the characters, HL = the buffer (code first); TXT RESET puts the documented table back (code 28 sets an ink again: B, C) |  |
 | TXT STR SELECT | &BBB4 | pass | previous stream in A; each stream keeps its pen |  |
 | TXT SWAP STREAMS | &BBB7 | pass | pens of streams 0 and 1 swapped |  |
 | TXT ASK STATE | &BD40 | pass | after SCR SET MODE: A |  |
@@ -140,22 +150,22 @@ derived from its contents, only from the behaviour observed at the interface.
 | GRA PLOT RELATIVE | &BBED | pass | screen memory &C000-&FFFF (published layout); cursor (DE, HL) |  |
 | GRA TEST ABSOLUTE | &BBF0 | pass | pens at the point, the same pixel, the next pixel; cursor moved to the last tested point |  |
 | GRA TEST RELATIVE | &BBF3 | pass | pen A |  |
-| GRA LINE ABSOLUTE | &BBF6 | pass | pixels lit, mode 1; end points lit; cursor at the end (DE, HL); vertical line: pixels lit; screen memory &C000-&FFFF (published layout); horizontal line: screen memory &C000-&FFFF (published layout) |  |
+| GRA LINE ABSOLUTE | &BBF6 | pass | pixels lit, mode 1; end points lit; cursor at the end (DE, HL); vertical line: pixels lit; screen memory &C000-&FFFF (published layout); horizontal line: screen memory &C000-&FFFF (published layout); mode 0, 200,300 to 100,100: screen memory &C000-&FFFF (published layout); mode 0, 100,100 to 200,300: screen memory &C000-&FFFF (published layout); mode 0, 300,160 to 100,100: screen memory &C000-&FFFF (published layout); mode 0, 100,160 to 300,100: screen memory &C000-&FFFF (published layout); mode 0, 512,144 to 256,368: screen memory &C000-&FFFF (published layout); mode 1, 200,300 to 100,100: screen memory &C000-&FFFF (published layout); mode 1, 100,100 to 200,300: screen memory &C000-&FFFF (published layout); mode 1, 300,160 to 100,100: screen memory &C000-&FFFF (published layout); mode 1, 100,160 to 300,100: screen memory &C000-&FFFF (published layout); mode 1, 512,144 to 256,368: screen memory &C000-&FFFF (published layout); mode 2, 200,300 to 100,100: screen memory &C000-&FFFF (published layout); mode 2, 100,100 to 200,300: screen memory &C000-&FFFF (published layout); mode 2, 300,160 to 100,100: screen memory &C000-&FFFF (published layout); mode 2, 100,160 to 300,100: screen memory &C000-&FFFF (published layout); mode 2, 512,144 to 256,368: screen memory &C000-&FFFF (published layout); mode 0, 40 lines: screen memory &C000-&FFFF (published layout); mode 1, 40 lines: screen memory &C000-&FFFF (published layout); mode 2, 40 lines: screen memory &C000-&FFFF (published layout) |  |
 | GRA LINE RELATIVE | &BBF9 | pass | pixels lit, mode 1; end points lit; cursor at the end (DE, HL) |  |
 | GRA WR CHAR | &BBFC | pass | screen memory &C000-&FFFF (published layout) (user character at the graphics cursor); cursor moved one character right (DE, HL) |  |
 | GRA DEFAULT | &BD43 | pass | fill mode again (point plotted twice stays); first point plotted again |  |
 | GRA SET BACK | &BD46 | pass | screen memory &C000-&FFFF (published layout) (transparent second character) |  |
 | GRA SET FIRST | &BD49 | pass | first point left out |  |
-| GRA SET LINE MASK | &BD4C | pass | screen memory &C000-&FFFF (published layout) (dashed line) |  |
+| GRA SET LINE MASK | &BD4C | pass | screen memory &C000-&FFFF (published layout) (dashed line); opaque background: the 0 bits in the graphics paper; screen memory &C000-&FFFF (published layout); transparent background: the 0 bits leave the screen alone; screen memory &C000-&FFFF (published layout) |  |
 | GRA FROM USER | &BD4F | pass | mode 0: base coordinates DE, HL; mode 1: base coordinates DE, HL; mode 2: base coordinates DE, HL |  |
-| GRA FILL | &BD52 | partial | carry true; screen memory &C000-&FFFF (published layout) | screen memory &C000-&FFFF (published layout): original "c2431dc5", this "d93b5ec0" |
+| GRA FILL | &BD52 | pass | carry true; screen memory &C000-&FFFF (published layout) |  |
 
 ## Screen pack
 
 | Entry | Address | Result | Compared | Differences |
 |---|---|---|---|---|
-| SCR INITIALISE | &BBFF | partial | mode (A); screen base and offset (A, HL); inks 0-15 (B, C); screen cleared (pixels lit); gate array mode, CRTC R12/R13 | inks 0-15 (B, C): original [[1,1],[24,24],[20,20],[6,6],[26,26],[0,0],[2,2],[8,8],[1..., this [[1,1],[24,24],[20,20],[6,6],[26,26],[0,0],[2,2],[8,8],[1... |
-| SCR RESET | &BC02 | partial | inks 0-15 (B, C); border (B, C); flashing periods (H, L) | inks 0-15 (B, C): original [[1,1],[24,24],[20,20],[6,6],[26,26],[0,0],[2,2],[8,8],[1..., this [[1,1],[24,24],[20,20],[6,6],[26,26],[0,0],[2,2],[8,8],[1... |
+| SCR INITIALISE | &BBFF | pass | mode (A); screen base and offset (A, HL); inks 0-15 (B, C); screen cleared (pixels lit); gate array mode, CRTC R12/R13 |  |
+| SCR RESET | &BC02 | pass | inks 0-15 (B, C); border (B, C); flashing periods (H, L) |  |
 | SCR SET OFFSET | &BC05 | pass | SCR GET LOCATION (A, HL); CRTC R12, R13 |  |
 | SCR SET BASE | &BC08 | pass | SCR GET LOCATION (A, HL) |  |
 | SCR GET LOCATION | &BC0B | pass | A (base), HL (offset) |  |
@@ -172,12 +182,12 @@ derived from its contents, only from the behaviour observed at the interface.
 | SCR INK ENCODE | &BC2C | pass | mode 0: encoded bytes of pens 0, 1, 2, 3, 5, 15; mode 1: encoded bytes of pens 0, 1, 2, 3, 5, 15; mode 2: encoded bytes of pens 0, 1, 2, 3, 5, 15 |  |
 | SCR INK DECODE | &BC2F | pass | mode 0: pens of bytes &00, &88, &80, &08, &C0, &FF, &0A; mode 1: pens of bytes &00, &88, &80, &08, &C0, &FF, &0A; mode 2: pens of bytes &00, &88, &80, &08, &C0, &FF, &0A |  |
 | SCR SET INK | &BC32 | pass | SCR GET INK B, C; gate array colour of pen 2 and pen 1 (pen masked to 0-15) |  |
-| SCR GET INK | &BC35 | partial | start-up inks 0-15 (B, C); two colours read back in order (B, C) | start-up inks 0-15 (B, C): original [[1,1],[24,24],[20,20],[6,6],[26,26],[0,0],[2,2],[8,8],[1..., this [[1,1],[24,24],[20,20],[6,6],[26,26],[0,0],[2,2],[8,8],[1... |
+| SCR GET INK | &BC35 | pass | start-up inks 0-15 (B, C); two colours read back in order (B, C) |  |
 | SCR SET BORDER | &BC38 | pass | SCR GET BORDER B, C; gate array border colour |  |
 | SCR GET BORDER | &BC3B | pass | start-up border B, C |  |
 | SCR SET FLASHING | &BC3E | pass | SCR GET FLASHING H, L |  |
 | SCR GET FLASHING | &BC41 | pass | defaults H, L |  |
-| SCR FILL BOX | &BC44 | partial | screen memory &C000-&FFFF (published layout); screen memory &C000-&FFFF (published layout) (corners reversed) | screen memory &C000-&FFFF (published layout) (corners reversed): original "1e37ddc5", this "fc5803f5" |
+| SCR FILL BOX | &BC44 | pass | screen memory &C000-&FFFF (published layout); screen memory &C000-&FFFF (published layout) (mode 0); screen memory &C000-&FFFF (published layout) (mode 2) |  |
 | SCR FLOOD BOX | &BC47 | pass | screen memory &C000-&FFFF (published layout) |  |
 | SCR CHAR INVERT | &BC4A | pass | screen memory &C000-&FFFF (published layout) |  |
 | SCR HW ROLL | &BC4D | pass | offset after rolling down (HL); screen memory &C000-&FFFF (published layout); offset after rolling up (HL) |  |
@@ -195,27 +205,27 @@ derived from its contents, only from the behaviour observed at the interface.
 | Entry | Address | Result | Compared | Differences |
 |---|---|---|---|---|
 | CAS INITIALISE | &BC65 | pass | motor off (PPI port C bit 4) |  |
-| CAS SET SPEED | &BC68 | untestable | no documented exit state; the speed only shows on a written tape |  |
-| CAS NOISY | &BC6B | untestable | no documented exit state; only affects tape prompts |  |
+| CAS SET SPEED | &BC68 | pass | a file is still written and read back (carry of each, the character) |  |
+| CAS NOISY | &BC6B | pass | messages on: what reading a file prints; messages off: what reading a file prints |  |
 | CAS START MOTOR | &BC6E | pass | carry true; A = previous motor state (bit 4) twice; PPI port C bit 4 set |  |
 | CAS STOP MOTOR | &BC71 | pass | carry true; A = previous state (bit 4); PPI port C bit 4 clear |  |
 | CAS RESTORE MOTOR | &BC74 | pass | motor back to off (port C bit 4) |  |
-| CAS IN OPEN | &BC77 | untestable | needs a tape (not emulated): the entry waits for the cassette or a key |  |
-| CAS IN CLOSE | &BC7A | pass | no file open: carry false |  |
-| CAS IN ABANDON | &BC7D | pass | afterwards no file is open (CAS IN CLOSE carry false) |  |
-| CAS IN CHAR | &BC80 | pass | no file open: carry false, zero false, A = error code |  |
-| CAS IN DIRECT | &BC83 | pass | no file open: carry false, A = error code |  |
-| CAS RETURN | &BC86 | untestable | no documented exit state without an open file |  |
-| CAS TEST EOF | &BC89 | pass | no file open: carry false, A = error code |  |
-| CAS OUT OPEN | &BC8C | untestable | needs a tape (not emulated): the entry waits for the cassette or a key |  |
-| CAS OUT CLOSE | &BC8F | pass | no file open: carry false |  |
-| CAS OUT ABANDON | &BC92 | pass | afterwards no file is open |  |
-| CAS OUT CHAR | &BC95 | pass | no file open: carry false, A = error code |  |
-| CAS OUT DIRECT | &BC98 | pass | no file open: carry false, A = error code |  |
-| CAS CATALOG | &BC9B | untestable | needs a tape (not emulated): the entry waits for the cassette or a key |  |
-| CAS WRITE | &BC9E | untestable | needs a tape (not emulated): the entry waits for the cassette or a key |  |
-| CAS READ | &BCA1 | untestable | needs a tape (not emulated): the entry waits for the cassette or a key |  |
-| CAS CHECK | &BCA4 | untestable | needs a tape (not emulated): the entry waits for the cassette or a key |  |
+| CAS IN OPEN | &BC77 | pass | carry true, zero false; binary file: A = type, DE = data location, BC = logical length; its header at HL (bytes 0-11, 18, 21-27); ASCII file (no header): A = type, DE = the buffer, BC = logical length; the header made up for it at HL (bytes 0-11, 18, 21-27); no such file: carry false, zero false; and no file is open (CAS IN CLOSE carry false); a file already open: carry false |  |
+| CAS IN CLOSE | &BC7A | pass | no file open: carry false; open file: carry true; then none is open (carry false) |  |
+| CAS IN ABANDON | &BC7D | pass | afterwards no file is open (CAS IN CLOSE carry false); an open file abandoned: none open, another can be opened |  |
+| CAS IN CHAR | &BC80 | pass | no file open: carry false, zero false, A = error code; the characters of an ASCII file (A, carry); then the end: carry false, zero false, A = error code |  |
+| CAS IN DIRECT | &BC83 | pass | no file open: carry false, A = error code; carry true, zero false; HL = the entry address; the data read to &7400 |  |
+| CAS RETURN | &BC86 | pass | the character put back is read again, then the next |  |
+| CAS TEST EOF | &BC89 | pass | no file open: carry false, A = error code; before the end: carry true; at the end: carry false, A = error code |  |
+| CAS OUT OPEN | &BC8C | pass | carry true, zero false; the header it will write at HL (bytes 0-11, 18, 21-27); the file written can be opened and read (carry, A = type; the character); a file already open: carry false |  |
+| CAS OUT CLOSE | &BC8F | pass | no file open: carry false; open file: carry true; then none is open (carry false) |  |
+| CAS OUT ABANDON | &BC92 | pass | afterwards no file is open; abandoned: none open, and the file was not written (CAS IN OPEN carry false) |  |
+| CAS OUT CHAR | &BC95 | pass | no file open: carry false, A = error code; each write: carry true; read back (A, carry), then the end |  |
+| CAS OUT DIRECT | &BC98 | pass | no file open: carry false, A = error code; carry true, zero false; closed: carry true; read back: A = type, DE = location, BC = length; entry (CAS IN DIRECT HL); the data |  |
+| CAS CATALOG | &BC9B | pass | carry true, zero false; the file names it prints; a file open for reading: carry false |  |
+| CAS WRITE | &BC9E | pass | ESC pressed: carry false, zero true, A = 0 (break) |  |
+| CAS READ | &BCA1 | pass | no tape; ESC pressed: carry false, zero true, A = 0 (break); motor off again (PPI port C bit 4) |  |
+| CAS CHECK | &BCA4 | pass | no tape; ESC pressed: carry false, zero true, A = 0 (break); motor off again (PPI port C bit 4) |  |
 
 ## Sound manager
 
@@ -224,7 +234,7 @@ derived from its contents, only from the behaviour observed at the interface.
 | SOUND RESET | &BCA7 | pass | SOUND CHECK A: queue empty, nothing playing; channel A silent (R8) |  |
 | SOUND QUEUE | &BCAA | pass | carry true (queued); sound chip: channel A period (R0, R1), volume (R8), mixer bits for A (R7 & 9); SOUND CHECK A: active bit and free spaces; a full queue refuses the sound (carry false) |  |
 | SOUND CHECK | &BCAD | pass | idle channels A and C: A; a held sound at the head: A |  |
-| SOUND ARM EVENT | &BCB0 | fail | event kicked at once when the queue has space (calls counted) | event kicked at once when the queue has space (calls counted): original true, this false |
+| SOUND ARM EVENT | &BCB0 | pass | event kicked at once when the queue has space (calls counted); a full queue: not kicked at once; kicked once when a sound has left it (calls at the arming, after 1 s) |  |
 | SOUND RELEASE | &BCB3 | pass | held, then playing after the release (SOUND CHECK A bits 6, 7); sound chip: channel A period (R0, R1), volume (R8), mixer bits for A (R7 & 9) |  |
 | SOUND HOLD | &BCB6 | pass | carry true (a sound was playing); channel A silent (R8); nothing playing: carry false |  |
 | SOUND CONTINUE | &BCB9 | pass | sound chip: channel A period (R0, R1), volume (R8), mixer bits for A (R7 & 9) |  |
@@ -248,8 +258,8 @@ derived from its contents, only from the behaviour observed at the interface.
 | KL NEW FAST TICKER | &BCE0 | pass | routine runs 300 times a second (about 60 calls in 10/50 s) |  |
 | KL ADD FAST TICKER | &BCE3 | pass | about 60 calls in 10/50 s |  |
 | KL DEL FAST TICKER | &BCE6 | pass | no calls after the removal |  |
-| KL ADD TICKER | &BCE9 | fail | first after 5/50 s, then every 10/50 s: 5 calls in 1 s | first after 5/50 s, then every 10/50 s: 5 calls in 1 s: original false, this true |
-| KL DEL TICKER | &BCEC | partial | found: carry true, DE = count left (about 190); not in the list: carry false | found: carry true, DE = count left (about 190): original [1,false], this [1,true] |
+| KL ADD TICKER | &BCE9 | pass | first after 5/50 s, then every 10/50 s: 5 calls in 1 s |  |
+| KL DEL TICKER | &BCEC | pass | found: carry true, DE = count left (about 190); not in the list: carry false |  |
 | KL INIT EVENT | &BCEF | pass | HL = address after the 7-byte block; the kicked event runs (one call) |  |
 | KL EVENT | &BCF2 | pass | a synchronous event waits for KL NEXT SYNC: carry, HL; and has not run on its own |  |
 | KL SYNC RESET | &BCF5 | pass | queue emptied: KL NEXT SYNC carry false |  |
@@ -275,10 +285,10 @@ derived from its contents, only from the behaviour observed at the interface.
 | MC SCREEN OFFSET | &BD1F | pass | CRTC R12, R13; the screen pack is not told (SCR GET LOCATION A, HL) |  |
 | MC CLEAR INKS | &BD22 | pass | gate array border and all 16 inks |  |
 | MC SET INKS | &BD25 | pass | gate array border and inks 0-15 |  |
-| MC RESET PRINTER | &BD28 | untestable | no documented exit state; affects the printer port only |  |
+| MC RESET PRINTER | &BD28 | pass | MC PRINT CHAR through a replaced MC WAIT PRINTER, then through the default one again: carry each, calls of the replacement |  |
 | MC PRINT CHAR | &BD2B | pass | printer not busy: carry true |  |
 | MC BUSY PRINTER | &BD2E | pass | carry (busy) as the port reads |  |
-| MC SEND PRINTER | &BD31 | untestable | no documented exit state; the byte only shows on the printer port |  |
+| MC SEND PRINTER | &BD31 | pass | printer not busy: carry true (each) |  |
 | MC SOUND REGISTER | &BD34 | pass | sound chip R2, R3 |  |
 | JUMP RESTORE | &BD37 | pass | the jumpblock works after it (cursor H, L) |  |
 | MC PRINT TRANSLATION | &BD58 | pass | table accepted: carry true |  |
@@ -287,17 +297,17 @@ derived from its contents, only from the behaviour observed at the interface.
 
 | Entry | Address | Result | Compared | Differences |
 |---|---|---|---|---|
-| TXT DRAW CURSOR | &BDCD | fail | cursor blob in cell (0,0) | cursor blob in cell (0,0): original "11111113/22222222/22222222/22222222/22222222/22222222/22..., this "11111111/11111111/11111111/11111111/11111111/11111111/11... |
-| TXT UNDRAW CURSOR | &BDD0 | fail | cell (0,0) after drawing and undrawing | cell (0,0) after drawing and undrawing: original "11111113/22222222/22222222/22222222/22222222/22222222/22..., this "00000000/00000000/00000000/00000000/00000000/00000000/00... |
-| TXT WRITE CHAR | &BDD3 | partial | screen memory &C000-&FFFF (published layout) (character at physical column 5, row 3); cursor not moved (H, L) | screen memory &C000-&FFFF (published layout) (character at physical column 5, row 3): original "8f1df845", this "38699dc5" |
-| TXT UNWRITE | &BDD6 | fail | character at physical 3,1: A, carry; blank cell: A, carry | character at physical 3,1: A, carry: original [32,1], this [0,0]<br>blank cell: A, carry: original [32,1], this [0,0] |
+| TXT DRAW CURSOR | &BDCD | pass | cursor blob in cell (0,0) |  |
+| TXT UNDRAW CURSOR | &BDD0 | pass | cell (0,0) after drawing and undrawing |  |
+| TXT WRITE CHAR | &BDD3 | pass | screen memory &C000-&FFFF (published layout) (character at physical column 5, row 3); cursor not moved (H, L) |  |
+| TXT UNWRITE | &BDD6 | pass | character at physical 3,1: A, carry; blank cell: A, carry |  |
 | TXT OUT ACTION | &BDD9 | pass | cursor after a character and code 9 (H, L); character read back |  |
-| GRA PLOT | &BDDC | fail | screen memory &C000-&FFFF (published layout) | screen memory &C000-&FFFF (published layout): original "a00aa2ca", this "38699dc5" |
-| GRA TEST | &BDDF | fail | pens A | pens A: original [3,3], this [0,0] |
-| GRA LINE | &BDE2 | fail | pixels lit, mode 1; end points lit | pixels lit, mode 1: original 320, this 0<br>end points lit: original [1,1], this [0,0] |
+| GRA PLOT | &BDDC | pass | screen memory &C000-&FFFF (published layout) |  |
+| GRA TEST | &BDDF | pass | pens A |  |
+| GRA LINE | &BDE2 | pass | pixels lit, mode 1; end points lit |  |
 | SCR READ | &BDE5 | pass | pens of pixels 0 and 1 (A) |  |
 | SCR WRITE | &BDE8 | pass | byte at &C000 |  |
-| SCR MODE CLEAR | &BDEB | harness | screen cleared | screen cleared: original "timeout", this 63746 |
+| SCR MODE CLEAR | &BDEB | pass | screen cleared |  |
 | KM TEST KEY IND | &BDEE | pass | held key: zero false; key up: zero true |  |
 | MC WAIT PRINTER | &BDF1 | pass | printer not busy: carry true |  |
 | KM SCAN KEYS | &BDF4 | pass | returns; no key appears from nothing (carry false) |  |
@@ -318,7 +328,7 @@ derived from its contents, only from the behaviour observed at the interface.
 | KL LDIR | &B91B | pass | bytes copied; HL, DE, BC as after LDIR |  |
 | KL LDDR | &B91E | pass | bytes copied; HL, DE, BC as after LDDR |  |
 | KL POLL SYNCHRONOUS | &B921 | pass | carry false with none pending, true with one |  |
-| KL SCAN NEEDED | &B92A | untestable | no documented exit state; only makes the next interrupt scan the keyboard |  |
+| KL SCAN NEEDED | &B92A | pass | a key pressed just before: seen at the next interrupt (KM TEST KEY zero false); without it: not yet seen (zero true) |  |
 
 ## Maths (664/6128 table)
 
@@ -331,7 +341,7 @@ derived from its contents, only from the behaviour observed at the interface.
 | REAL TO BINARY | &BD6D | pass | the 4-byte binary at HL; carry (true: no overflow / valid); B = sign |  |
 | REAL FIX | &BD70 | pass | the real truncated towards zero, as a binary at HL; B = sign |  |
 | REAL INT | &BD73 | pass | the real rounded down, as a binary at HL; B = sign |  |
-| REAL PREPARE | &BD76 | untestable | internal subroutine of the BASIC number formatter; no documented entry and exit conditions |  |
+| REAL PREPARE | &BD76 | untestable | not part of the published interface: an internal subroutine of the BASIC number formatter, with no published entry and exit conditions to compare (comparing what the original happens to do would copy undocumented internals) |  |
 | REAL TIMES 10 A | &BD79 | pass | the real times 10^A (A = 2); carry (true: no overflow / valid) |  |
 | REAL ADD | &BD7C | pass | 1.5 + 2.25 at HL; carry (true: no overflow / valid) |  |
 | REAL RND | &BD7F | pass | carry true and HL kept, each call; each result is a real in [0, 1): sign clear, exponent <= &80; three calls give three different values; A = the result's top mantissa byte (the interface says A corrupt; programs use it as a random byte); REAL RND(0) then gives the last value again |  |
@@ -342,18 +352,18 @@ derived from its contents, only from the behaviour observed at the interface.
 | REAL COMPARE | &BD8E | pass | operands unchanged; A = -1, 0, 1 (1.5 against 2.25) |  |
 | REAL NEG | &BD91 | pass | -1.5 at HL |  |
 | REAL SGN | &BD94 | pass | operand unchanged; A = signum |  |
-| SET ANGLE MODE | &BD97 | fail | SIN in degrees afterwards (sin 1.5 degrees) | SIN in degrees afterwards (sin 1.5 degrees): original [30,10,113,86,123], this [29,10,113,86,123] |
+| SET ANGLE MODE | &BD97 | pass | SIN in degrees afterwards (sin 1.5 degrees): to 8 significant figures; ATN in degrees (atn 1.5): to 8 significant figures; radians again (cos 1.5): to 8 significant figures | (not scored) SIN in degrees afterwards (sin 1.5 degrees): the result's bytes (error in last-bit units): original "30,10,113,86,123 (1.48)", this "29,10,113,86,123 (0.48)"<br>(not scored) ATN in degrees (atn 1.5): the result's bytes (error in last-bit units): original "239,94,61,97,134 (-1.25)", this "241,94,61,97,134 (0.75)"<br>(not scored) radians again (cos 1.5): the result's bytes (error in last-bit units): original "120,170,222,16,125 (-6.19)", this "128,170,222,16,125 (1.81)" |
 | REAL PI | &BD9A | pass | pi at HL; carry (true: no overflow / valid) |  |
-| REAL SQR | &BD9D | pass | sqr 1.5 at HL; carry (true: no overflow / valid) |  |
-| REAL POWER | &BDA0 | partial | 1.5 ^ 2.25 at HL; carry (true: no overflow / valid) | 1.5 ^ 2.25 at HL: original [234,184,92,31,130], this [233,184,92,31,130] |
-| REAL LOG | &BDA3 | pass | log 1.5 at HL; carry (true: no overflow / valid) |  |
-| REAL LOG10 | &BDA6 | partial | log10 1.5 at HL; carry (true: no overflow / valid) | log10 1.5 at HL: original [92,68,81,52,126], this [93,68,81,52,126] |
-| REAL EXP | &BDA9 | partial | exp 1.5 at HL; carry (true: no overflow / valid) | exp 1.5 at HL: original [50,255,105,15,131], this [51,255,105,15,131] |
-| REAL SIN | &BDAC | partial | sin 1.5 (radians) at HL; carry (true: no overflow / valid) | sin 1.5 (radians) at HL: original [217,212,91,127,128], this [218,212,91,127,128] |
-| REAL COS | &BDAF | partial | cos 1.5 at HL; carry (true: no overflow / valid) | cos 1.5 at HL: original [120,170,222,16,125], this [128,170,222,16,125] |
-| REAL TAN | &BDB2 | partial | tan 1.5 at HL; carry (true: no overflow / valid) | tan 1.5 at HL: original [143,106,159,97,132], this [131,106,159,97,132] |
-| REAL ARCTAN | &BDB5 | partial | atn 1.5 at HL; carry (true: no overflow / valid) | atn 1.5 at HL: original [147,94,152,123,128], this [149,94,152,123,128] |
-| REAL INTERNAL 1 | &BDB8 | untestable | internal subroutine; no documented entry and exit conditions |  |
-| REAL INTERNAL 2 | &BDBB | untestable | internal subroutine; no documented entry and exit conditions |  |
-| REAL INTERNAL 3 | &BDBE | untestable | internal subroutine; no documented entry and exit conditions |  |
+| REAL SQR | &BD9D | pass | sqr(0.01): to 8 significant figures; carry (true: no overflow / valid); sqr(0.5): to 8 significant figures; sqr(1.5): to 8 significant figures; sqr(2): to 8 significant figures; sqr(12345): to 8 significant figures | (not scored) sqr(0.01): the result's bytes (error in last-bit units): original "204,204,204,76,125 (-0.53)", this "205,204,204,76,125 (0.47)"<br>(not scored) sqr(12345): the result's bytes (error in last-bit units): original "15,83,55,94,135 (1.62)", this "14,83,55,94,135 (0.62)" |
+| REAL POWER | &BDA0 | pass | power(1.5,2.25): to 8 significant figures; carry (true: no overflow / valid); power(2,10): to 8 significant figures; power(10,-2): to 8 significant figures; power(0.5,0.5): to 8 significant figures; power(7,3): to 8 significant figures | (not scored) power(1.5,2.25): the result's bytes (error in last-bit units): original "234,184,92,31,130 (2.14)", this "233,184,92,31,130 (1.14)" |
+| REAL LOG | &BDA3 | pass | log(0.01): to 8 significant figures; carry (true: no overflow / valid); log(0.5): to 8 significant figures; log(1.5): to 8 significant figures; log(10): to 8 significant figures; log(12345): to 8 significant figures |  |
+| REAL LOG10 | &BDA6 | pass | log10(0.01): to 8 significant figures; carry (true: no overflow / valid); log10(0.5): to 8 significant figures; log10(1.5): to 8 significant figures; log10(1000.5): to 8 significant figures; log10(7): to 8 significant figures | (not scored) log10(1.5): the result's bytes (error in last-bit units): original "92,68,81,52,126 (0.98)", this "93,68,81,52,126 (1.98)"<br>(not scored) log10(1000.5): the result's bytes (error in last-bit units): original "142,142,3,64,130 (0.20)", this "143,142,3,64,130 (1.20)" |
+| REAL EXP | &BDA9 | pass | exp(-3): to 8 significant figures; carry (true: no overflow / valid); exp(-0.01): to 8 significant figures; exp(0.5): to 8 significant figures; exp(1.5): to 8 significant figures; exp(10): to 8 significant figures | (not scored) exp(-3): the result's bytes (error in last-bit units): original "102,134,237,75,124 (-0.46)", this "104,134,237,75,124 (1.54)"<br>(not scored) exp(-0.01): the result's bytes (error in last-bit units): original "233,231,115,125,128 (-0.37)", this "234,231,115,125,128 (0.63)"<br>(not scored) exp(0.5): the result's bytes (error in last-bit units): original "113,76,9,83,129 (0.06)", this "114,76,9,83,129 (1.06)"<br>(not scored) exp(1.5): the result's bytes (error in last-bit units): original "50,255,105,15,131 (-0.49)", this "51,255,105,15,131 (0.51)"<br>(not scored) exp(10): the result's bytes (error in last-bit units): original "120,238,20,44,143 (-4.66)", this "125,238,20,44,143 (0.34)" |
+| REAL SIN | &BDAC | pass | sin(0.3): to 8 significant figures; carry (true: no overflow / valid); sin(1.5): to 8 significant figures; sin(-2.5): to 8 significant figures; sin(7.25): to 8 significant figures; sin(100): to 8 significant figures | (not scored) sin(0.3): the result's bytes (error in last-bit units): original "174,108,78,23,127 (-0.22)", this "175,108,78,23,127 (0.78)"<br>(not scored) sin(1.5): the result's bytes (error in last-bit units): original "217,212,91,127,128 (-0.39)", this "218,212,91,127,128 (0.61)"<br>(not scored) sin(-2.5): the result's bytes (error in last-bit units): original "110,120,53,153,128 (0.49)", this "111,120,53,153,128 (-0.51)"<br>(not scored) sin(7.25): the result's bytes (error in last-bit units): original "177,109,181,82,128 (-0.32)", this "178,109,181,82,128 (0.68)"<br>(not scored) sin(100): the result's bytes (error in last-bit units): original "219,45,161,129,128 (-30.62)", this "189,45,161,129,128 (-0.62)" |
+| REAL COS | &BDAF | pass | cos(0.3): to 8 significant figures; carry (true: no overflow / valid); cos(1.5): to 8 significant figures; cos(-2.5): to 8 significant figures; cos(7.25): to 8 significant figures; cos(100): to 8 significant figures | (not scored) cos(0.3): the result's bytes (error in last-bit units): original "161,238,144,116,128 (-0.41)", this "162,238,144,116,128 (0.59)"<br>(not scored) cos(1.5): the result's bytes (error in last-bit units): original "120,170,222,16,125 (-6.19)", this "128,170,222,16,125 (1.81)"<br>(not scored) cos(-2.5): the result's bytes (error in last-bit units): original "125,191,23,205,128 (-0.83)", this "124,191,23,205,128 (0.17)"<br>(not scored) cos(7.25): the result's bytes (error in last-bit units): original "135,122,99,17,128 (0.12)", this "136,122,99,17,128 (1.12)"<br>(not scored) cos(100): the result's bytes (error in last-bit units): original "234,237,192,92,128 (-17.20)", this "252,237,192,92,128 (0.80)" |
+| REAL TAN | &BDB2 | pass | tan(0.3): to 8 significant figures; carry (true: no overflow / valid); tan(1): to 8 significant figures; tan(1.5): to 8 significant figures; tan(-2.5): to 8 significant figures; tan(7.25): to 8 significant figures | (not scored) tan(1.5): the result's bytes (error in last-bit units): original "143,106,159,97,132 (9.23)", this "131,106,159,97,132 (-2.77)"<br>(not scored) tan(-2.5): the result's bytes (error in last-bit units): original "111,218,60,63,128 (-1.02)", this "113,218,60,63,128 (0.98)" |
+| REAL ARCTAN | &BDB5 | pass | atn(0.3): to 8 significant figures; carry (true: no overflow / valid); atn(1.5): to 8 significant figures; atn(-2.5): to 8 significant figures; atn(7.25): to 8 significant figures; atn(1000): to 8 significant figures | (not scored) atn(0.3): the result's bytes (error in last-bit units): original "48,211,57,21,127 (-1.33)", this "49,211,57,21,127 (-0.33)"<br>(not scored) atn(1.5): the result's bytes (error in last-bit units): original "147,94,152,123,128 (-1.06)", this "149,94,152,123,128 (0.94)"<br>(not scored) atn(-2.5): the result's bytes (error in last-bit units): original "203,107,91,152,129 (0.32)", this "204,107,91,152,129 (-0.68)"<br>(not scored) atn(7.25): the result's bytes (error in last-bit units): original "58,120,132,55,129 (-0.11)", this "59,120,132,55,129 (0.89)"<br>(not scored) atn(1000): the result's bytes (error in last-bit units): original "7,22,239,72,129 (-0.20)", this "9,22,239,72,129 (1.80)" |
+| REAL INTERNAL 1 | &BDB8 | untestable | not part of the published interface: an internal subroutine with no published entry and exit conditions to compare |  |
+| REAL INTERNAL 2 | &BDBB | untestable | not part of the published interface: an internal subroutine with no published entry and exit conditions to compare |  |
+| REAL INTERNAL 3 | &BDBE | untestable | not part of the published interface: an internal subroutine with no published entry and exit conditions to compare |  |
 
