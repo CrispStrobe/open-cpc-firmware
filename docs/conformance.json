@@ -1,18 +1,18 @@
 {
  "score": {
-  "entries": 229,
-  "testable": 216,
-  "pass": 143,
-  "partial": 21,
-  "fail": 52,
-  "untestable": 12,
+  "entries": 261,
+  "testable": 244,
+  "pass": 149,
+  "partial": 26,
+  "fail": 69,
+  "untestable": 16,
   "harness": 1,
-  "score": 0.7106481481481481
+  "score": 0.6639344262295082
  },
  "meta": {
-  "ours": "55079b22d85ba771b12098c5ca2eed383535b931690c5d978f8769dce316b2e9",
+  "ours": "18264763f95674d2e91f5818f7730af22a87f3930717a8ffd491d0077449d5b1",
   "real": "ce133ea170940147f6c73d6c9f9e7a05be81fc8ff9aae8386011c47e593852bf",
-  "chips": "wasm sha256 f8c2ec983a4b"
+  "chips": "wasm sha256 8b1d975f83b1"
  },
  "results": [
   {
@@ -8304,7 +8304,7 @@
        "label": "A = ROM select of this ROM",
        "same": false,
        "original": 0,
-       "this": 35
+       "this": 209
       }
      ]
     }
@@ -8331,7 +8331,7 @@
         0
        ],
        "this": [
-        35,
+        209,
         0,
         0
        ]
@@ -8387,7 +8387,7 @@
         6
        ],
        "this": [
-        35,
+        209,
         0,
         0,
         0,
@@ -8443,7 +8443,7 @@
         0,
         0,
         0,
-        35
+        209
        ]
       },
       {
@@ -8499,6 +8499,1212 @@
    "status": "untestable",
    "compared": [],
    "note": "no documented exit state; only makes the next interrupt scan the keyboard",
+   "scenarios": []
+  },
+  {
+   "name": "REAL_MOVE",
+   "addr": 48481,
+   "group": "MATH",
+   "status": "pass",
+   "compared": [
+    "the real from DE copied to HL",
+    "carry (true: no overflow / valid)",
+    "HL"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "the real from DE copied to HL",
+       "same": true,
+       "original": [
+        0,
+        0,
+        0,
+        16,
+        130
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        16,
+        130
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      },
+      {
+       "label": "HL",
+       "same": true,
+       "original": 24064,
+       "this": 24064
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "INTEGER_TO_REAL",
+   "addr": 48484,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "-1234 as a real at DE",
+    "HL = the real"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "-1234 as a real at DE",
+       "same": false,
+       "original": [
+        0,
+        0,
+        64,
+        154,
+        139
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        16,
+        130
+       ]
+      },
+      {
+       "label": "HL = the real",
+       "same": false,
+       "original": 24072,
+       "this": 1234
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BINARY_TO_REAL",
+   "addr": 48487,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "the 4-byte binary at HL as a real"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "the 4-byte binary at HL as a real",
+       "same": false,
+       "original": [
+        0,
+        0,
+        228,
+        64,
+        142
+       ],
+       "this": [
+        57,
+        48,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_TO_INTEGER",
+   "addr": 48490,
+   "group": "MATH",
+   "status": "partial",
+   "compared": [
+    "operand unchanged",
+    "carry (true: no overflow / valid)",
+    "HL = rounded integer"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "operand unchanged",
+       "same": true,
+       "original": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      },
+      {
+       "label": "HL = rounded integer",
+       "same": false,
+       "original": 2,
+       "this": 24064
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_TO_BINARY",
+   "addr": 48493,
+   "group": "MATH",
+   "status": "partial",
+   "compared": [
+    "the 4-byte binary at HL",
+    "carry (true: no overflow / valid)",
+    "B = sign"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "the 4-byte binary at HL",
+       "same": false,
+       "original": [
+        2,
+        0,
+        0,
+        0,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      },
+      {
+       "label": "B = sign",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_FIX",
+   "addr": 48496,
+   "group": "MATH",
+   "status": "partial",
+   "compared": [
+    "the real truncated towards zero, as a binary at HL",
+    "B = sign"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "the real truncated towards zero, as a binary at HL",
+       "same": false,
+       "original": [
+        1,
+        0,
+        0,
+        0,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "B = sign",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_INT",
+   "addr": 48499,
+   "group": "MATH",
+   "status": "partial",
+   "compared": [
+    "the real rounded down, as a binary at HL",
+    "B = sign"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "the real rounded down, as a binary at HL",
+       "same": false,
+       "original": [
+        1,
+        0,
+        0,
+        0,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "B = sign",
+       "same": true,
+       "original": 0,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_PREPARE",
+   "addr": 48502,
+   "group": "MATH",
+   "status": "untestable",
+   "compared": [],
+   "note": "internal subroutine of the BASIC number formatter; no documented entry and exit conditions",
+   "scenarios": []
+  },
+  {
+   "name": "REAL_TIMES_10_A",
+   "addr": 48505,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "the real times 10^A (A = 2)",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "the real times 10^A (A = 2)",
+       "same": false,
+       "original": [
+        0,
+        0,
+        0,
+        22,
+        136
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_ADD",
+   "addr": 48508,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "1.5 + 2.25 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "1.5 + 2.25 at HL",
+       "same": false,
+       "original": [
+        0,
+        0,
+        0,
+        112,
+        130
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_RND",
+   "addr": 48511,
+   "group": "MATH",
+   "status": "pass",
+   "compared": [
+    "carry true and HL kept, each call",
+    "each result is a real in [0, 1): sign clear, exponent <= &80",
+    "three calls give three different values",
+    "A = the result's top mantissa byte (the interface says A corrupt; programs use it as a random byte)",
+    "REAL RND(0) then gives the last value again"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "carry true and HL kept, each call",
+       "same": true,
+       "original": [
+        [
+         1,
+         24096
+        ],
+        [
+         1,
+         24104
+        ],
+        [
+         1,
+         24112
+        ]
+       ],
+       "this": [
+        [
+         1,
+         24096
+        ],
+        [
+         1,
+         24104
+        ],
+        [
+         1,
+         24112
+        ]
+       ]
+      },
+      {
+       "label": "each result is a real in [0, 1): sign clear, exponent <= &80",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "three calls give three different values",
+       "same": true,
+       "original": 3,
+       "this": 3
+      },
+      {
+       "label": "A = the result's top mantissa byte (the interface says A corrupt; programs use it as a random byte)",
+       "same": true,
+       "original": true,
+       "this": true
+      },
+      {
+       "label": "REAL RND(0) then gives the last value again",
+       "same": true,
+       "original": true,
+       "this": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_REVERSE_SUB",
+   "addr": 48514,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "2.25 - 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "2.25 - 1.5 at HL",
+       "same": false,
+       "original": [
+        0,
+        0,
+        0,
+        64,
+        128
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_MULT",
+   "addr": 48517,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "1.5 x 2.25 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "1.5 x 2.25 at HL",
+       "same": false,
+       "original": [
+        0,
+        0,
+        0,
+        88,
+        130
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_DIV",
+   "addr": 48520,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "1.5 / 2.25 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "1.5 / 2.25 at HL",
+       "same": false,
+       "original": [
+        171,
+        170,
+        170,
+        42,
+        128
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_RND0",
+   "addr": 48523,
+   "group": "MATH",
+   "status": "pass",
+   "compared": [
+    "the last random value again, carry"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "the last random value again, carry",
+       "same": true,
+       "original": [
+        true,
+        1
+       ],
+       "this": [
+        true,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_COMPARE",
+   "addr": 48526,
+   "group": "MATH",
+   "status": "partial",
+   "compared": [
+    "operands unchanged",
+    "A = -1, 0, 1 (1.5 against 2.25)"
+   ],
+   "scenarios": [
+    {
+     "status": "partial",
+     "outs": [
+      {
+       "label": "operands unchanged",
+       "same": true,
+       "original": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "A = -1, 0, 1 (1.5 against 2.25)",
+       "same": false,
+       "original": 255,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_NEG",
+   "addr": 48529,
+   "group": "MATH",
+   "status": "pass",
+   "compared": [
+    "-1.5 at HL"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "-1.5 at HL",
+       "same": true,
+       "original": [
+        0,
+        0,
+        0,
+        192,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        192,
+        129
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_SGN",
+   "addr": 48532,
+   "group": "MATH",
+   "status": "pass",
+   "compared": [
+    "operand unchanged",
+    "A = signum"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "operand unchanged",
+       "same": true,
+       "original": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "A = signum",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SET_ANGLE_MODE",
+   "addr": 48535,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "SIN in degrees afterwards (sin 1.5 degrees)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "SIN in degrees afterwards (sin 1.5 degrees)",
+       "same": false,
+       "original": [
+        30,
+        10,
+        113,
+        86,
+        123
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_PI",
+   "addr": 48538,
+   "group": "MATH",
+   "status": "pass",
+   "compared": [
+    "pi at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "pass",
+     "outs": [
+      {
+       "label": "pi at HL",
+       "same": true,
+       "original": [
+        162,
+        218,
+        15,
+        73,
+        130
+       ],
+       "this": [
+        162,
+        218,
+        15,
+        73,
+        130
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": true,
+       "original": 1,
+       "this": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_SQR",
+   "addr": 48541,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "sqr 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "sqr 1.5 at HL",
+       "same": false,
+       "original": [
+        161,
+        112,
+        196,
+        28,
+        129
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_POWER",
+   "addr": 48544,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "1.5 ^ 2.25 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "1.5 ^ 2.25 at HL",
+       "same": false,
+       "original": [
+        234,
+        184,
+        92,
+        31,
+        130
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_LOG",
+   "addr": 48547,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "log 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "log 1.5 at HL",
+       "same": false,
+       "original": [
+        104,
+        31,
+        153,
+        79,
+        127
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_LOG10",
+   "addr": 48550,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "log10 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "log10 1.5 at HL",
+       "same": false,
+       "original": [
+        92,
+        68,
+        81,
+        52,
+        126
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_EXP",
+   "addr": 48553,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "exp 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "exp 1.5 at HL",
+       "same": false,
+       "original": [
+        50,
+        255,
+        105,
+        15,
+        131
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_SIN",
+   "addr": 48556,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "sin 1.5 (radians) at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "sin 1.5 (radians) at HL",
+       "same": false,
+       "original": [
+        217,
+        212,
+        91,
+        127,
+        128
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_COS",
+   "addr": 48559,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "cos 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "cos 1.5 at HL",
+       "same": false,
+       "original": [
+        120,
+        170,
+        222,
+        16,
+        125
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_TAN",
+   "addr": 48562,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "tan 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "tan 1.5 at HL",
+       "same": false,
+       "original": [
+        143,
+        106,
+        159,
+        97,
+        132
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_ARCTAN",
+   "addr": 48565,
+   "group": "MATH",
+   "status": "fail",
+   "compared": [
+    "atn 1.5 at HL",
+    "carry (true: no overflow / valid)"
+   ],
+   "scenarios": [
+    {
+     "status": "fail",
+     "outs": [
+      {
+       "label": "atn 1.5 at HL",
+       "same": false,
+       "original": [
+        147,
+        94,
+        152,
+        123,
+        128
+       ],
+       "this": [
+        0,
+        0,
+        0,
+        64,
+        129
+       ]
+      },
+      {
+       "label": "carry (true: no overflow / valid)",
+       "same": false,
+       "original": 1,
+       "this": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REAL_INTERNAL_1",
+   "addr": 48568,
+   "group": "MATH",
+   "status": "untestable",
+   "compared": [],
+   "note": "internal subroutine; no documented entry and exit conditions",
+   "scenarios": []
+  },
+  {
+   "name": "REAL_INTERNAL_2",
+   "addr": 48571,
+   "group": "MATH",
+   "status": "untestable",
+   "compared": [],
+   "note": "internal subroutine; no documented entry and exit conditions",
+   "scenarios": []
+  },
+  {
+   "name": "REAL_INTERNAL_3",
+   "addr": 48574,
+   "group": "MATH",
+   "status": "untestable",
+   "compared": [],
+   "note": "internal subroutine; no documented entry and exit conditions",
    "scenarios": []
   }
  ]

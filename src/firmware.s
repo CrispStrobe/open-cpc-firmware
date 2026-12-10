@@ -121,6 +121,8 @@ km_locks        = 0xBAFE        ; KM SET LOCKS: shift lock, caps lock
 vdu_off         = 0xB800        ; TXT VDU DISABLE: 1 = characters not printed
 bank_cfg        = 0xB801        ; KL BANK SWITCH: the RAM configuration
 tenv_tab        = 0xBE00        ; 15 tone envelopes x 16 bytes
+rnd_seed        = 0xBEF0        ; REAL RND: 4-byte generator state
+rnd_last        = 0xBEF4        ;   the last random real (5 bytes)
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
 ; channel block layout (IX offsets)
@@ -289,6 +291,12 @@ KL_BANK_SWITCH  = 0xBD5B
 MC_SCREEN_OFFSET = 0xBD1F
 MC_CLEAR_INKS   = 0xBD22
 MC_SOUND_REGISTER = 0xBD34
+REAL_MOVE       = 0xBD61        ; maths entries of the 664/6128 table
+REAL_RND        = 0xBD7F
+REAL_RND0       = 0xBD8B
+REAL_NEG        = 0xBD91
+REAL_SGN        = 0xBD94
+REAL_PI         = 0xBD9A
 TXT_DRAW_CURSOR = 0xBDCD
 TXT_UNDRAW_CURSOR = 0xBDD0
 TXT_OUT_ACTION  = 0xBDD9
@@ -364,6 +372,10 @@ boot:
         ld      (kb_div), a
         ld      hl, #0x1E02     ; KM GET DELAY: start-up delay 30, repeat 2
         ld      (km_delay), hl
+        ld      hl, #0x6B43     ; REAL RND: any non-zero starting state
+        ld      (rnd_seed), hl
+        ld      hl, #0x9E37
+        ld      (rnd_seed + 2), hl
         call    mode_params
         call    win_full
         call    txt_colours
@@ -616,6 +628,12 @@ jb_table:
         .dw     TXT_UNDRAW_CURSOR, txt_remove_cursor
         .dw     TXT_OUT_ACTION, txt_output
         .dw     KM_TEST_KEY_IND, km_test_key
+        .dw     REAL_MOVE, real_move
+        .dw     REAL_RND, real_rnd
+        .dw     REAL_RND0, real_rnd0
+        .dw     REAL_NEG, real_neg
+        .dw     REAL_SGN, real_sgn
+        .dw     REAL_PI, real_pi
         .dw     0
 unimplemented:
         ret
@@ -4806,6 +4824,163 @@ mc_sound_register:
         pop     bc
         pop     af
         ret
+
+; ---- maths (reals: 4 mantissa bytes, least significant first, the top bit
+; of the fourth replaced by the sign; then the exponent, &80 + n for
+; 0.1mmm.. x 2^n; exponent 0 is zero) -------------------------------------------
+; REAL MOVE: copy the real at DE to HL. Carry set.
+real_move:
+        push    bc
+        push    de
+        push    hl
+        ex      de, hl
+        ld      bc, #5
+        ldir
+        pop     hl
+        pop     de
+        pop     bc
+        scf
+        ret
+; REAL RND: HL = where to put a random real, 0 <= x < 1. A = its top mantissa
+; byte (a random byte), carry set; HL kept. The generator is a 32-bit
+; xorshift (shifts 13, 17, 5).
+real_rnd:
+        push    bc
+        push    de
+        push    hl
+        call    rnd_step
+        ld      hl, (rnd_seed)
+        ld      de, (rnd_seed + 2)
+        ld      c, #0x80
+        ld      a, d
+        or      e
+        or      h
+        or      l
+        jr      nz, 1$
+        ld      c, a            ; zero
+        jr      3$
+1$:     bit     7, d            ; normalise: top bit set, exponent down
+        jr      nz, 2$
+        add     hl, hl
+        rl      e
+        rl      d
+        dec     c
+        jr      1$
+2$:     res     7, d            ; positive
+3$:     ld      (rnd_last), hl
+        ld      (rnd_last + 2), de
+        ld      a, c
+        ld      (rnd_last + 4), a
+        pop     hl
+        push    hl
+        jr      rnd_out
+; REAL RND(0): HL = where to put the last random real again.
+real_rnd0:
+        push    bc
+        push    de
+        push    hl
+rnd_out:
+        ex      de, hl
+        ld      hl, #rnd_last
+        ld      bc, #5
+        ldir
+        pop     hl
+        pop     de
+        pop     bc
+        ld      a, (rnd_last + 3)
+        scf
+        ret
+rnd_step:
+        ld      a, (rnd_seed + 2)       ; x ^= x << 13
+        ld      d, a
+        ld      a, (rnd_seed + 1)
+        ld      e, a
+        ld      a, (rnd_seed)
+        ld      h, a
+        ld      l, #0
+        call    shl32_5
+        call    xor_seed
+        ld      hl, (rnd_seed + 2)      ; x ^= x >> 17
+        srl     h
+        rr      l
+        ld      de, #0
+        call    xor_seed
+        ld      hl, (rnd_seed)          ; x ^= x << 5
+        ld      de, (rnd_seed + 2)
+        call    shl32_5
+; XOR DEHL (D most significant) into the generator state.
+xor_seed:
+        ld      a, (rnd_seed)
+        xor     l
+        ld      (rnd_seed), a
+        ld      a, (rnd_seed + 1)
+        xor     h
+        ld      (rnd_seed + 1), a
+        ld      a, (rnd_seed + 2)
+        xor     e
+        ld      (rnd_seed + 2), a
+        ld      a, (rnd_seed + 3)
+        xor     d
+        ld      (rnd_seed + 3), a
+        ret
+shl32_5:
+        ld      b, #5
+1$:     add     hl, hl
+        rl      e
+        rl      d
+        djnz    1$
+        ret
+; REAL UNARY MINUS: negate the real at HL (zero stays zero). A = its fourth
+; byte.
+real_neg:
+        push    hl
+        inc     hl
+        inc     hl
+        inc     hl
+        inc     hl
+        ld      a, (hl)
+        dec     hl
+        or      a
+        ld      a, (hl)
+        jr      z, 1$
+        xor     #0x80
+        ld      (hl), a
+1$:     pop     hl
+        or      a
+        ret
+; REAL SIGNUM: A = 1, 0 or -1 for the real at HL.
+real_sgn:
+        push    hl
+        inc     hl
+        inc     hl
+        inc     hl
+        inc     hl
+        ld      a, (hl)
+        or      a
+        jr      z, 2$
+        dec     hl
+        ld      a, (hl)
+        rla
+        ld      a, #1
+        jr      nc, 2$
+        ld      a, #0xFF
+2$:     pop     hl
+        ret
+; REAL PI: HL = where to put pi.
+real_pi:
+        push    bc
+        push    de
+        push    hl
+        ex      de, hl
+        ld      hl, #pi_real
+        ld      bc, #5
+        ldir
+        pop     hl
+        pop     de
+        pop     bc
+        scf
+        ret
+pi_real:        .db     0xA2, 0xDA, 0x0F, 0x49, 0x82
 
 ; ---- miscellaneous -------------------------------------------------------------------
 ; MC WAIT FLYBACK: wait for the frame flyback (PPI port B bit 0).

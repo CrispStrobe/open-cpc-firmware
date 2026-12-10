@@ -1099,3 +1099,58 @@ add(0xB921, 'KL_POLL_SYNCHRONOUS', 'HK', [
     ], {ram: [evtCode]}),
 ]);
 add(0xB92A, 'KL_SCAN_NEEDED', 'HK', [], 'no documented exit state; only makes the next interrupt scan the keyboard');
+
+// ---- Maths (664/6128 table, &BD61-&BDBE) ------------------------------------
+// Reals: 4 mantissa bytes (least significant first, sign in the top bit of the
+// fourth), then the exponent. Operands: 1.5 at &5E00 (HL), 2.25 at &5E08 (DE).
+const R1 = 0x5E00, R2 = 0x5E08;
+const opsRam = [bytes(R1, [0, 0, 0, 0x40, 0x81]), bytes(R2, [0, 0, 0, 0x10, 0x82])];
+const r5 = a => m => Array.from({length: 5}, (_, i) => m.peek(a + i));
+const math = (addr, name, label, extra = [], regs = {}) => add(addr, name, 'MATH', [
+    s([[name, {hl: R1, de: R2, a: 0, ...regs}, 'x']], [
+        o(label, r5(R1)),
+        ...extra,
+    ], {ram: opsRam}),
+]);
+const carry = o('carry (true: no overflow / valid)', reg('x', 'carry'));
+math(0xBD61, 'REAL_MOVE', 'the real from DE copied to HL', [carry, o('HL', reg('x', 'hl'))]);
+add(0xBD64, 'INTEGER_TO_REAL', 'MATH', [s([['INTEGER_TO_REAL', {hl: 1234, de: R2, a: 0x80}, 'x']], [
+    o('-1234 as a real at DE', r5(R2)), o('HL = the real', reg('x', 'hl'))], {ram: opsRam})]);
+add(0xBD67, 'BINARY_TO_REAL', 'MATH', [s([['BINARY_TO_REAL', {hl: R1, a: 0}, 'x']], [o('the 4-byte binary at HL as a real', r5(R1))],
+    {ram: [bytes(R1, [0x39, 0x30, 0, 0, 0])]})]);
+math(0xBD6A, 'REAL_TO_INTEGER', 'operand unchanged', [carry, o('HL = rounded integer', reg('x', 'hl'))]);
+math(0xBD6D, 'REAL_TO_BINARY', 'the 4-byte binary at HL', [carry, o('B = sign', reg('x', 'b'))]);
+math(0xBD70, 'REAL_FIX', 'the real truncated towards zero, as a binary at HL', [o('B = sign', reg('x', 'b'))]);
+math(0xBD73, 'REAL_INT', 'the real rounded down, as a binary at HL', [o('B = sign', reg('x', 'b'))]);
+add(0xBD76, 'REAL_PREPARE', 'MATH', [], 'internal subroutine of the BASIC number formatter; no documented entry and exit conditions');
+math(0xBD79, 'REAL_TIMES_10_A', 'the real times 10^A (A = 2)', [carry], {a: 2});
+math(0xBD7C, 'REAL_ADD', '1.5 + 2.25 at HL', [carry]);
+add(0xBD7F, 'REAL_RND', 'MATH', [s([['REAL_RND', {hl: 0x5E20}, 'a'], ['REAL_RND', {hl: 0x5E28}, 'b'], ['REAL_RND', {hl: 0x5E30}, 'c'], ['REAL_RND0', {hl: 0x5E38}, 'z']], [
+    o('carry true and HL kept, each call', m => ['a', 'b', 'c'].map(k => [m.t[k].carry, m.t[k].hl])),
+    o('each result is a real in [0, 1): sign clear, exponent <= &80', m => [0x5E20, 0x5E28, 0x5E30].every(a => (m.peek(a + 3) & 0x80) === 0 && m.peek(a + 4) <= 0x80)),
+    o('three calls give three different values', m => new Set([0x5E20, 0x5E28, 0x5E30].map(a => r5(a)(m).join())).size),
+    o('A = the result\'s top mantissa byte (the interface says A corrupt; programs use it as a random byte)', m => [['a', 0x5E20], ['b', 0x5E28], ['c', 0x5E30]].every(([k, a]) => m.t[k].a === m.peek(a + 3))),
+    o('REAL RND(0) then gives the last value again', m => r5(0x5E38)(m).join() === r5(0x5E30)(m).join()),
+])]);
+math(0xBD82, 'REAL_REVERSE_SUB', '2.25 - 1.5 at HL', [carry]);
+math(0xBD85, 'REAL_MULT', '1.5 x 2.25 at HL', [carry]);
+math(0xBD88, 'REAL_DIV', '1.5 / 2.25 at HL', [carry]);
+add(0xBD8B, 'REAL_RND0', 'MATH', [s([['REAL_RND', {hl: 0x5E20}], ['REAL_RND0', {hl: 0x5E28}, 'z']], [
+    o('the last random value again, carry', m => [r5(0x5E28)(m).join() === r5(0x5E20)(m).join(), m.t.z.carry])])]);
+math(0xBD8E, 'REAL_COMPARE', 'operands unchanged', [o('A = -1, 0, 1 (1.5 against 2.25)', reg('x', 'a'))]);
+math(0xBD91, 'REAL_NEG', '-1.5 at HL');
+math(0xBD94, 'REAL_SGN', 'operand unchanged', [o('A = signum', reg('x', 'a'))]);
+add(0xBD97, 'SET_ANGLE_MODE', 'MATH', [s([['SET_ANGLE_MODE', {a: 1}], ['REAL_SIN', {hl: R1}, 'x']], [o('SIN in degrees afterwards (sin 1.5 degrees)', r5(R1))], {ram: opsRam})]);
+math(0xBD9A, 'REAL_PI', 'pi at HL', [carry]);
+math(0xBD9D, 'REAL_SQR', 'sqr 1.5 at HL', [carry]);
+math(0xBDA0, 'REAL_POWER', '1.5 ^ 2.25 at HL', [carry]);
+math(0xBDA3, 'REAL_LOG', 'log 1.5 at HL', [carry]);
+math(0xBDA6, 'REAL_LOG10', 'log10 1.5 at HL', [carry]);
+math(0xBDA9, 'REAL_EXP', 'exp 1.5 at HL', [carry]);
+math(0xBDAC, 'REAL_SIN', 'sin 1.5 (radians) at HL', [carry]);
+math(0xBDAF, 'REAL_COS', 'cos 1.5 at HL', [carry]);
+math(0xBDB2, 'REAL_TAN', 'tan 1.5 at HL', [carry]);
+math(0xBDB5, 'REAL_ARCTAN', 'atn 1.5 at HL', [carry]);
+add(0xBDB8, 'REAL_INTERNAL_1', 'MATH', [], 'internal subroutine; no documented entry and exit conditions');
+add(0xBDBB, 'REAL_INTERNAL_2', 'MATH', [], 'internal subroutine; no documented entry and exit conditions');
+add(0xBDBE, 'REAL_INTERNAL_3', 'MATH', [], 'internal subroutine; no documented entry and exit conditions');
