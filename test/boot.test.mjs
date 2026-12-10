@@ -150,6 +150,13 @@ test('KM TEST KEY reports a short tap made between two polls, once', async () =>
     run(5);
     ask(2);
     assert.equal(ask(1), 0, 'KM FLUSH forgets an unreported tap');
+    M._bw_key_down(h, 0x03);
+    run(1);
+    M._bw_key_up(h, 0x03);
+    run(5);
+    ask(3);
+    assert.equal(M._bw_mem_read(h, 0x4002), 0xFC, 'KM WAIT CHAR reads the tap as &FC');
+    assert.equal(ask(1), 0, 'a key KM WAIT CHAR has read is not reported as a tap as well');
 });
 
 test('SOUND QUEUE plays a tone for its duration and queues a second one behind it', async () => {

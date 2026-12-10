@@ -796,11 +796,13 @@ km_test_key:
         pop     hl
         ret
 
-; KM WAIT CHAR: wait for a character, return it in A.
+; KM WAIT CHAR: wait for a character, return it in A. A caller that waits
+; for typed input has seen the keys typed so far: they are not also reported
+; to a later KM TEST KEY as taps (INKEY(n) right after RUN).
 km_wait_char:
         call    km_read_char
         jr      nc, km_wait_char
-        ret
+        jp      hit_clear
 
 ; ---- screen mode -------------------------------------------------------------
 ; Mode 0: 160 x 200, 16 pens, 2 pixels a byte, 20 text columns.
@@ -4321,8 +4323,23 @@ km_flush:
         ld      (kb_head), a
         xor     a
         ld      (kpend), a
+        pop     af
+        jp      po, 1$
+        ei
+1$:     pop     hl
+        pop     bc
+        pop     af
+; Forget the taps KM TEST KEY has not reported. Keeps every register.
+hit_clear:
+        push    af
+        push    bc
+        push    hl
+        ld      a, i            ; P/V = interrupts enabled
+        push    af
+        di
         ld      hl, #key_hit
         ld      b, #10
+        xor     a
 1$:     ld      (hl), a
         inc     hl
         djnz    1$

@@ -45,7 +45,8 @@ Milestone 3:
   interrupt scans every 1/50 s, so KM TEST KEY is cheap to poll (ESC is key
   66), and reports a key that went down since it was last asked about that
   key once even if it is up again, so a short tap (a front end's ESC button)
-  is not lost between two polls; the interrupt also puts every key that went down in a 16-character key buffer, one
+  is not lost between two polls (KM WAIT CHAR, which reads typed input,
+  forgets them); the interrupt also puts every key that went down in a 16-character key buffer, one
   scan later, as its character with Shift if either scan saw Shift down (a
   Shift the matrix shows a scan after the key still applies), which KM READ
   CHAR / WAIT CHAR / READ KEY / WAIT KEY take from, so keys typed while a program is
