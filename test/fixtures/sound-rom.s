@@ -15,14 +15,22 @@ block:
 start:
         ld      sp, #0xC000
         ld      hl, #block
-        call    0xBCAA          ; SOUND QUEUE
+        call    ramq             ; SOUND QUEUE
         ld      a, #0
         rla
         ld      (0x4000), a
         ld      hl, #block
-        call    0xBCAA
+        call    ramq
         ld      a, #0
         rla
         ld      (0x4001), a
 wait:
         jr      wait
+; SOUND QUEUE's block must lie in the central 32K of RAM (the jumpblock
+; turns the upper ROM off): copy it to &8000 first. BC corrupt.
+ramq:
+        ld      de, #0x8000
+        ld      bc, #9
+        ldir
+        ld      hl, #0x8000
+        jp      0xBCAA

@@ -81,8 +81,22 @@ Milestone 3:
   SOUND CHECK, SOUND RESET, SOUND HOLD / SOUND CONTINUE. Not yet: hardware
   envelope sections (passed over), sound events
 - a foreground ROM in upper slot 0 (type byte 0 at `&C000`, JP at `&C006`)
-  starts at boot; firmware routines switch the upper ROM out while they read
-  screen memory
+  starts at boot as documented: upper ROM selected and on, lower ROM off,
+  SP = `&C000`, BC = `&B0FF` (highest usable byte), DE = `&0040` and HL =
+  `&ABFF` (the memory pool); `&AC00-&B0FF` is the program's static area
+- the 6128 memory map and the kernel's ROM handling: the main jumpblock is
+  made of LOW JUMPs (RST 1: the lower ROM on and the upper ROM off while a
+  routine runs, the previous state put back when it returns; SOUND AMPL /
+  TONE ENVELOPE leave the upper ROM alone, as their blocks may lie in ROM);
+  the low kernel jumpblock `&0000-&003F` is copied to RAM (RESET ENTRY, LOW
+  JUMP, KL LOW PCHL, PCBC / PCDE / PCHL INSTRUCTION, RAM LAM, the interrupt
+  entry, which turns the lower ROM on for the handler; SIDE CALL, FAR CALL
+  and FIRM JUMP are not provided: they step over their inline address and
+  return); the high kernel jumpblock at `&B900` (KL U ROM ENABLE / DISABLE,
+  KL L ROM ENABLE / DISABLE, KL ROM RESTORE, KL ROM SELECT, KL CURR
+  SELECTION, KL PROBE ROM, KL ROM DESELECT, KL LDIR, KL LDDR, KL POLL
+  SYNCHRONOUS (no event queue yet: carry false), KL SCAN NEEDED) runs from
+  RAM in any ROM state
 - the resets BASIC programs call: SCR RESET (start-up inks, flashing,
   write mode), SCR INITIALISE (that, then mode 1), TXT RESET / TXT
   INITIALISE (every stream back to its start-up state), GRA RESET / GRA
@@ -98,7 +112,8 @@ Milestone 3:
   wrap; every entry returns whatever registers a BASIC CALL leaves (except
   the ones that wait for a key)
 - jumpblock at the documented addresses for the implemented entries; every
-  other entry returns immediately
+  other entry returns immediately (data blocks passed to an entry must lie in
+  the central 32K of RAM, as documented: the jumpblock turns the upper ROM off)
 
 | Entry | Address |
 |---|---|
@@ -199,9 +214,25 @@ Milestone 3:
 | GRA SET BACK | `&BD46` |
 | GRA FILL | `&BD52` |
 
-Firmware RAM: `&B800-&BAFF` and `&BE00-&BEFF` (tone envelopes). A user
-character table (TXT SET M TABLE) and the GRA FILL buffer are the caller's
-RAM.
+Memory map (the CPC 6128's published one):
+
+| RAM | use |
+|---|---|
+| `&0000-&003F` | low kernel jumpblock (a copy of the ROM's) |
+| `&0040-&ABFF` | memory pool, handed to the foreground program |
+| `&AC00-&B0FF` | the foreground program's static variables |
+| `&B100-&B8FF` | firmware variables (`&B100-&B502` used) |
+| `&B900-&BAFF` | high kernel jumpblock and its RAM routines |
+| `&BB00-&BDCC` | main jumpblock (LOW JUMPs) |
+| `&BDCD-&BDF6` | indirections (JPs) |
+| `&BF00-&BFFF` | machine stack (SP = `&C000` at entry) |
+
+Locomotive BASIC on a 6128 reserves the character matrices for `SYMBOL AFTER
+240` (`&AB80-&ABFF`) from the top of the pool and shows HIMEM `&AB7F`; with
+AMSDOS (a background ROM that takes `&500` bytes more) it is `&A67B`. This
+firmware has no disc ROM, so a BASIC on it has the `&AB7F` of a 6128 without
+one. A user character table (TXT SET M TABLE) and the GRA FILL buffer are the
+caller's RAM.
 
 Brickwright extension: `&3FF0` is a host-call stub (a single `RET`). An
 emulator host may trap it to serve a request block (files and the like);

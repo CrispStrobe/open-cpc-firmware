@@ -76,10 +76,16 @@ test('typed keys are echoed through KM WAIT CHAR and TXT OUTPUT', async () => {
 
 test('the documented jumpblock entries are installed, the rest return', async () => {
     const {M, h} = await boot();
-    for (const address of [0xBB06, 0xBB09, 0xBB5A, 0xBB5D, 0xBB6C, 0xBB75, 0xBB90, 0xBB96, 0xBC0E, 0xBC32, 0xBC38, 0xBB00, 0xBDFD]) {
-        assert.equal(M._bw_mem_read(h, address), 0xC3, `JP at ${address.toString(16)}`);
+    // the main jumpblock: LOW JUMPs (RST 1, low address with the upper ROM off)
+    for (const address of [0xBB06, 0xBB09, 0xBB5A, 0xBB5D, 0xBB6C, 0xBB75, 0xBB90, 0xBB96, 0xBC0E, 0xBC32, 0xBC38, 0xBB00]) {
+        assert.equal(M._bw_mem_read(h, address), 0xCF, `RST 1 at ${address.toString(16)}`);
+        assert.equal(M._bw_mem_read(h, address + 2) & 0xC0, 0x80, `upper ROM off, lower ROM on at ${address.toString(16)}`);
     }
-    const target = a => M._bw_mem_read(h, a + 1) | M._bw_mem_read(h, a + 2) << 8;
+    // the envelope blocks may lie in ROM: those two leave the upper ROM alone
+    for (const address of [0xBCBC, 0xBCBF]) assert.equal(M._bw_mem_read(h, address + 2) & 0xC0, 0, `ROM state kept at ${address.toString(16)}`);
+    // the indirections: plain JPs
+    for (const address of [0xBDCD, 0xBDD9, 0xBDF4]) assert.equal(M._bw_mem_read(h, address), 0xC3, `JP at ${address.toString(16)}`);
+    const target = a => (M._bw_mem_read(h, a + 1) | M._bw_mem_read(h, a + 2) << 8) & 0x3FFF;
     const stub = target(0xBB0F);    // KM SET EXPAND: not implemented
     assert.notEqual(target(0xBB5A), stub, 'TXT OUTPUT is implemented');
     assert.notEqual(target(0xBB90), stub, 'TXT SET PEN is implemented');

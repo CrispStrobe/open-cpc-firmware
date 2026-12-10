@@ -2,17 +2,17 @@
  "score": {
   "entries": 261,
   "testable": 244,
-  "pass": 149,
-  "partial": 26,
-  "fail": 69,
+  "pass": 159,
+  "partial": 25,
+  "fail": 60,
   "untestable": 16,
   "harness": 1,
-  "score": 0.6639344262295082
+  "score": 0.7028688524590164
  },
  "meta": {
-  "ours": "18264763f95674d2e91f5818f7730af22a87f3930717a8ffd491d0077449d5b1",
+  "ours": "d9b94dbf27632ea257776837b545fd8898015b05b9043c0558532e2727cba536",
   "real": "ce133ea170940147f6c73d6c9f9e7a05be81fc8ff9aae8386011c47e593852bf",
-  "chips": "wasm sha256 8b1d975f83b1"
+  "chips": "wasm sha256 ef48f0e02a47"
  },
  "results": [
   {
@@ -1047,28 +1047,28 @@
         2
        ],
        "this": [
+        1,
+        13,
         0,
+        2,
+        7,
+        9,
+        10,
         0,
+        3,
+        9,
+        9,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        15,
+        15,
+        10,
+        15,
+        9,
+        15,
+        15,
+        10,
+        15,
+        15,
         0,
         0,
         0,
@@ -2348,28 +2348,28 @@
         2
        ],
        "this": [
+        1,
+        13,
         0,
+        2,
+        7,
+        9,
+        10,
         0,
+        3,
+        9,
+        9,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        15,
+        15,
+        10,
+        15,
+        9,
+        15,
+        15,
+        10,
+        15,
+        15,
         0,
         0,
         0,
@@ -4062,20 +4062,20 @@
    "name": "SCR_CLEAR",
    "addr": 48148,
    "group": "SCR",
-   "status": "partial",
+   "status": "pass",
    "compared": [
     "screen cleared",
     "offset reset (HL)"
    ],
    "scenarios": [
     {
-     "status": "partial",
+     "status": "pass",
      "outs": [
       {
        "label": "screen cleared",
-       "same": false,
+       "same": true,
        "original": 0,
-       "this": 63759
+       "this": 0
       },
       {
        "label": "offset reset (HL)",
@@ -8175,19 +8175,19 @@
    "name": "KL_U_ROM_DISABLE",
    "addr": 47363,
    "group": "HK",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "screen RAM visible at &C006 while disabled"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "screen RAM visible at &C006 while disabled",
-       "same": false,
+       "same": true,
        "original": 0,
-       "this": 195
+       "this": 0
       }
      ]
     }
@@ -8219,19 +8219,19 @@
    "name": "KL_L_ROM_DISABLE",
    "addr": 47369,
    "group": "HK",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "RAM marker visible at &3FFF after enable + disable"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "RAM marker visible at &3FFF after enable + disable",
-       "same": false,
+       "same": true,
        "original": true,
-       "this": false
+       "this": true
       }
      ]
     }
@@ -8241,19 +8241,19 @@
    "name": "KL_ROM_RESTORE",
    "addr": 47372,
    "group": "HK",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "restoring the state KL L ROM ENABLE returned hides the lower ROM again"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "restoring the state KL L ROM ENABLE returned hides the lower ROM again",
-       "same": false,
+       "same": true,
        "original": true,
-       "this": false
+       "this": true
       }
      ]
     }
@@ -8263,26 +8263,26 @@
    "name": "KL_ROM_SELECT",
    "addr": 47375,
    "group": "HK",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "C = previous ROM select (0)",
     "ROM 7 (blank here) visible at &C006"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "C = previous ROM select (0)",
-       "same": false,
+       "same": true,
        "original": 0,
-       "this": 16
+       "this": 0
       },
       {
        "label": "ROM 7 (blank here) visible at &C006",
-       "same": false,
+       "same": true,
        "original": 0,
-       "this": 195
+       "this": 0
       }
      ]
     }
@@ -8292,19 +8292,19 @@
    "name": "KL_CURR_SELECTION",
    "addr": 47378,
    "group": "HK",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "A = ROM select of this ROM"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "A = ROM select of this ROM",
-       "same": false,
+       "same": true,
        "original": 0,
-       "this": 209
+       "this": 0
       }
      ]
     }
@@ -8314,25 +8314,25 @@
    "name": "KL_PROBE_ROM",
    "addr": 47381,
    "group": "HK",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "A (class), L (mark), H (version) of ROM 0"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "A (class), L (mark), H (version) of ROM 0",
-       "same": false,
+       "same": true,
        "original": [
         0,
         1,
         0
        ],
        "this": [
-        209,
         0,
+        1,
         0
        ]
       }
@@ -8344,19 +8344,19 @@
    "name": "KL_ROM_DESELECT",
    "addr": 47384,
    "group": "HK",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "C = the ROM that was selected (7)"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "C = the ROM that was selected (7)",
-       "same": false,
+       "same": true,
        "original": 7,
-       "this": 16
+       "this": 7
       }
      ]
     }
@@ -8366,18 +8366,18 @@
    "name": "KL_LDIR",
    "addr": 47387,
    "group": "HK",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "bytes copied",
     "HL, DE, BC as after LDIR"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "bytes copied",
-       "same": false,
+       "same": true,
        "original": [
         1,
         2,
@@ -8387,26 +8387,26 @@
         6
        ],
        "this": [
-        209,
-        0,
-        0,
-        0,
-        0,
-        0
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
        ]
       },
       {
        "label": "HL, DE, BC as after LDIR",
-       "same": false,
+       "same": true,
        "original": [
         23814,
         24070,
         0
        ],
        "this": [
-        23808,
-        256,
-        6416
+        23814,
+        24070,
+        0
        ]
       }
      ]
@@ -8417,18 +8417,18 @@
    "name": "KL_LDDR",
    "addr": 47390,
    "group": "HK",
-   "status": "fail",
+   "status": "pass",
    "compared": [
     "bytes copied",
     "HL, DE, BC as after LDDR"
    ],
    "scenarios": [
     {
-     "status": "fail",
+     "status": "pass",
      "outs": [
       {
        "label": "bytes copied",
-       "same": false,
+       "same": true,
        "original": [
         1,
         2,
@@ -8438,26 +8438,26 @@
         6
        ],
        "this": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        209
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
        ]
       },
       {
        "label": "HL, DE, BC as after LDDR",
-       "same": false,
+       "same": true,
        "original": [
         23807,
         24063,
         0
        ],
        "this": [
-        23813,
-        256,
-        6416
+        23807,
+        24063,
+        0
        ]
       }
      ]
@@ -8484,7 +8484,7 @@
         1
        ],
        "this": [
-        1,
+        0,
         0
        ]
       }

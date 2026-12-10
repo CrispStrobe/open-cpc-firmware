@@ -8,121 +8,135 @@
 ; with an origin and a window: points, lines, fill, characters), flashing
 ; inks, its own font, keyboard and joystick scan, 300 Hz interrupt time base,
 ; a sound queue with amplitude and tone envelopes, noise, rendezvous and hold,
-; and start-up of a foreground ROM in upper ROM slot 0. The jumpblock carries
-; the documented addresses of the entries implemented so far; the rest
-; return immediately.
+; and start-up of a foreground ROM in upper ROM slot 0, in the 6128's memory
+; map with its low and high kernel jumpblocks (ROM state and selection,
+; LOW JUMP). The main jumpblock carries the documented addresses of the
+; entries implemented so far; the rest return immediately.
 
         .module cpcfw
         .area   _ROM (ABS)
 
-; ---- RAM used by the firmware (&B800-&BAFF and &BE00-&BEFF) ---------------
-ga_config       = 0xB802        ; last mode/ROM byte written to the gate array
-ga_saved        = 0xB803        ; ROM state saved around screen reads
-time            = 0xB804        ; 32-bit count of 300 Hz interrupts
-ctl_code        = 0xB808        ; control code waiting for parameters
-ctl_need        = 0xB809        ; parameters still to come
-ctl_n           = 0xB80A        ; parameters received
-cur_shown       = 0xB80B        ; 1 while the cursor blob is on the screen
-cur_addr        = 0xB80C        ; 2: cell address of the blob
-cur_xor         = 0xB80E        ; byte the blob was drawn with
-key_prev        = 0xB810        ; 10 matrix columns, previous scan (active low)
+; ---- RAM ---------------------------------------------------------------------
+; The published 6128 memory map: &0000-&003F a RAM copy of the low kernel
+; jumpblock (the restarts work whatever the ROM state); &0040-&ABFF the
+; memory pool and &AC00-&B0FF the foreground program's static variables (a
+; foreground ROM is entered with BC = &B0FF, DE = &0040, HL = &ABFF); the
+; firmware's variables from &B100 (here &B100-&B502); the high kernel
+; jumpblock at &B900 with its RAM routines after it; the main jumpblock at
+; &BB00, the indirections at &BDCD-&BDF6; the machine stack below &C000.
+ga_config       = 0xB102        ; last mode/ROM byte written to the gate array
+ga_saved        = 0xB103        ; ROM state saved around screen reads
+time            = 0xB104        ; 32-bit count of 300 Hz interrupts
+ctl_code        = 0xB108        ; control code waiting for parameters
+ctl_need        = 0xB109        ; parameters still to come
+ctl_n           = 0xB10A        ; parameters received
+cur_shown       = 0xB10B        ; 1 while the cursor blob is on the screen
+cur_addr        = 0xB10C        ; 2: cell address of the blob
+cur_xor         = 0xB10E        ; byte the blob was drawn with
+key_prev        = 0xB110        ; 10 matrix columns, previous scan (active low)
 key_hit         = key_prev + 10 ; 10 columns: keys seen going down that KM TEST
                                 ;   KEY has not reported yet (bit = 1)
-key_now         = 0xB824        ; 10 matrix columns, current scan
-kb_head         = 0xB82E        ; key buffer: next character to read 0..15
-kb_tail         = 0xB82F        ;   next free place 0..15 (empty when equal)
-gra_x           = 0xB830        ; graphics position, user coordinates
-gra_y           = 0xB832        ;   (relative to the origin)
-gra_pen         = 0xB834
-gra_paper       = 0xB835
-ctl_buf         = 0xB836        ; 9 bytes
-lx0             = 0xB840        ; line drawing state, pixel coordinates
-ly0             = 0xB842
-lx1             = 0xB844
-ly1             = 0xB846
-ldx             = 0xB848
-ldy             = 0xB84A
-lsx             = 0xB84C
-lsy             = 0xB84E
-lerr            = 0xB850
-le2             = 0xB852
-snd_div         = 0xB854        ; 300 Hz -> 100 Hz divider
-kb_div          = 0xB855        ; 300 Hz -> 50 Hz keyboard scan divider
-snd_mixer       = 0xB856        ; copy of sound chip register 7
-snd_held        = 0xB857        ; 1 after SOUND HOLD
-gra_back        = 0xB858        ; GRA SET BACK: 1 = transparent
-gra_access      = 0xB859        ; SCR ACCESS: 0 fill, 1 XOR, 2 AND, 3 OR
-mtab_on         = 0xB85A        ; 1 while a user matrix table is set
-mtab_first      = 0xB85B        ; its first character
-mtab_ptr        = 0xB85C        ; 2: its address
-str_cur         = 0xB85E        ; the selected text stream 0..7
-flash_phase     = 0xB85F        ; 0: first colours shown, 1: second
+key_now         = 0xB124        ; 10 matrix columns, current scan
+kb_head         = 0xB12E        ; key buffer: next character to read 0..15
+kb_tail         = 0xB12F        ;   next free place 0..15 (empty when equal)
+gra_x           = 0xB130        ; graphics position, user coordinates
+gra_y           = 0xB132        ;   (relative to the origin)
+gra_pen         = 0xB134
+gra_paper       = 0xB135
+ctl_buf         = 0xB136        ; 9 bytes
+lx0             = 0xB140        ; line drawing state, pixel coordinates
+ly0             = 0xB142
+lx1             = 0xB144
+ly1             = 0xB146
+ldx             = 0xB148
+ldy             = 0xB14A
+lsx             = 0xB14C
+lsy             = 0xB14E
+lerr            = 0xB150
+le2             = 0xB152
+snd_div         = 0xB154        ; 300 Hz -> 100 Hz divider
+kb_div          = 0xB155        ; 300 Hz -> 50 Hz keyboard scan divider
+snd_mixer       = 0xB156        ; copy of sound chip register 7
+snd_held        = 0xB157        ; 1 after SOUND HOLD
+gra_back        = 0xB158        ; GRA SET BACK: 1 = transparent
+gra_access      = 0xB159        ; SCR ACCESS: 0 fill, 1 XOR, 2 AND, 3 OR
+mtab_on         = 0xB15A        ; 1 while a user matrix table is set
+mtab_first      = 0xB15B        ; its first character
+mtab_ptr        = 0xB15C        ; 2: its address
+str_cur         = 0xB15E        ; the selected text stream 0..7
+flash_phase     = 0xB15F        ; 0: first colours shown, 1: second
 ; the state of the selected stream (STR_SIZE bytes, saved per stream)
-cur_x           = 0xB860        ; text cursor, physical column (signed)
-cur_y           = 0xB861        ; text cursor, physical row (signed)
-txt_pen         = 0xB862        ; text pen and paper (0..15, masked by mode)
-txt_paper       = 0xB863
-win_l           = 0xB864        ; text window, physical columns and rows
-win_r           = 0xB865
-win_t           = 0xB866
-win_b           = 0xB867
-cur_flags       = 0xB868        ; bit 0: TXT CUR OFF, bit 1: TXT CUR DISABLE
-txt_graphic     = 0xB869        ; TXT SET GRAPHIC: text at the graphics cursor
-txt_back        = 0xB86A        ; TXT SET BACK: 1 = transparent background
+cur_x           = 0xB160        ; text cursor, physical column (signed)
+cur_y           = 0xB161        ; text cursor, physical row (signed)
+txt_pen         = 0xB162        ; text pen and paper (0..15, masked by mode)
+txt_paper       = 0xB163
+win_l           = 0xB164        ; text window, physical columns and rows
+win_r           = 0xB165
+win_t           = 0xB166
+win_b           = 0xB167
+cur_flags       = 0xB168        ; bit 0: TXT CUR OFF, bit 1: TXT CUR DISABLE
+txt_graphic     = 0xB169        ; TXT SET GRAPHIC: text at the graphics cursor
+txt_back        = 0xB16A        ; TXT SET BACK: 1 = transparent background
 STR_SIZE        = 11
-txt_mask        = 0xB86B        ; pen byte XOR paper byte
-txt_fill        = 0xB86C        ; paper byte: every pixel in the paper ink
-win_lbyte       = 0xB86D        ; window: first byte in a pixel line
-win_wbytes      = 0xB86E        ; window: bytes per pixel line
-scr_mode        = 0xB86F        ; 0, 1 or 2
-scr_bpc         = 0xB870        ; bytes per character cell line: 4, 2, 1
-scr_cols        = 0xB871        ; 20, 40, 80
-org_x           = 0xB872        ; graphics origin, standard coordinates
-org_y           = 0xB874
-gw_l            = 0xB876        ; graphics window, pixels (inclusive):
-gw_r            = 0xB878        ;   x left, right; y bottom, top (from
-gw_b            = 0xB87A        ;   the bottom line)
-gw_t            = 0xB87C
-flash_count     = 0xB87E        ; 1/50 s left in this flash phase
-brk_armed       = 0xB87F        ; KM ARM BREAK / KM DISARM BREAK
-snd_ch          = 0xB880        ; 3 channel blocks of CH_SIZE bytes
-aenv_tab        = 0xB958        ; 15 amplitude envelopes x 16 bytes
-str_save        = 0xBA48        ; 8 streams x STR_SIZE bytes
-ink_c1          = 0xBAA0        ; 17 first colours (inks 0-15, border)
-ink_c2          = 0xBAB1        ; 17 second colours
-flash_per       = 0xBAC2        ; 2: first, second period in 1/50 s
-fill_pbg        = 0xBAC4        ; GRA FILL: graphics pen byte
-fill_pbf        = 0xBAC5        ;   fill pen byte
-fill_sp         = 0xBAC6        ;   2: next free stack entry
-fill_end        = 0xBAC8        ;   2: end of the buffer
-fill_ovf        = 0xBACA        ;   1 if an entry did not fit
-fill_xl         = 0xBACB        ;   2: span left
-fill_xr         = 0xBACD        ;   2: span right
-fill_y          = 0xBACF        ;   span line
-fill_run        = 0xBAD2        ;   1 inside a fillable run
-rmask           = 0xBAD3        ; mask of the rightmost pixel of a byte
-lmask           = 0xBAD4        ; and of the leftmost
-wc_row          = 0xBAD5        ; GRA WR CHAR: glyph row byte
-wc_n            = 0xBAD6        ;   rows left
-wc_glyph        = 0xBAD7        ;   2: next glyph row
-wc_x            = 0xBAD9        ;   2: pixel x of the character's left
-fill_base       = 0xBADB        ; GRA FILL: 2: start of the buffer
-plot_wm         = 0xBADD        ; write mode of the pixel being plotted
-fill_bgb        = 0xBADE        ; GRA FILL: the start pixel's pen as a byte
-fill_ppb        = 0xBADF        ;   pixels per byte
-kbuf            = 0xBAE0        ; key buffer, 16 characters
-rd_buf          = 0xBAF0        ; TXT RD CHAR: the cell as 8 matrix rows
-kpend           = 0xBAF8        ; key seen going down at the last scan + 1 (0: none)
-kpend_sh        = 0xBAF9        ;   1 if Shift was down at that scan
-kret            = 0xBAFA        ; KM CHAR RETURN: 1 if a character waits
-kret_c          = 0xBAFB        ;   the character
-km_delay        = 0xBAFC        ; KM SET DELAY: repeat period, start-up delay
-km_locks        = 0xBAFE        ; KM SET LOCKS: shift lock, caps lock
-vdu_off         = 0xB800        ; TXT VDU DISABLE: 1 = characters not printed
-bank_cfg        = 0xB801        ; KL BANK SWITCH: the RAM configuration
-tenv_tab        = 0xBE00        ; 15 tone envelopes x 16 bytes
-rnd_seed        = 0xBEF0        ; REAL RND: 4-byte generator state
-rnd_last        = 0xBEF4        ;   the last random real (5 bytes)
+txt_mask        = 0xB16B        ; pen byte XOR paper byte
+txt_fill        = 0xB16C        ; paper byte: every pixel in the paper ink
+win_lbyte       = 0xB16D        ; window: first byte in a pixel line
+win_wbytes      = 0xB16E        ; window: bytes per pixel line
+scr_mode        = 0xB16F        ; 0, 1 or 2
+scr_bpc         = 0xB170        ; bytes per character cell line: 4, 2, 1
+scr_cols        = 0xB171        ; 20, 40, 80
+org_x           = 0xB172        ; graphics origin, standard coordinates
+org_y           = 0xB174
+gw_l            = 0xB176        ; graphics window, pixels (inclusive):
+gw_r            = 0xB178        ;   x left, right; y bottom, top (from
+gw_b            = 0xB17A        ;   the bottom line)
+gw_t            = 0xB17C
+flash_count     = 0xB17E        ; 1/50 s left in this flash phase
+brk_armed       = 0xB17F        ; KM ARM BREAK / KM DISARM BREAK
+snd_ch          = 0xB180        ; 3 channel blocks of CH_SIZE bytes
+aenv_tab        = 0xB258        ; 15 amplitude envelopes x 16 bytes
+str_save        = 0xB348        ; 8 streams x STR_SIZE bytes
+ink_c1          = 0xB3A0        ; 17 first colours (inks 0-15, border)
+ink_c2          = 0xB3B1        ; 17 second colours
+flash_per       = 0xB3C2        ; 2: first, second period in 1/50 s
+fill_pbg        = 0xB3C4        ; GRA FILL: graphics pen byte
+fill_pbf        = 0xB3C5        ;   fill pen byte
+fill_sp         = 0xB3C6        ;   2: next free stack entry
+fill_end        = 0xB3C8        ;   2: end of the buffer
+fill_ovf        = 0xB3CA        ;   1 if an entry did not fit
+fill_xl         = 0xB3CB        ;   2: span left
+fill_xr         = 0xB3CD        ;   2: span right
+fill_y          = 0xB3CF        ;   span line
+fill_run        = 0xB3D2        ;   1 inside a fillable run
+rmask           = 0xB3D3        ; mask of the rightmost pixel of a byte
+lmask           = 0xB3D4        ; and of the leftmost
+wc_row          = 0xB3D5        ; GRA WR CHAR: glyph row byte
+wc_n            = 0xB3D6        ;   rows left
+wc_glyph        = 0xB3D7        ;   2: next glyph row
+wc_x            = 0xB3D9        ;   2: pixel x of the character's left
+fill_base       = 0xB3DB        ; GRA FILL: 2: start of the buffer
+plot_wm         = 0xB3DD        ; write mode of the pixel being plotted
+fill_bgb        = 0xB3DE        ; GRA FILL: the start pixel's pen as a byte
+fill_ppb        = 0xB3DF        ;   pixels per byte
+kbuf            = 0xB3E0        ; key buffer, 16 characters
+rd_buf          = 0xB3F0        ; TXT RD CHAR: the cell as 8 matrix rows
+kpend           = 0xB3F8        ; key seen going down at the last scan + 1 (0: none)
+kpend_sh        = 0xB3F9        ;   1 if Shift was down at that scan
+kret            = 0xB3FA        ; KM CHAR RETURN: 1 if a character waits
+kret_c          = 0xB3FB        ;   the character
+km_delay        = 0xB3FC        ; KM SET DELAY: repeat period, start-up delay
+km_locks        = 0xB3FE        ; KM SET LOCKS: shift lock, caps lock
+vdu_off         = 0xB100        ; TXT VDU DISABLE: 1 = characters not printed
+bank_cfg        = 0xB101        ; KL BANK SWITCH: the RAM configuration
+tenv_tab        = 0xB400        ; 15 tone envelopes x 16 bytes
+rnd_seed        = 0xB4F0        ; REAL RND: 4-byte generator state
+rnd_last        = 0xB4F4        ;   the last random real (5 bytes)
+rom_sel         = 0xB500        ; the selected upper ROM (KL ROM SELECT)
+lp_word         = 0xB501        ; 2: KL LOW PCHL's low address
+FW_RAM          = 0xB100        ; firmware variables: &B100-&B8FF, zeroed at boot
+FW_RAM_END      = 0xB900
+HK              = 0xB900        ; high kernel jumpblock and its RAM routines
+HK_END          = 0xBB00
 JUMPBLOCK       = 0xBB00        ; 256 three-byte entries up to 0xBDFF
 
 ; channel block layout (IX offsets)
@@ -302,11 +316,48 @@ TXT_UNDRAW_CURSOR = 0xBDD0
 TXT_OUT_ACTION  = 0xBDD9
 KM_TEST_KEY_IND = 0xBDEE
 
-        .org    0x0000
-        di
+; ---- low kernel jumpblock (&0000-&003F) -------------------------------------
+; The same bytes are in the ROM and, copied at boot, in RAM, so each entry
+; works whether the lower ROM is enabled or not. Most of them go on into the
+; high kernel's RAM routines (see hk_rom).
+        .org    0x0000          ; RST 0 RESET ENTRY: lower ROM on, then boot
+        ld      bc, #0x7F89
+        out     (c), c
         jp      boot
+        .org    0x0008          ; RST 1 LOW JUMP
+        jp      hk_low_jump - hk_rom + HK
+        jp      hk_low_pchl - hk_rom + HK ; &000B KL LOW PCHL
+        push    bc              ; &000E PCBC INSTRUCTION
+        ret
+        .org    0x0010          ; RST 2 SIDE CALL: not provided (skips its
+        jp      hk_skip2 - hk_rom + HK  ;   inline address and returns)
+        ret                     ; &0013 KL SIDE PCHL: not provided
+        nop
+        nop
+        push    de              ; &0016 PCDE INSTRUCTION
+        ret
+        .org    0x0018          ; RST 3 FAR CALL: not provided
+        jp      hk_skip2 - hk_rom + HK
+        ret                     ; &001B KL FAR PCHL: not provided
+        nop
+        nop
+        jp      (hl)            ; &001E PCHL INSTRUCTION
+        nop
+        .org    0x0020          ; RST 4 RAM LAM: A = the RAM byte at HL
+        jp      hk_ram_lam - hk_rom + HK
+        ret                     ; &0023 KL FAR ICALL: not provided
+        .org    0x0028          ; RST 5 FIRM JUMP: not provided
+        jp      hk_skip2 - hk_rom + HK
+        .org    0x0030          ; RST 6 USER RESTART: free for the user
+        ret
+        .org    0x0038          ; RST 7 INTERRUPT ENTRY
+        jp      hk_irq - hk_rom + HK
+        ret                     ; &003B EXT INTERRUPT: free for the user
 
-        .org    0x0038          ; IM 1 interrupt, 300 times a second
+; The interrupt, 300 times a second, called by hk_irq with the lower ROM
+; enabled; hk_irq restores the ROM state and enables interrupts.
+        .org    0x0040
+irq_rom:
         push    af
         push    hl
         ld      hl, (time)
@@ -341,7 +392,6 @@ irq_out:
         pop     bc
         pop     hl
         pop     af
-        ei
         ret
 
         .org    0x0100
@@ -353,15 +403,18 @@ boot:
         out     (c), c
         ld      a, #0x89        ; mode 1, lower ROM on, upper ROM off
         call    set_config
-        ld      hl, #0xB800     ; firmware RAM to zero
-        ld      de, #0xB801
-        ld      bc, #0x02FF
+        ld      hl, #FW_RAM     ; firmware RAM to zero
+        ld      de, #FW_RAM + 1
+        ld      bc, #FW_RAM_END - FW_RAM - 1
         ld      (hl), #0
         ldir
-        ld      hl, #tenv_tab
-        ld      de, #tenv_tab + 1
-        ld      bc, #0x00FF
-        ld      (hl), #0
+        ld      hl, #0          ; the low kernel jumpblock: ROM to RAM
+        ld      de, #0
+        ld      bc, #0x0040
+        ldir
+        ld      hl, #hk_rom     ; the high kernel jumpblock and routines
+        ld      de, #HK
+        ld      bc, #hk_end - hk_rom
         ldir
         ld      a, #1
         ld      (gra_pen), a
@@ -415,7 +468,10 @@ init_now:
         call    install_jumpblock
         ei
         ; A foreground ROM in upper slot 0 (type byte 0 at &C000, entry JP at
-        ; &C006) takes over, with both ROMs enabled.
+        ; &C006) takes over as documented: upper ROM selected and enabled,
+        ; lower ROM disabled, SP = &C000, BC = the highest usable byte (&B0FF),
+        ; DE and HL = the lowest and highest bytes of the memory pool (&0040,
+        ; &ABFF; &AC00-&B0FF is left for the program's static variables).
         ld      bc, #0xDF00
         out     (c), c
         ld      a, #0x81        ; mode 1, lower and upper ROM on
@@ -425,7 +481,13 @@ init_now:
         jr      nz, no_upper
         ld      a, (0xC006)
         cp      #0xC3
-        jp      z, 0xC006
+        jr      nz, no_upper
+        ld      a, #0x85        ; mode 1, upper ROM on, lower ROM off
+        ld      (ga_config), a  ; (set from RAM by hk_enter)
+        ld      bc, #0xB0FF
+        ld      de, #0x0040
+        ld      hl, #0xABFF
+        jp      hk_enter - hk_rom + HK
 no_upper:
         ld      a, #0x89
         call    set_config
@@ -460,17 +522,32 @@ banner:
         .db     13, 10, 0
 
 ; ---- jumpblock -------------------------------------------------------------
+; The main jumpblock (&BB00-&BDCC) is made of LOW JUMPs (RST 1, then the
+; routine's address with bit 15 set: upper ROM disabled, lower ROM enabled,
+; the previous state restored when the routine returns). The indirections
+; (&BDCD-&BDF6) are plain JPs, as documented: the firmware calls them with
+; its lower ROM already enabled.
+JB_INDIR        = 0xBDCD
 install_jumpblock:
         ld      hl, #JUMPBLOCK
-        ld      b, #0           ; 256 entries
+        ld      b, #(JB_INDIR - JUMPBLOCK) / 3
 jb_fill:
+        ld      (hl), #0xCF     ; RST 1 unimplemented
+        inc     hl
+        ld      (hl), #<unimplemented
+        inc     hl
+        ld      (hl), #>(unimplemented + 0x8000)
+        inc     hl
+        djnz    jb_fill
+        ld      b, #(0xBE00 - JB_INDIR) / 3
+jb_fill2:
         ld      (hl), #0xC3     ; JP unimplemented
         inc     hl
         ld      (hl), #<unimplemented
         inc     hl
         ld      (hl), #>unimplemented
         inc     hl
-        djnz    jb_fill
+        djnz    jb_fill2
         ld      hl, #jb_table
 jb_set:
         ld      e, (hl)
@@ -479,16 +556,33 @@ jb_set:
         inc     hl
         ld      a, e
         or      d
-        ret     z
-        inc     de              ; skip the JP opcode
+        jr      z, jb_done
+        push    hl              ; carry set: an indirection, else a LOW JUMP
+        ld      hl, #-JB_INDIR
+        add     hl, de          ; no carry if DE < JB_INDIR
+        pop     hl
+        ld      c, #0x80
+        jr      nc, jb_low
+        ld      c, #0
+jb_low:
+        inc     de              ; skip the RST 1 / JP opcode
         ld      a, (hl)
         ld      (de), a
         inc     hl
         inc     de
         ld      a, (hl)
+        or      c
         ld      (de), a
         inc     hl
         jr      jb_set
+jb_done:
+        ; The envelope data blocks may lie in ROM: these two keep the upper ROM
+        ; as the caller has it.
+        ld      hl, #SOUND_AMPL_ENV + 2
+        res     7, (hl)
+        ld      hl, #SOUND_TONE_ENV + 2
+        res     7, (hl)
+        ret
 jb_table:
         .dw     KM_WAIT_CHAR, km_wait_char
         .dw     KM_READ_CHAR, km_read_char
@@ -2814,8 +2908,12 @@ ts_end:
         ret
 
 ; ---- gate array state -------------------------------------------------------
+; set_config runs in the lower ROM, so the lower ROM stays enabled whatever
+; A says (a caller may have switched it in without telling ga_config, as a
+; program calling an indirection directly must).
 set_config:                     ; A = mode/ROM byte (0x80 | flags | mode)
         push    bc
+        and     #0xFB
         ld      (ga_config), a
         ld      b, #0x7F
         out     (c), a
@@ -5385,6 +5483,325 @@ rd_cmp:
         pop     af
         scf
         ret
+
+hk_rom:
+        jp      hk_u_rom_enable - hk_rom + HK   ; &B900 KL U ROM ENABLE
+        jp      hk_u_rom_disable - hk_rom + HK  ; &B903 KL U ROM DISABLE
+        jp      hk_l_rom_enable - hk_rom + HK   ; &B906 KL L ROM ENABLE
+        jp      hk_l_rom_disable - hk_rom + HK  ; &B909 KL L ROM DISABLE
+        jp      hk_rom_restore - hk_rom + HK    ; &B90C KL ROM RESTORE
+        jp      hk_rom_select - hk_rom + HK     ; &B90F KL ROM SELECT
+        jp      hk_curr_selection - hk_rom + HK ; &B912 KL CURR SELECTION
+        jp      hk_probe_rom - hk_rom + HK      ; &B915 KL PROBE ROM
+        jp      hk_rom_deselect - hk_rom + HK   ; &B918 KL ROM DESELECT
+        jp      hk_ldir - hk_rom + HK           ; &B91B KL LDIR
+        jp      hk_lddr - hk_rom + HK           ; &B91E KL LDDR
+        jp      hk_poll_sync - hk_rom + HK      ; &B921 KL POLL SYNCHRONOUS
+        ret                             ; &B924, &B927: no entries 12 and 13
+        nop
+        nop
+        ret
+        nop
+        nop
+        jp      hk_scan_needed - hk_rom + HK    ; &B92A KL SCAN NEEDED
+
+; KL U ROM ENABLE / DISABLE, KL L ROM ENABLE / DISABLE: A = previous state.
+hk_u_rom_enable:
+        push    bc
+        ld      bc, #0x00F7     ; new = (old AND C) OR B
+        jr      hk_state
+hk_u_rom_disable:
+        push    bc
+        ld      bc, #0x08FF
+        jr      hk_state
+hk_l_rom_enable:
+        push    bc
+        ld      bc, #0x00FB
+        jr      hk_state
+hk_l_rom_disable:
+        push    bc
+        ld      bc, #0x04FF
+hk_state:
+        di
+        ld      a, (ga_config)
+        push    af
+        and     c
+        or      b
+hk_set_pop:                     ; set the gate array to A; pop AF, BC; EI
+        ld      (ga_config), a
+        ld      b, #0x7F
+        out     (c), a
+        pop     af
+        pop     bc
+        ei
+        ret
+
+hk_off:                         ; both ROMs off; A = the old state (BC kept)
+        push    bc
+        di
+        ld      a, (ga_config)
+        push    af
+        or      #0x0C
+        jr      hk_set_pop
+
+; KL ROM RESTORE: A = a state returned by the entries above (AF corrupt;
+; BC kept).
+hk_rom_restore:
+        push    bc
+        push    af
+        di
+hk_restore_ab:                  ; take the ROM bits of A into the gate array
+        and     #0x0C
+        ld      b, a
+        ld      a, (ga_config)
+        and     #0xF3
+        or      b
+        jr      hk_set_pop
+
+; KL ROM SELECT: C = ROM to select and enable; C = previous selection,
+; B = previous state (AF corrupt).
+hk_rom_select:
+        di
+        ld      a, (rom_sel)
+        push    af
+        ld      a, c
+        ld      (rom_sel), a
+        ld      b, #0xDF
+        out     (c), c
+        ld      a, (ga_config)
+        push    af
+        and     #0xF7
+        ld      (ga_config), a
+        ld      b, #0x7F
+        out     (c), a
+        pop     af
+        ld      b, a
+        pop     af
+        ld      c, a
+        ei
+        ret
+
+; KL CURR SELECTION: A = the selected upper ROM.
+hk_curr_selection:
+        ld      a, (rom_sel)
+        ret
+
+; KL PROBE ROM: C = ROM; A = its class, L = mark, H = version (B, F corrupt).
+hk_probe_rom:
+        push    de
+        ld      e, c
+        call    hk_rom_select - hk_rom + HK
+        ld      a, (0xC000)
+        ld      hl, (0xC001)
+        push    af
+        call    hk_rom_deselect - hk_rom + HK
+        pop     af
+        ld      c, e
+        pop     de
+        ret
+
+; KL ROM DESELECT: C = ROM to select again, B = state to restore; C = the ROM
+; that was selected (B corrupt, A and flags kept).
+hk_rom_deselect:
+        push    af
+        di
+        ld      a, (rom_sel)
+        push    af
+        ld      a, c
+        ld      (rom_sel), a
+        ld      a, b
+        ld      b, #0xDF
+        out     (c), c
+        and     #0x0C
+        ld      b, a
+        ld      a, (ga_config)
+        and     #0xF3
+        or      b
+        ld      (ga_config), a
+        ld      b, #0x7F
+        out     (c), a
+        pop     af
+        ld      c, a
+        pop     af
+        ei
+        ret
+
+; KL LDIR / KL LDDR with both ROMs disabled; F, BC, DE, HL as the
+; instruction leaves them, A kept.
+hk_ldir:
+        push    af
+        call    hk_off - hk_rom + HK
+        ldir
+        jr      hk_ld_end
+hk_lddr:
+        push    af
+        call    hk_off - hk_rom + HK
+        lddr
+hk_ld_end:
+        push    af              ; A = the old state, F from the block move
+        call    hk_rom_restore - hk_rom + HK
+        pop     af
+        ex      (sp), hl        ; H = the caller's A, (sp) = HL
+        ld      a, h
+        pop     hl
+        ret
+
+; KL POLL SYNCHRONOUS: carry set if a synchronous event of higher priority is
+; pending. This firmware has no synchronous event queue: carry false.
+hk_poll_sync:
+        or      a
+        ret
+
+; KL SCAN NEEDED: the next ticker interrupt scans the keyboard (AF, HL corrupt).
+hk_scan_needed:
+        ld      hl, #kb_div
+        ld      (hl), #1
+        ret
+
+; RST 1 LOW JUMP: jump to the inline low address (bit 15 set: upper ROM off,
+; bit 14 set: lower ROM off, bits 13-0 the address); the ROM state is
+; restored when the routine returns (4 bytes on the stack). KL LOW PCHL: the
+; same with the low address in HL. Interrupts are enabled.
+hk_low_pchl:
+        di
+        ld      (lp_word), hl
+        push    hl
+        ld      hl, #lp_word
+        ex      (sp), hl        ; as if lp_word were the inline address
+        jr      hk_lj
+hk_low_jump:
+        di
+hk_lj:                          ; stack: pointer to the low address, return
+        dec     sp
+        dec     sp
+        dec     sp
+        dec     sp
+        push    hl
+        push    de
+        push    bc
+        push    af              ; AF BC DE HL, target, restore, state, return
+        ld      hl, #12
+        add     hl, sp
+        ld      e, (hl)
+        inc     hl
+        ld      d, (hl)         ; DE -> the low address
+        ld      a, (ga_config)
+        ld      (hl), #0
+        dec     hl
+        ld      (hl), a         ; the state to restore
+        dec     hl
+        ld      (hl), #>(hk_lj_ret - hk_rom + HK)
+        dec     hl
+        ld      (hl), #<(hk_lj_ret - hk_rom + HK)
+        ex      de, hl
+        ld      c, (hl)
+        inc     hl
+        ld      b, (hl)         ; BC = the low address
+        ex      de, hl
+        dec     hl
+        ld      a, b
+        and     #0x3F
+        ld      (hl), a
+        dec     hl
+        ld      (hl), c         ; the target
+        ld      a, b
+        rrca
+        rrca
+        rrca
+        rrca
+        and     #0x0C           ; U, L -> gate array bits 3, 2
+        ld      b, a
+        ld      a, (ga_config)
+        and     #0xF3
+        or      b
+        ld      (ga_config), a
+        ld      b, #0x7F
+        out     (c), a
+        pop     af
+        pop     bc
+        pop     de
+        pop     hl
+        ei
+        ret                     ; to the target
+hk_lj_ret:                      ; the target returns here: stack: state, return
+        di
+        ex      (sp), hl        ; L = the state, (sp) = HL
+        push    bc
+        push    af
+        ld      a, l
+        and     #0x0C
+        ld      b, a
+        ld      a, (ga_config)
+        and     #0xF3
+        or      b
+        ld      (ga_config), a
+        ld      b, #0x7F
+        out     (c), a
+        pop     af
+        pop     bc
+        pop     hl
+        ei
+        ret
+
+; RST 4 RAM LAM: A = the RAM byte at HL, whatever the ROM state.
+hk_ram_lam:
+        push    bc
+        push    de
+        di
+        ld      a, (ga_config)
+        ld      d, a
+        or      #0x0C
+        ld      b, #0x7F
+        out     (c), a
+        ld      e, (hl)
+        out     (c), d
+        ld      a, e
+        pop     de
+        pop     bc
+        ei
+        ret
+
+; Restarts that are not provided (SIDE CALL, FAR CALL, FIRM JUMP): step over
+; the inline address and return.
+hk_skip2:
+        ex      (sp), hl
+        inc     hl
+        inc     hl
+        ex      (sp), hl
+        ret
+
+; RST 7: the interrupt, with the lower ROM enabled while the firmware's
+; handler runs; the ROM state is restored afterwards.
+hk_irq:
+        push    af
+        push    bc
+        ld      a, (ga_config)
+        push    af
+        and     #0xFB
+        ld      (ga_config), a
+        ld      b, #0x7F
+        out     (c), a
+        call    irq_rom
+        pop     af
+        ld      (ga_config), a
+        ld      b, #0x7F
+        out     (c), a
+        pop     bc
+        pop     af
+        ei
+        ret
+
+; Boot: enter the foreground ROM at &C006 in the ROM state set in ga_config
+; (BC, DE, HL pass through).
+hk_enter:
+        push    bc
+        ld      a, (ga_config)
+        ld      b, #0x7F
+        out     (c), a
+        pop     bc
+        ei
+        jp      0xC006
+hk_end:
 
 ; Firmware colour numbers 0..26 to gate-array hardware colour numbers, as
 ; listed in the published colour table.
