@@ -154,37 +154,50 @@ add_both:
         ld      h, a
         ld      a, (fx_exp)
         sub     h                       ; A = alignment shift
-        ld      l, #0                   ; L = round bit
-        cp      #33
+        ; the small mantissa shifted right into BCDE and a guard byte L; a
+        ; bit shifted out below L sets L's lowest bit (sticky), so the sum
+        ; or difference rounds correctly (to nearest, ties to even)
+        ld      hl, #0                  ; L = guard, H = sticky
+        cp      #41
         jr      c, 2$
-        ld      bc, #0
+        ld      bc, #0                  ; far below: only the sticky bit
         ld      d, b
         ld      e, b
+        inc     l
         jr      add_aligned
 2$:     or      a
         jr      z, add_aligned
-3$:     cp      #9
+3$:     cp      #8
         jr      c, 4$
+        ld      h, l                    ; a whole byte (H: what drops out)
+        ld      l, e
         ld      e, d
         ld      d, c
         ld      c, b
         ld      b, #0
         sub     #8
-        jr      3$
+        jr      nz, 3$
+        jr      10$
 4$:     srl     b
         rr      c
         rr      d
         rr      e
-        dec     a
+        rr      l
+        jr      nc, 11$
+        set     0, h
+11$:    dec     a
         jr      nz, 4$
-        rl      l                       ; last bit shifted out
+10$:    ld      a, h
+        or      a
+        jr      z, add_aligned
+        set     0, l                    ; sticky
 add_aligned:
         ld      a, (fx_sb)
         ld      h, a
         ld      a, (fx_ss)
         xor     h
         jr      nz, add_sub
-        ; ---- same signs: BCDE += wa
+        ; ---- same signs: BCDE.L += wa
         ld      a, (fx_wa)
         add     a, e
         ld      e, a
@@ -197,39 +210,26 @@ add_aligned:
         ld      a, (fx_wa+3)
         adc     a, b
         ld      b, a
-        jr      nc, 5$
+        jp      nc, add_round
         rr      b
         rr      c
         rr      d
         rr      e
-        ld      a, #0
-        rla
-        ld      l, a
-        ld      a, (fx_exp)
+        rr      l
+        jr      nc, 5$
+        set     0, l                    ; (sticky)
+5$:     ld      a, (fx_exp)
         inc     a
         jp      z, mx_ovf
         ld      (fx_exp), a
-5$:     ld      a, l
-        or      a
-        jr      z, add_store
-        inc     e
-        jr      nz, add_store
-        inc     d
-        jr      nz, add_store
-        inc     c
-        jr      nz, add_store
-        inc     b
-        jr      nz, add_store
-        ld      b, #0x80
-        ld      a, (fx_exp)
-        inc     a
-        jp      z, mx_ovf
-        ld      (fx_exp), a
-        jr      add_store
+        jp      add_round
 add_sub:
-        ; ---- different signs: BCDE = wa - BCDE
+        ; ---- different signs: BCDE.L = wa.0 - BCDE.L
+        xor     a
+        sub     l
+        ld      l, a
         ld      a, (fx_wa)
-        sub     e
+        sbc     a, e
         ld      e, a
         ld      a, (fx_wa+1)
         sbc     a, d
@@ -241,7 +241,7 @@ add_sub:
         sbc     a, b
         ld      b, a
         jr      nc, 6$
-        xor     a
+        xor     a                       ; (equal exponents: L is 0)
         sub     e
         ld      e, a
         ld      a, #0
@@ -259,7 +259,8 @@ add_sub:
         or      c
         or      d
         or      e
-        jr      z, mx_zero
+        or      l
+        jp      z, mx_zero
         ld      a, (fx_exp)
         ld      h, a
 7$:     ld      a, b
@@ -268,23 +269,45 @@ add_sub:
         ld      b, c
         ld      c, d
         ld      d, e
-        ld      e, #0
+        ld      e, l
+        ld      l, #0
         ld      a, h
         sub     #8
-        jr      c, mx_zero
-        jr      z, mx_zero
+        jp      c, mx_zero
+        jp      z, mx_zero
         ld      h, a
         jr      7$
 8$:     bit     7, b
         jr      nz, 9$
-        sla     e
+        sla     l
+        rl      e
         rl      d
         rl      c
         rl      b
         dec     h
-        jr      z, mx_zero
+        jp      z, mx_zero
         jr      8$
 9$:     ld      a, h
+        ld      (fx_exp), a
+add_round:                              ; BCDE normalised, L the bits below
+        ld      a, l
+        cp      #0x80
+        jr      c, add_store            ; below half: as it is
+        jr      nz, 12$
+        bit     0, e                    ; a tie: to even
+        jr      z, add_store
+12$:    inc     e
+        jr      nz, add_store
+        inc     d
+        jr      nz, add_store
+        inc     c
+        jr      nz, add_store
+        inc     b
+        jr      nz, add_store
+        ld      b, #0x80
+        ld      a, (fx_exp)
+        inc     a
+        jp      z, mx_ovf
         ld      (fx_exp), a
 add_store:
         pop     hl
@@ -436,6 +459,8 @@ f_mul:
         exx
         pop     de                      ; DE' = multiplicand low
         ld      hl, #0                  ; HL' = acc low
+        ld      b, h                    ; C' = the bits shifted out below
+        ld      c, h                    ;   (guard), B' non-zero if any below it
         exx
         ld      hl, #0                  ; HL = acc high
         ; skip low multiplier bytes that are zero (acc stays 0)
@@ -456,23 +481,30 @@ m1:     call    mulbyte
 m2:     call    mulbyte
 m3:     ld      a, (fx_wb+3)
         call    mulbyte
-        ld      a, #0
-        rla                             ; A = first discarded bit
-        ld      c, a
         ld      de, (fx_e16)
         bit     7, h
         jr      nz, 1$
-        rra                             ; carry = that bit
-        exx
+        exx                             ; normalise: one bit up, the top
+        sla     c                       ;   guard bit shifted in
         adc     hl, hl
         exx
-        adc     hl, hl                  ; normalise, shifting it in
-        ld      c, #0
+        adc     hl, hl
         dec     de
-1$:     ld      a, c
+1$:     exx                             ; round to nearest, ties to even
+        ld      a, b
         or      a
-        jr      z, 2$
+        jr      z, 3$
+        set     0, c                    ; (sticky)
+3$:     ld      a, c
         exx
+        cp      #0x80
+        jr      c, 2$
+        jr      nz, 4$
+        exx
+        bit     0, l
+        exx
+        jr      z, 2$
+4$:     exx
         ld      bc, #1
         add     hl, bc
         exx
@@ -511,7 +543,10 @@ mulbyte:
         exx
         rr      h
         rr      l
-        exx
+        rr      c                       ; into the guard byte; what drops
+        jr      nc, 3$                  ;   out of it is counted in B'
+        inc     b
+3$:     exx
         dec     c
         jr      nz, 1$
         ret

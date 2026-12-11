@@ -110,6 +110,11 @@ lrev            = 0xB830        ; line drawing: 1 while the first segment of a
 lend            = 0xB831        ; 1: leave out the point lex, ley (the start)
 lex             = 0xB832        ; 2
 ley             = 0xB834        ; 2
+lf_xv           = 0xB852        ; 3: JP to the step in x (fast lines; after
+lf_yv           = 0xB855        ; 3: JP to the step in y    out_name, fh_room)
+lf_pv           = 0xB858        ; 3: JP to the write mode's point routine
+lf_cnt          = 0xB85B        ; 2: points left after this one
+lf_t            = 0xB85D        ; 2: the minor axis's threshold
 ctl_table       = 0xB7C0        ; 96: the control code table (TXT GET CONTROLS)
 roll_tab        = 0xB820        ; 8: each stream's roll count (TXT GET CURSOR)
 snd_ch          = 0xB180        ; 3 channel blocks of CH_SIZE bytes
@@ -3833,6 +3838,8 @@ line_bres:
 1$:     ld      a, #0xC3        ; JP, in RAM at gl_vec
         ld      (gl_vec), a
         ld      (gl_vec + 1), hl
+        call    lf_try          ; inside the window: the fast way
+        ret     nc
 gl_loop:
         ld      hl, (lx0)
         ld      de, (lx1)
@@ -3898,6 +3905,263 @@ gra_done:
         pop     de
         pop     bc
         pop     af
+        ret
+
+; The fast way for a line segment with both ends inside the graphics window
+; (so every point is): the same Bresenham steps as gl_loop, but the screen
+; address and pixel mask are carried from point to point (px_next, px_prev,
+; scr_next_line, scr_prev_line) instead of worked out for each, and the
+; write mode's routine is chosen once. Carry true if not taken.
+lf_try:
+        ld      hl, (ldy)       ; DE = |dy|
+        ex      de, hl
+        ld      hl, #0
+        or      a
+        sbc     hl, de
+        ex      de, hl
+        ld      hl, (ldx)
+        call    lt_s            ; carry: dx < |dy|, y the longer axis
+        push    af
+        jr      nc, 4$
+        ex      de, hl
+4$:     ld      (lf_cnt), hl    ; points after the first: the longer side
+        ld      a, h            ; a single point: the other way is as quick
+        or      a
+        jr      nz, 7$
+        ld      a, l
+        cp      #1
+        jr      nc, 7$
+        pop     af
+        scf
+        ret
+7$:     pop     af
+        jr      c, 5$
+        ld      hl, (ldx)       ; x the longer: y steps when 2 err <= dx,
+        sra     h               ;   err <= dx / 2: err - (dx / 2 + 1) < 0
+        rr      l
+        inc     hl
+        ld      bc, #lf_xmaj
+        jr      6$
+5$:     ld      hl, (lf_cnt)    ; y the longer: x steps when 2 err >= dy,
+        ex      de, hl          ;   err >= -(|dy| / 2)
+        srl     d
+        rr      e
+        ld      hl, #0
+        or      a
+        sbc     hl, de
+        ld      bc, #lf_ymaj
+6$:     ld      (lf_t), hl
+        push    bc              ; (the loop, entered with RET)
+        ld      de, (lx0)       ; both ends inside the graphics window
+        ld      hl, (ly0)
+        call    pt_in
+        jr      c, 8$
+        ld      de, (lx1)
+        ld      hl, (ly1)
+        call    pt_in
+        jr      nc, 9$
+8$:     pop     bc
+        ret
+9$:     call    mode_masks
+        ld      a, #0xC3
+        ld      (lf_xv), a
+        ld      (lf_yv), a
+        ld      (lf_pv), a
+        ld      hl, #px_next    ; x: right or left
+        ld      a, (lsx + 1)
+        rla
+        jr      nc, 1$
+        ld      hl, #px_prev
+1$:     ld      (lf_xv + 1), hl
+        ld      hl, #scr_prev_line      ; y: up or down the screen
+        ld      a, (lsy + 1)
+        rla
+        jr      nc, 2$
+        ld      hl, #scr_next_line
+2$:     ld      (lf_yv + 1), hl
+        ld      a, (gra_access) ; the write mode's point routine
+        add     a, a
+        ld      hl, #pf_modes
+        call    add_hl_a
+        ld      a, (hl)
+        inc     hl
+        ld      h, (hl)
+        ld      l, a
+        ld      (lf_pv + 1), hl
+        ld      a, (lskip)      ; every point in the pen: straight to it
+        ld      hl, #lmask_n
+        or      (hl)
+        ld      hl, (lf_pv + 1)
+        jr      z, 3$
+        ld      a, (gra_paper)  ; else through the mask (and the first
+        call    pen_byte        ;   point), with the paper for its 0 bits
+        ld      (fill_bgb), a   ;   (fill_bgb is free while a line is drawn)
+        ld      hl, #pf_gen
+3$:     ld      (gl_vec + 1), hl
+        ld      a, (gra_pen)
+        call    pen_byte
+        push    af
+        call    px_raw          ; HL, C: the first point
+        pop     af
+        ld      b, a            ; B: the pen in every pixel of a byte
+        ld      de, (lerr)      ; DE: err
+        ret                     ; to the loop
+; x the longer axis: x steps every time
+lf_xmaj:
+        ld      a, (lf_cnt)     ; points left: none, the last
+        sub     #1
+        ld      (lf_cnt), a
+        jr      nc, 1$
+        ld      a, (lf_cnt + 1)
+        sub     #1
+        ld      (lf_cnt + 1), a
+        jr      c, lf_last
+1$:     call    gl_vec
+        push    hl              ; the screen address
+        ex      de, hl          ; HL = err
+        push    hl
+        ld      de, (lf_t)
+        or      a
+        sbc     hl, de          ; negative: a step in y
+        pop     hl
+        ld      de, (ldy)
+        add     hl, de
+        jp      p, 2$
+        ld      de, (ldx)
+        add     hl, de
+        ex      de, hl
+        pop     hl
+        call    lf_yv
+        jr      3$
+2$:     ex      de, hl
+        pop     hl
+3$:     call    lf_xv
+        jr      lf_xmaj
+; y the longer axis: y steps every time
+lf_ymaj:
+        ld      a, (lf_cnt)
+        sub     #1
+        ld      (lf_cnt), a
+        jr      nc, 1$
+        ld      a, (lf_cnt + 1)
+        sub     #1
+        ld      (lf_cnt + 1), a
+        jr      c, lf_last
+1$:     call    gl_vec
+        push    hl              ; the screen address
+        ex      de, hl          ; HL = err
+        push    hl
+        ld      de, (lf_t)
+        or      a
+        sbc     hl, de          ; not negative: a step in x
+        pop     hl
+        ld      de, (ldx)
+        add     hl, de
+        jp      m, 2$
+        ld      de, (ldy)
+        add     hl, de
+        ex      de, hl
+        pop     hl
+        call    lf_xv
+        jr      3$
+2$:     ex      de, hl
+        pop     hl
+3$:     call    lf_yv
+        jr      lf_ymaj
+lf_last:                        ; the last point: left out if it is where a
+        ld      a, (lend)       ;   line drawn from its far end started and
+        or      a               ;   GRA SET FIRST says so
+        jr      z, 5$
+        push    hl
+        ld      hl, (lex)
+        ld      de, (lx1)
+        or      a
+        sbc     hl, de
+        jr      nz, 6$
+        ld      hl, (ley)
+        ld      de, (ly1)
+        or      a
+        sbc     hl, de
+6$:     pop     hl
+        jr      z, 7$
+5$:     call    gl_vec
+7$:     ld      hl, (lx1)       ; the segment's end is the current point
+        ld      (lx0), hl
+        ld      hl, (ly1)
+        ld      (ly0), hl
+        or      a
+        ret
+; DE = x, HL = y (pixels) -> carry true if outside the graphics window
+pt_in:
+        push    hl
+        ex      de, hl
+        ld      de, (gw_l)
+        call    lt_s
+        jr      c, 1$
+        ex      de, hl
+        ld      hl, (gw_r)
+        call    lt_s
+        jr      c, 1$
+        pop     hl
+        ld      de, (gw_b)
+        call    lt_s
+        ret     c
+        ex      de, hl
+        ld      hl, (gw_t)
+        jp      lt_s
+1$:     pop     hl
+        scf
+        ret
+; the point routines: HL = the byte, C = the pixel's mask, B = the pen in
+; every pixel; A corrupt, the rest kept
+pf_modes:
+        .dw     pf_fill, pf_xor, pf_and, pf_or
+pf_fill:
+        ld      a, (hl)
+        xor     b
+        and     c
+        xor     (hl)
+        ld      (hl), a
+        ret
+pf_xor:
+        ld      a, b
+        and     c
+        xor     (hl)
+        ld      (hl), a
+        ret
+pf_and:
+        ld      a, c
+        cpl
+        or      b
+        and     (hl)
+        ld      (hl), a
+        ret
+pf_or:
+        ld      a, b
+        and     c
+        or      (hl)
+        ld      (hl), a
+        ret
+; with the line mask or the first point left out (as line_px)
+pf_gen:
+        ld      a, (lskip)
+        or      a
+        jr      z, 1$
+        xor     a
+        ld      (lskip), a
+        ret
+1$:     ld      a, (lmask_n)
+        rlca
+        ld      (lmask_n), a
+        jp      nc, lf_pv       ; a 1 in the mask: the pen
+        ld      a, (gra_back)   ; a 0: the paper, unless transparent
+        or      a
+        ret     nz
+        push    bc
+        ld      a, (fill_bgb)
+        ld      b, a
+        call    lf_pv
+        pop     bc
         ret
 
 ; DE = user x, HL = user y (relative to the origin) -> DE, HL = pixel x,
