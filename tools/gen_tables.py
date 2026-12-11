@@ -145,11 +145,14 @@ fact = math.factorial
 half_pi = PI / 2
 pio2_hi = Fraction(round(half_pi * 2 ** 19), 2 ** 19)
 ln2_hi = Fraction(round(LN2 * 2 ** 20), 2 ** 20)
+LG2 = LN2 / LN10                                 # log10 2
+lg2_hi = Fraction(round(LG2 * 2 ** 20), 2 ** 20)
 MCONSTS = [
     ('c_one', [1]), ('c_half', [Fraction(1, 2)]),
     ('c_pow10', [10 ** (2 ** k) for k in range(6)]),          # 10, 100, 1e4 .. 1e32
     ('c_trigred', [2 / PI, pio2_hi, half_pi - pio2_hi]),     # 2/pi, pi/2 high, rest
     ('c_expred', [1 / LN2, ln2_hi, LN2 - ln2_hi]),           # 1/ln 2, ln 2 high, rest
+    ('c_lg2red', [lg2_hi, LG2 - lg2_hi]),                   # log10 2 high, rest
     ('c_ln2', [LN2]), ('c_log10e', [1 / LN10]), ('c_sqrt_half', [SQRT_HALF]),
     ('c_pi180', [PI / 180]), ('c_180pi', [180 / PI]),
     ('c_sin', [Fraction((-1) ** k, fact(2 * k + 1)) for k in (5, 4, 3, 2, 1)]),

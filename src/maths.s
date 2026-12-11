@@ -495,7 +495,14 @@ m_scale:
         jp      p, f_mul
         jp      f_div
 
-; SQR: Newton's iteration from a guess with half the exponent.
+; SQR: correctly rounded. With x = m 2^(e-32) (m the 32-bit mantissa), the
+; root's mantissa is the integer square root of N = m 2^32 (e even) or m 2^31
+; (e odd), worked out a bit at a time with its remainder; rounded up if the
+; remainder exceeds the root (then N lies above (root + 1/2)^2).
+SQ_N    = M_B                   ; 8: N, shifted out at the top into SQ_REM
+SQ_REM  = M_B + 8               ; 5: the remainder
+SQ_ROOT = M_E                   ; 4: the root
+SQ_T    = M_F                   ; 5: 4 root + 1
 m_sqr:
         ld      a, (M_A + 4)
         or      a
@@ -503,29 +510,122 @@ m_sqr:
         ld      a, (M_A + 3)
         or      a
         jp      m, m_err
-        call    m_run
-        .db     1, 1, 0
-        .db     1, 2, 0
-        .db     0
-        ld      a, (M_A + 4)
-        sub     #128
-        sra     a
-        add     a, #128
-        ld      (M_C + 4), a
-        ld      b, #5
-1$:     push    bc
-        call    m_run
-        .db     1, 3, 1
-        .db     5, 3, 2
-        .db     2, 2, 3
-        .db     0
-        ld      hl, #M_C + 4
-        dec     (hl)
-        pop     bc
+        ld      hl, #SQ_N       ; N, the remainder, the root: 0
+        ld      b, #SQ_ROOT + 4 - SQ_N
+1$:     ld      (hl), #0
+        inc     hl
         djnz    1$
-        call    m_run
-        .db     1, 0, 2
-        .db     0
+        ld      hl, #M_A        ; N's top half: the mantissa
+        ld      de, #SQ_N + 4
+        ld      bc, #4
+        ldir
+        ld      hl, #SQ_N + 7
+        set     7, (hl)
+        ld      a, (M_A + 4)    ; the root's exponent: (E + odd) / 2 + 64
+        bit     0, a
+        jr      z, 2$
+        ld      b, #8           ; e odd: N / 2
+        or      a
+3$:     rr      (hl)
+        dec     hl
+        djnz    3$
+        add     a, #1
+2$:     rra
+        add     a, #64
+        ld      (M_A + 4), a
+        ld      b, #32
+4$:     push    bc
+        call    sq_shl          ; two more bits of N into the remainder
+        call    sq_shl
+        ld      hl, #SQ_ROOT    ; T = 4 root + 1
+        ld      de, #SQ_T
+        ld      bc, #4
+        ldir
+        xor     a
+        ld      (de), a
+        call    sq_t2
+        call    sq_t2
+        ld      hl, #SQ_T
+        set     0, (hl)
+        ld      hl, #SQ_REM     ; remainder - T
+        ld      de, #SQ_T
+        ld      b, #5
+        or      a
+5$:     ld      a, (de)
+        ld      c, a
+        ld      a, (hl)
+        sbc     a, c
+        ld      (hl), a
+        inc     hl
+        inc     de
+        djnz    5$
+        jr      nc, 7$          ; it fits: a 1 in the root
+        ld      hl, #SQ_REM     ; it does not: put it back, a 0
+        ld      de, #SQ_T
+        ld      b, #5
+        or      a
+6$:     ld      a, (de)
+        adc     a, (hl)
+        ld      (hl), a
+        inc     hl
+        inc     de
+        djnz    6$
+        or      a
+        jr      8$
+7$:     scf
+8$:     ld      hl, #SQ_ROOT
+        ld      b, #4
+9$:     rl      (hl)
+        inc     hl
+        djnz    9$
+        pop     bc
+        djnz    4$
+        ld      hl, #SQ_REM     ; remainder - root - 1: no borrow, round up
+        ld      de, #SQ_ROOT
+        ld      b, #4
+        scf
+10$:    ld      a, (de)
+        ld      c, a
+        ld      a, (hl)
+        sbc     a, c
+        inc     hl
+        inc     de
+        djnz    10$
+        ld      a, (hl)
+        sbc     a, #0
+        jr      c, 12$
+        ld      hl, #SQ_ROOT
+        ld      b, #4
+11$:    inc     (hl)
+        jr      nz, 12$
+        inc     hl
+        djnz    11$
+        ld      hl, #SQ_ROOT + 3        ; 2^32: 2^31, one more in the exponent
+        ld      (hl), #0x80
+        ld      hl, #M_A + 4
+        inc     (hl)
+12$:    ld      hl, #SQ_ROOT
+        ld      de, #M_A
+        ld      bc, #4
+        ldir
+        ld      hl, #M_A + 3
+        res     7, (hl)
+        ret
+sq_shl:                         ; N and the remainder (13 bytes) one bit up
+        ld      hl, #SQ_N
+        ld      b, #13
+        or      a
+1$:     rl      (hl)
+        inc     hl
+        djnz    1$
+        ret
+sq_t2:                          ; T one bit up
+        ld      hl, #SQ_T
+        ld      b, #5
+        or      a
+1$:     rl      (hl)
+        inc     hl
+        djnz    1$
         ret
 
 ; M_A minus the nearest multiple k of a constant: HL -> 3 reals (1/c, c's
@@ -747,12 +847,29 @@ m_ovf:                          ; the largest real, positive
 ; LOG: x = m 2^e with m in [sqrt(1/2), sqrt 2); ln m = 2 atanh z, z =
 ; (m - 1) / (m + 1); ln x = ln m + e ln 2.
 m_log:
+        call    m_logs
+        ret     nz
+        call    m_run           ; + k ln 2: its short high part (exact in
+        .db     1, 4, 3         ;   the product) after the rest
+        .db     4, 3, 0x80 + (c_expred + 10 - c_one) / 5
+        .db     2, 2, 3
+        .db     4, 4, 0x80 + (c_expred + 5 - c_one) / 5
+        .db     2, 2, 4
+        .db     1, 0, 2
+        .db     0
+        ret
+; M_C = ln m (the series), M_D = e; NZ after an error
+m_logs:
         ld      a, (M_A + 4)
         or      a
-        jp      z, m_err
+        jr      z, 9$
         ld      a, (M_A + 3)
         or      a
-        jp      m, m_err
+        jp      p, 8$
+9$:     call    m_err           ; (A = 1: NZ)
+        or      a
+        ret
+8$:
         ld      a, (M_A + 4)
         sub     #128
         ld      e, a
@@ -794,17 +911,21 @@ m_log:
         ld      de, (m_k)
         ld      hl, #M_D
         call    m_froms16
-        call    m_run
-        .db     4, 3, 0x80 + (c_ln2 - c_one) / 5
-        .db     2, 2, 3
-        .db     1, 0, 2
-        .db     0
+        xor     a               ; Z: no error
         ret
 
+; LOG10: ln m log10 e + e log10 2, log10 2 in two parts as ln 2 above.
 m_log10:
-        call    m_log
+        call    m_logs
+        ret     nz
         call    m_run
-        .db     4, 0, 0x80 + (c_log10e - c_one) / 5
+        .db     4, 2, 0x80 + (c_log10e - c_one) / 5
+        .db     1, 4, 3
+        .db     4, 3, 0x80 + (c_lg2red + 5 - c_one) / 5
+        .db     2, 2, 3
+        .db     4, 4, 0x80 + (c_lg2red - c_one) / 5
+        .db     2, 2, 4
+        .db     1, 0, 2
         .db     0
         ret
 

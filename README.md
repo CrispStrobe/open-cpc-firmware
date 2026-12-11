@@ -86,7 +86,9 @@ Milestone 3:
 - graphics in every mode in user coordinates (640x400, relative to a
   graphics origin, GRA SET ORIGIN): points, Bresenham lines (drawn from the
   end with the smaller coordinate along the longer axis, so a line is the
-  same points given either way round; the line mask starts there; 0 bits
+  same points given either way round; a line inside the graphics window
+  steps its screen address and pixel mask from point to point, faster than
+  the original; the line mask starts there; 0 bits
   of the mask plot the graphics paper unless the background is
   transparent), GRA TEST, absolute and relative; a graphics window (GRA WIN WIDTH, widened to whole
   screen bytes, and GRA WIN HEIGHT) that clips everything drawn, where
@@ -155,9 +157,13 @@ Milestone 3:
   5-byte real; errors return carry false. The arithmetic core comes from
   CrispBASIC Compact (same author, BSD-3); the functions use argument
   reduction and short series with constants generated from exact values
-  (`tools/gen_tables.py`). Results agree with the exact values to within
-  about 3 units in the last place (the original's are within about 30;
-  `docs/CONFORMANCE.md` lists both)
+  (`tools/gen_tables.py`). REAL ADD / REVERSE SUB / MULT / DIV and REAL SQR
+  are correctly rounded (to nearest, ties to even: a guard byte and a sticky
+  bit in the sum and the product, an exact integer square root); the
+  functions carry no systematic bias and agree with the exact values to
+  within about 1 unit in the last place (POWER, through exp(y ln x), to
+  within a few; the original's are within about 30; `docs/CONFORMANCE.md`
+  lists both)
 - in the extension ROM: key expansions (KM SET / GET EXPAND, KM EXP BUFFER
   with the default strings of Appendix IV in a 107-byte buffer; the lower
   ROM's KM READ CHAR and KM WAIT CHAR then give an expansion token's string a

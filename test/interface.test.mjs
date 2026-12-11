@@ -129,3 +129,80 @@ test('a headerless file of whole 128-byte records ends with &0F', async () => {
     assert.equal(r[0].carry, 1);
     assert.equal(s.peek(0x5FF0), 0x0F, 'the hard end of the file');
 });
+
+// exact 5-byte reals for the arithmetic checks: the value of a real as a
+// fraction, and the real nearest a fraction (ties to even)
+const toFrac = b => {
+    const m = BigInt((b[0] | b[1] << 8 | b[2] << 16) >>> 0) + (BigInt(b[3] | 0x80) << 24n), e = b[4] - 160, s = b[3] & 0x80 ? -1n : 1n;
+    return e >= 0 ? [s * m << BigInt(e), 1n] : [s * m, 1n << BigInt(-e)];
+};
+const nearest = (num, den) => {
+    if (den < 0n) { num = -num; den = -den; }
+    const neg = num < 0n; if (neg) num = -num;
+    let e = num.toString(2).length - den.toString(2).length - 32;
+    const at = k => k >= 0 ? [num, den << BigInt(k)] : [num << BigInt(-k), den];
+    for (;;) { const [n, d] = at(e); if (n >= d << 32n) e++; else if (n < d << 31n) e--; else break; }
+    const [n, d] = at(e);
+    let m = n / d; const r = n - m * d;
+    if (2n * r > d || (2n * r === d && (m & 1n))) m++;
+    if (m === 1n << 32n) { m >>= 1n; e++; }
+    const v = Number(m & 0xFFFFFFFFn);
+    return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, ((v >>> 24) & 0x7F) | (neg ? 0x80 : 0), e + 160];
+};
+
+test('REAL ADD, MULT, DIV and SQR are correctly rounded (to nearest, ties to even)', async () => {
+    let seed = 41;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed; };
+    const real = () => [rnd() & 255, rnd() & 255, rnd() & 255, rnd() & 255, 110 + rnd() % 40];
+    const ops = [[0xBD7C, (a, b) => [a[0] * b[1] + b[0] * a[1], a[1] * b[1]]], [0xBD85, (a, b) => [a[0] * b[0], a[1] * b[1]]],
+        [0xBD88, (a, b) => [a[0] * b[1], a[1] * b[0]]]];
+    const pairs = Array.from({length: 60}, (_, i) => [ops[i % 3], real(), real()]);
+    const ram = {};
+    pairs.forEach(([, a, b], i) => { [...a, ...b].forEach((v, k) => { ram[0x5000 + 10 * i + k] = v; }); });
+    const {s} = await calls(pairs.map(([[addr]], i) => [addr, {hl: 0x5000 + 10 * i, de: 0x5005 + 10 * i}]), {ram});
+    pairs.forEach(([[, f], a, b], i) => {
+        const got = Array.from({length: 5}, (_, k) => s.peek(0x5000 + 10 * i + k));
+        assert.deepEqual(got, nearest(...f(toFrac(a), toFrac(b))), `case ${i}`);
+    });
+    // square roots: r is the real nearest sqrt(x) if (r - u/2)^2 < x <
+    // (r + u/2)^2, u = r's last place: (2m -/+ 1)^2 2^(2E - 2), r = m 2^E
+    const xs = [[0, 0, 0, 0, 0x82], [0x0A, 0xD7, 0xA3, 0x23, 0x7A], [0, 0, 0, 0x40, 0x81], [0x33, 0x33, 0x33, 0x33, 0x83], [0, 0xE4, 0x40, 0x40, 0x8E]];
+    const q = await calls(xs.map((_, i) => [0xBD9D, {hl: 0x5000 + 5 * i}]), {ram: Object.fromEntries(xs.flatMap((x, i) => x.map((v, k) => [0x5000 + 5 * i + k, v])))});
+    xs.forEach((x, i) => {
+        const r = Array.from({length: 5}, (_, k) => q.s.peek(0x5000 + 5 * i + k));
+        const m = BigInt((r[0] | r[1] << 8 | r[2] << 16) >>> 0) + (BigInt(r[3] | 0x80) << 24n), k = 2 * (r[4] - 160) - 2;
+        const [xn, xd] = toFrac(x);
+        const side = sq => k >= 0 ? [sq << BigInt(k), xn] : [sq, xn << BigInt(-k)];
+        const [lo, xl] = side((2n * m - 1n) ** 2n), [hi, xh] = side((2n * m + 1n) ** 2n);
+        assert.ok(lo * xd < xl && xh < hi * xd, `sqr case ${i}`);
+    });
+});
+
+test('lines in the window (the fast way): the canonical Bresenham points, every mode and write mode', async () => {
+    for (const mode of [0, 1, 2]) {
+        let seed = 7 + mode;
+        const rnd = n => { seed = (seed * 1664525 + 1013904223) >>> 0; return (seed >>> 8) % n; };
+        const lines = Array.from({length: 12}, () => [rnd(640), rnd(400), rnd(640), rnd(400)]);
+        const {s} = await calls([[0xBC0E, {a: mode}], [0xBC59, {a: 1}], ...lines.flatMap(([x0, y0, x1, y1]) => [[0xBBC0, {de: x0, hl: y0}], [0xBBF6, {de: x1, hl: y1}]])], {maxFrames: 3000});
+        // the model: XOR of each line's points, drawn from the end with the
+        // smaller coordinate along the longer axis
+        const shift = [2, 1, 0][mode], w = 640 >> shift, want = new Map();
+        for (const [ux0, uy0, ux1, uy1] of lines) {
+            let [x0, y0, x1, y1] = [ux0 >> shift, uy0 >> 1, ux1 >> shift, uy1 >> 1];
+            if (Math.abs(x1 - x0) >= Math.abs(y1 - y0) ? x0 > x1 : y0 > y1) [x0, y0, x1, y1] = [x1, y1, x0, y0];
+            const dx = Math.abs(x1 - x0), sx = x1 > x0 ? 1 : -1, dy = -Math.abs(y1 - y0), sy = y1 > y0 ? 1 : -1;
+            let err = dx + dy;
+            for (;;) {
+                const k = y0 * w + x0;
+                want.set(k, (want.get(k) ?? 0) ^ 1);
+                if (x0 === x1 && y0 === y1) break;
+                const e2 = 2 * err;
+                if (e2 >= dy) { err += dy; x0 += sx; }
+                if (e2 <= dx) { err += dx; y0 += sy; }
+            }
+        }
+        const bad = [];
+        for (let y = 0; y < 200; y++) for (let x = 0; x < w; x++) if ((s.pixel(mode, x, y) ? 1 : 0) !== (want.get(y * w + x) ?? 0)) bad.push(`${x},${y}`);
+        assert.deepEqual(bad.slice(0, 5), [], `mode ${mode}`);
+    }
+});
